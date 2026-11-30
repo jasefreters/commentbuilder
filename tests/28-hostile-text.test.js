@@ -38,7 +38,7 @@ test('the admin account list shows a hostile username as text, and its Delete bu
     window.fetch = realFetch;
     await new Promise(r => setTimeout(r, 150));
     const rows = [...document.querySelectorAll('#adminTableBody tr')];
-    const btns = rows.map(tr => tr.querySelector('button')).filter(Boolean);
+    const btns = rows.map(tr => tr.querySelector('button:not([data-admin-more])')).filter(Boolean);   // v3.22.0: More sits before Delete
     btns.forEach(b => b.click());
     return { xss: window.__xss || 0, injected: document.querySelectorAll('#adminTableBody img, #adminTableBody svg[onload], #adminTableBody b').length, firstCell: rows[0] && rows[0].querySelector('td').textContent.trim(), calls, inline: document.querySelectorAll('#adminTableBody [onclick]').length };
   }, [P1, P2]);
