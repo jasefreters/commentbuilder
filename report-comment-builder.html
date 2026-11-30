@@ -1301,7 +1301,50 @@
   .fb-item.fb-new { border-color: var(--accent-bd); background: var(--accent-bg); }
   .fb-msg { white-space: pre-wrap; color: var(--t0); line-height: 1.5; }
 
-  /* v3.13.2 RECENT CHANGES */
+  /* v3.22.0 ADMIN TOOLS AND TEACHER EXTRAS */
+  .notice-bar { display: flex; align-items: flex-start; gap: 12px; padding: 9px max(16px, env(safe-area-inset-right, 0px)) 9px max(16px, env(safe-area-inset-left, 0px)); background: var(--blue-bg, var(--accent-bg)); border-bottom: 1px solid var(--accent-bd); color: var(--t0); font-size: 14px; line-height: 1.45; flex-shrink: 0; }
+  .notice-bar.important { background: var(--amber-bg2); border-bottom-color: var(--amber-line); }
+  .notice-bar[hidden] { display: none; }
+  .notice-bar .nb-text { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .notice-bar .nb-x { flex: none; width: 32px; height: 32px; margin: -4px -6px -4px 0; border: 0; border-radius: 8px; background: none; color: var(--t1); font-size: 15px; cursor: pointer; }
+  .notice-bar .nb-x:hover { background: rgba(0,0,0,.06); color: var(--t0); }
+  .fb-st { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; background: var(--bg-3); color: var(--t1); }
+  .fb-st-planned { background: var(--accent-bg); color: var(--accent); }
+  .fb-st-done { background: var(--green-bg); color: var(--on-green); }
+  .fb-st-wont { background: var(--bg-3); color: var(--t2); }
+  .fb-reply { font-size: 13px; color: var(--t0); background: var(--bg-2); border-left: 3px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; padding: 6px 10px; line-height: 1.5; white-space: pre-wrap; }
+  .fb-replybox { display: flex; flex-direction: column; gap: 6px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  .rv-flag.rv-name { border-color: var(--red); background: var(--red-bg); }
+  .rv-name-sent { font-family: var(--serif); font-size: 14px; color: var(--t1); margin-top: 4px; }
+  .rv-name-fix { font-size: 13px; margin-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .ls-chip.name-chip { background: var(--red-bg); border-color: var(--red-bd); color: var(--red); }
+  .sf-box { width: 680px; max-width: calc(100vw - 24px); max-height: calc(100vh - 32px); overflow-y: auto; gap: 12px; }
+  .sf-row { border: 1px solid var(--border); border-radius: var(--r-md); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sf-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .sf-top b { flex: 1 1 auto; font-size: 15px; }
+  .sf-wc { font-size: 12px; color: var(--t2); font-variant-numeric: tabular-nums; }
+  .sf-prev { font-family: var(--serif); font-size: 14px; color: var(--t1); line-height: 1.5; overflow-wrap: anywhere; }
+  .si-list { margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.7; color: var(--t0); }
+  .adm-ver { color: var(--t2); font-variant-numeric: tabular-nums; }
+  .adm-ver.old { color: var(--amber-fg, var(--amber)); background: var(--amber-bg2); padding: 0 6px; border-radius: 999px; }
+  .adm-paused { display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 1px 7px; border-radius: 999px; background: var(--amber-bg2); color: var(--amber-fg, var(--amber)); vertical-align: middle; }
+  .adm-prog { font-size: 11.5px; color: var(--t2); margin-top: 3px; }
+  .adm-note { margin: 10px 20px 0; padding: 8px 12px; border: 1px solid var(--amber-line); background: var(--amber-bg2); border-radius: var(--r-md); font-size: 13px; color: var(--t0); line-height: 1.5; }
+  .adm-note[hidden], .adm-msg[hidden] { display: none; }
+  .adm-msg { margin: 10px 20px 0; padding: 8px 12px; border-radius: var(--r-md); font-size: 13px; line-height: 1.5; border: 1px solid var(--border); background: var(--bg-2); color: var(--t0); }
+  .adm-msg.ok { border-color: var(--green-bd); background: var(--green-bg); }
+  .adm-msg.err { border-color: var(--red-bd); background: var(--red-bg); }
+  .adm-detail > td { padding: 0 16px 12px; background: var(--bg-2); border-bottom: 1px solid var(--border); }
+  .adm-det { display: flex; flex-direction: column; gap: 8px; padding-top: 10px; font-size: 13px; color: var(--t1); }
+  .adm-cl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .adm-btns { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .adm-form { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; }
+  .adm-form[hidden] { display: none; }
+  .adm-pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 11.5px; background: var(--bg-2); border-radius: var(--r-sm); padding: 8px; margin: 6px 0; max-height: 220px; overflow-y: auto; }
+  .adm-now { font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-2); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+  .adm-yr { font-weight: 700; }
+/* v3.13.2 RECENT CHANGES */
   .rc-box { width: 600px; max-width: calc(100vw - 24px); max-height: calc(100vh - 48px); overflow-y: auto; gap: 16px; }
   .rc-ver { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t2); margin-bottom: 6px; }
   .rc-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 14px; color: var(--t0); line-height: 1.5; }
@@ -1529,6 +1572,7 @@
     </button>
   </div>
 </header>
+<div id="noticeBar" class="notice-bar" hidden role="status" aria-live="polite"></div>   <!-- v3.22.0: the admin's notice -->
 
 <!-- Settings window (v3.13.0: centred, grouped into tabs) -->
 <div class="settings-overlay" id="settingsOverlay" style="display:none">
@@ -1664,6 +1708,9 @@
           <div class="fb-row"><button class="settings-action-btn green" id="fbSend" onclick="sendSuggestion()">Send suggestion</button><span id="fbStatus" class="fb-status" role="status"></span></div>
           <div class="sw-help">No student names or comments are sent, only what you type here, the app version and your browser type.</div>
         </div>
+        <div id="fbMine"></div>
+        <div class="sw-pane-title">Error reports</div>
+        <div class="settings-row"><span class="settings-row-label">Send error reports<span class="sw-help">When something goes wrong, the app tells the person who builds it what broke and where. Student names and comments are never sent.</span></span><input type="checkbox" id="errReportsChk" checked onchange="setErrReports(this.checked)" style="width:20px;height:20px"></div>
       </section>
 
       <section class="sw-pane" data-swpane="ai" role="tabpanel">
@@ -1774,6 +1821,7 @@
             <div class="wc" id="wcBadge">0 / 200</div>
             <button class="ls-chip" id="lsBadge" type="button" style="display:none" onclick="showNextLongSentence()"></button>
             <button class="ls-chip" id="dupBadge" type="button" style="display:none" onclick="showNextRepeat()"></button>
+            <button class="ls-chip name-chip" id="nameBadge" type="button" style="display:none" onclick="setView('publish')"></button>
           </div>
           <div class="wc-bar-wrap"><div class="wc-bar" id="wcBar"></div></div>
         </div>
@@ -1814,6 +1862,7 @@
         <div class="more-menu" id="moreMenu" role="menu">
           <button role="menuitem" onclick="closeMoreMenu(); saveStudent()">Save student</button>
           <button role="menuitem" onclick="closeMoreMenu(); openHistory(currentIdx)">History (restore an earlier version)</button>
+          <button role="menuitem" onclick="closeMoreMenu(); openStartFrom()">Start from another student…</button>
           <button role="menuitem" onclick="closeMoreMenu(); clearCurrent()">Clear this comment</button>
           <button role="menuitem" id="exportBtn" onclick="closeMoreMenu(); exportAll()" style="display:none">Export all (.txt)</button>
           <button role="menuitem" class="danger" id="deleteStuBtn" onclick="closeMoreMenu(); removeStu(currentIdx)">Delete student</button>
@@ -11083,6 +11132,7 @@ function toggleDone() {
   stu[key] = !was;
   if (!was) {
     learnFromCurrent();
+    try { doneNameCheck(stu, subj); } catch (e) {}   // v3.22.0
     touchStreak();
     autoBackup();
     if (subj === 'general' && !stu.confettiShown) { stu.confettiShown = true; launchConfetti(); }
@@ -13148,6 +13198,12 @@ function convertPasted(text, stu, classFirsts) {
   const fromName = names[0] || null;
   const fromSet = sets.size === 1 && !sets.has(toSet) ? [...sets][0] : null;   // mixed sets: the pronouns stay
   if (!fromName && !fromSet) return none;
+  return _convertCore(text, stu, fromName, fromSet);
+}
+// v3.22.0: the change itself, once we know who it was written for (also used by Start from another student)
+function _convertCore(text, stu, fromName, fromSet) {
+  const none = { text, changed: false, unsure: 0 };
+  const toName = cn(stu) || String(stu.name).trim().split(/\s+/)[0], toSet = stu.pronoun, p = PR[toSet];
   // Pronouns beside "mother", "friend", "character" and the like may be about someone else: they are held back and put back unchanged.
   const held = [];
   let t = String(text).replace(/\b(he|she|they|him|her|them|his|their|hers|theirs|himself|herself|themselves)\b/gi, (m, w, off, whole) => {
@@ -14240,6 +14296,7 @@ async function adminRefresh() {
   adminHideLp();   // v3.19.0
   { const ub = document.getElementById('adminUsersBtn'); if (ub) ub.hidden = !acctLive(); }   // v3.20.0
   checkSuggestionCount();   // v3.16.0: the Suggestions button shows how many are new
+  checkErrorCount(); adminWorkerCheck();   // v3.22.0
   const loadEl  = document.getElementById('adminLoading');
   const tableWrap = document.getElementById('adminTableWrap');
   const emptyEl = document.getElementById('adminEmpty');
@@ -14271,12 +14328,17 @@ async function adminRefresh() {
     data.accounts.forEach(acc => {
       const name = acc.user || String(acc.username).replace(/ \(\d{4}\)$/, '');   // older Workers: "name (2027)"
       const k = acc.acct || name;
-      if (!groups.has(k)) groups.set(k, { user: name, classes: [], aiUsd: acc.aiUsd });
+      if (!groups.has(k)) groups.set(k, { user: name, acct: acc.acct || '', classes: [], aiUsd: acc.aiUsd, paused: false });
       const yr = acc.year || (String(acc.username).match(/\((\d{4})\)/) || [])[1] || 2026;
-      groups.get(k).classes.push({ id: acc.id || acc.key, year: Number(yr), students: Number(acc.students) || 0, lastSaved: acc.lastSaved });
+      if (acc.paused) groups.get(k).paused = true;   // v3.22.0
+      groups.get(k).classes.push({ id: acc.id || acc.key, year: Number(yr), students: Number(acc.students) || 0, lastSaved: acc.lastSaved, appVersion: acc.appVersion || null, progress: acc.progress || null });
     });
     const teachers = [...groups.values()];
-    teachers.forEach(t => { t.classes.sort((a, b) => a.year - b.year); t.last = t.classes.map(c => c.lastSaved).filter(x => x && x !== 'unknown').sort().pop() || ''; });
+    teachers.forEach(t => {
+      t.classes.sort((a, b) => a.year - b.year); t.last = t.classes.map(c => c.lastSaved).filter(x => x && x !== 'unknown').sort().pop() || '';
+      const newest = t.classes.slice().sort((a, b) => String(a.lastSaved).localeCompare(String(b.lastSaved))).pop() || {};
+      t.appVersion = newest.appVersion || null; t.progress = (t.classes[t.classes.length - 1] || {}).progress || null;   // v3.22.0
+    });
     teachers.sort((a, b) => String(b.last).localeCompare(String(a.last)));
     countEl.textContent = teachers.length + ' teacher' + (teachers.length !== 1 ? 's' : '') + (data.total !== teachers.length ? ' \u00b7 ' + data.total + ' classes' : '');
     tbody.innerHTML = '';
@@ -14292,17 +14354,21 @@ async function adminRefresh() {
       const ai = typeof t.aiUsd === 'number' ? `$${t.aiUsd.toFixed(2)}<span style="color:var(--t3)"> of $${data.aiLimitUsd || 2}</span>` : '\u2014';
       tr.innerHTML = `
         <td style="padding:10px 16px;color:var(--t0);font-weight:${isCurrentUser ? '600' : '400'}">
-          ${escHtml(t.user)}${isCurrentUser ? ' <span style="font-size:10px;color:var(--blue);font-weight:500">(you)</span>' : ''}
+          ${escHtml(t.user)}${isCurrentUser ? ' <span style="font-size:10px;color:var(--blue);font-weight:500">(you)</span>' : ''}${t.paused ? ' <span class="adm-paused">Paused</span>' : ''}
+          <div style="font-size:11px;font-weight:400;margin-top:2px">${_admVerHtml(t.appVersion)}</div>
         </td>
         <td style="padding:10px 16px;color:var(--t2);white-space:nowrap">${lastSaved}</td>
-        <td style="padding:8px 16px">${chips}</td>
+        <td style="padding:8px 16px">${chips}${t.progress ? `<div class="adm-prog">${escHtml(_admProgress(t.progress))}</div>` : ''}</td>
         <td style="padding:10px 16px;text-align:right;color:var(--t1);white-space:nowrap">${ai}</td>
-        <td style="padding:10px 16px;text-align:right">
-          ${isCurrentUser ? '<span style="font-size:11px;color:var(--t3)">\u2014</span>' : `<button data-admin-del style="${btnCss}">Delete</button>`}
+        <td style="padding:10px 16px;text-align:right;white-space:nowrap">
+          <button data-admin-more aria-expanded="false" style="font-family:var(--font);font-size:11px;padding:3px 10px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">More</button>
+          ${isCurrentUser ? '' : `<button data-admin-del style="${btnCss}">Delete</button>`}
         </td>`;
       // the delete buttons are wired here, not built into an onclick string, so a name with a quote in it cannot break them
       const del = tr.querySelector('[data-admin-del]');
       if (del) del.addEventListener('click', () => adminDeleteTeacher(t));
+      const more = tr.querySelector('[data-admin-more]');   // v3.22.0: backups, restore, PIN reset, pause
+      if (more) more.addEventListener('click', () => { adminToggleDetail(t, tr); more.setAttribute('aria-expanded', String(!!(tr.nextElementSibling && tr.nextElementSibling.classList.contains('adm-detail')))); });
       tr.querySelectorAll('[data-admin-del-year]').forEach(b => b.addEventListener('click', () => {
         const c = t.classes[+b.dataset.adminDelYear];
         adminDeleteAccount(c.id, t.user + ' (' + c.year + ' class only)');
@@ -14545,11 +14611,12 @@ async function cloudSave(manual = false) {
   const token = getCloudToken();
   if (!token) return;
   if (!_stateLoaded) return;
+  if (_cloudPaused) { if (manual) showToast('Your account is paused by your school admin, so it can\u2019t sync. Your work is saved on this device.'); return; }   // v3.22.0
   if (_cloudUnverified) {
     // Startup could not read the cloud copy. Do not overwrite it blind: only save if the cloud has nothing newer.
     try {
       const chk = await _cloudFetch('GET');
-      if (!chk.ok) { if (manual) showToast('Cloud sync paused — cannot reach the cloud copy.'); return; }
+      if (!chk.ok) { if (manual && !_cloudSaid(chk)) showToast('Cloud sync paused — cannot reach the cloud copy.'); return; }
       const cd = await chk.json();
       if (cd.found && cd.session && (cd.session.students || []).length) {
         const cloudAt = Date.parse(cd.session.savedAt || 0) || 0;
@@ -14576,6 +14643,7 @@ async function cloudSave(manual = false) {
         }
       }
     } catch (e) { /* cannot read the cloud copy: carry on and let the save below report it */ }
+    if (_cloudPaused || !_legacyOrAcct()) return;   // v3.22.0: paused, or signed out by a PIN reset, just now
   }
   const session = buildSession();
   const _startedAt = Date.now(); _lastCloudTry = _startedAt;
@@ -14589,7 +14657,7 @@ async function cloudSave(manual = false) {
         showToast('Synced to cloud (' + time + ')');
       }
     } else {
-      if (manual) showToast('Cloud sync failed — check your connection.');
+      if (manual && !_cloudSaid(res)) showToast('Cloud sync failed — check your connection.');
     }
   } catch(e) {
     if (manual) showToast('Cloud sync failed — check your connection.');
@@ -14931,7 +14999,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.21.0';
+const APP_VERSION = 'v3.22.0';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -14939,11 +15007,12 @@ function getSettingsBlob() {
   const fd = {};
   ['english', 'maths'].forEach(k => { try { fd[k] = JSON.parse(lsGet('rcb_customFD_' + k, '{}')) || {}; } catch (e) { fd[k] = {}; } });
   const jg = lsGet('rcb_jgignore', null);   // v3.16.9: words chosen with "Always ignore"
-  return { customFD: fd, longSent: getLongLimit(), wordLimit: getWordLimit(), wordLimitEng: getSubjWordLimit('english'), wordLimitMath: getSubjWordLimit('maths'), seenChanges: getSeenChanges() || undefined, jargonIgnore: (jg && Array.isArray(jg.list)) ? jg : undefined, tplExtra: tplExtraObj() || undefined };
+  return { customFD: fd, longSent: getLongLimit(), wordLimit: getWordLimit(), wordLimitEng: getSubjWordLimit('english'), wordLimitMath: getSubjWordLimit('maths'), seenChanges: getSeenChanges() || undefined, jargonIgnore: (jg && Array.isArray(jg.list)) ? jg : undefined, tplExtra: tplExtraObj() || undefined, fbKeys: fbKeys(false).length ? fbKeys(false) : undefined };
 }
 // Custom Future Directions lines are merged (never replaced), so lines typed on this device are never lost.
 function applySettingsBlob(b) {
   if (!b || typeof b !== 'object') return;
+  try { if (Array.isArray(b.fbKeys)) mergeFbKeys(b.fbKeys); } catch (e) {}   // v3.22.0: so replies to suggestions show on every device
   try {
     if (b.customFD && typeof b.customFD === 'object') {
       ['english', 'maths'].forEach(k => {
@@ -14984,7 +15053,7 @@ function applySettingsBlob(b) {
 }
 function buildSession() {
   _ensureUids();
-  return { students, currentIdx, totalStudents: students.length, semester: currentSemester, styleMemory, myBank, settings: getSettingsBlob(), savedAt: new Date().toISOString(), device: _deviceLabel() };   // v3.17.17: the device name goes with the save, so the other device can say who changed what
+  return { students, currentIdx, totalStudents: students.length, semester: currentSemester, styleMemory, myBank, settings: getSettingsBlob(), savedAt: new Date().toISOString(), device: _deviceLabel(), appVersion: APP_VERSION };   // v3.22.0: the app version, so the admin panel can see who is on an old copy   // v3.17.17: the device name goes with the save, so the other device can say who changed what
 }
 // The backup file: everything in the session plus streak and badges, and the app version that wrote it.
 function buildBackup() {
@@ -15655,10 +15724,10 @@ async function sendSuggestion() {
   const message = (ta.value || '').trim();
   if (message.length < 3) { st.className = 'fb-status err'; st.textContent = 'Type your suggestion first.'; ta.focus(); return; }
   btn.disabled = true; st.className = 'fb-status'; st.textContent = 'Sending…';
-  const body = { type: _fbType, message, contact: (ct.value || '').trim(), user: getCloudUser() || '', version: APP_VERSION, ua: navigator.userAgent.slice(0, 200) };
+  const body = { type: _fbType, message, contact: (ct.value || '').trim(), user: getCloudUser() || '', version: APP_VERSION, ua: navigator.userAgent.slice(0, 200), keys: fbKeys(true) };   // v3.22.0: keys, so the teacher can see replies
   try {
     const res = await fetch(CLOUD_WORKER + '/feedback', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
-    if (res.ok) { ta.value = ''; st.className = 'fb-status ok'; st.textContent = 'Thanks! Your suggestion has been sent.'; }
+    if (res.ok) { ta.value = ''; st.className = 'fb-status ok'; st.textContent = 'Thanks! Your suggestion has been sent. Any reply shows below.'; lsSet('rcb_fbsent', true); renderFbMine(); }
     else if (res.status === 429) { st.className = 'fb-status err'; st.textContent = 'Lots of suggestions sent from here in the last hour. Please try again later.'; }
     else throw new Error('HTTP ' + res.status);
   } catch (e) {
@@ -15692,6 +15761,7 @@ async function adminShowSuggestions(stay) {
   const wrap = document.getElementById('adminFbWrap'), btn = document.getElementById('adminFbBtn');
   const tableIds = ['adminTableWrap', 'adminEmpty', 'adminLoading'];
   const showing = wrap.style.display === 'flex';
+  if (!stay) delete wrap.dataset.busy;
   if (showing && !stay) { wrap.style.display = 'none'; btn.textContent = 'Suggestions'; adminRefresh(); return; }
   tableIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
   adminHideLp();   // v3.19.0
@@ -15705,13 +15775,555 @@ async function adminShowSuggestions(stay) {
     const seen = _fbSeen();
     _fbMarkSeen(items.map(x => x.id)); _paintFbBadge(0);
     if (!items.length) { wrap.innerHTML = '<div style="color:var(--t2)">No suggestions yet.</div>'; return; }
-    wrap.innerHTML = `<div style="font-size:13px;color:var(--t1)">${items.length} suggestion${items.length === 1 ? '' : 's'}, newest first · updates every 2 minutes</div>` + items.map(x => `<div class="fb-item${seen.has(x.id) ? '' : ' fb-new'}"><div class="fb-meta">${seen.has(x.id) ? '' : '<span class="fb-badge">New</span>'}<b>${escHtml(x.type || 'Suggestion')}</b><span>${escHtml(new Date(x.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</span>${x.user ? `<span>Account: ${escHtml(x.user)}</span>` : ''}${x.contact ? `<span>Contact: ${escHtml(x.contact)}</span>` : ''}<span>${escHtml(x.version || '')}</span></div><div class="fb-msg">${escHtml(x.message)}</div><div><button class="style-clear" onclick="adminDeleteSuggestion('${encodeURIComponent(x.id)}')">Delete</button></div></div>`).join('');
+    wrap.innerHTML = `<div style="font-size:13px;color:var(--t1)">${items.length} suggestion${items.length === 1 ? '' : 's'}, newest first · updates every 2 minutes</div>` + items.map(x => `<div class="fb-item${seen.has(x.id) ? '' : ' fb-new'}"><div class="fb-meta">${seen.has(x.id) ? '' : '<span class="fb-badge">New</span>'}<b>${escHtml(x.type || 'Suggestion')}</b><span>${escHtml(new Date(x.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</span>${x.user ? `<span>Account: ${escHtml(x.user)}</span>` : ''}${x.contact ? `<span>Contact: ${escHtml(x.contact)}</span>` : ''}<span>${escHtml(x.version || '')}</span></div><div class="fb-msg">${escHtml(x.message)}</div>
+      <div class="fb-replybox" data-fb-id="${escHtml(x.id)}">${x.hasOwner === false ? '<div class="sw-help">Sent from an older version of the app, so they won\u2019t see a reply here.</div>' : ''}
+        <div class="adm-btns"><label class="fb-lbl" style="margin:0">Status</label><select data-fb-status class="fb-input" style="max-width:150px">${Object.keys(FB_STATUS_LABEL).map(k => `<option value="${k}"${(x.status || 'new') === k ? ' selected' : ''}>${FB_STATUS_LABEL[k]}</option>`).join('')}</select></div>
+        <textarea data-fb-reply class="notes-text" rows="2" maxlength="1000" placeholder="Reply (they see this in Settings \u203a Suggest a feature)">${escHtml(x.reply || '')}</textarea>
+        <div class="adm-btns"><button type="button" class="settings-action-btn green" data-fb-save>Save reply</button><span data-fb-msg class="fb-status" role="status"></span>${x.repliedAt ? `<span class="sw-help" style="display:inline">updated ${escHtml(new Date(x.repliedAt).toLocaleDateString('en-AU'))}</span>` : ''}</div></div>
+      <div><button class="style-clear" onclick="adminDeleteSuggestion('${encodeURIComponent(x.id)}')">Delete</button></div></div>`).join('');
+    // v3.22.0: replies. While one is being written, the 2-minute refresh leaves the list alone.
+    wrap.querySelectorAll('.fb-replybox').forEach(box => {
+      box.addEventListener('input', () => { wrap.dataset.busy = '1'; });
+      box.querySelector('[data-fb-save]').addEventListener('click', async () => { await adminSaveReply(box.dataset.fbId, box); delete wrap.dataset.busy; });
+    });
   } catch (e) { wrap.innerHTML = '<div style="color:var(--red)">Could not load suggestions. Try again.</div>'; }
 }
 async function adminDeleteSuggestion(id) {
   if (!confirm('Delete this suggestion?')) return;
   try { await fetch(CLOUD_WORKER + '/admin/feedback/' + id, { method: 'DELETE', headers: { 'X-Admin-Key': _adminKey } }); } catch (e) {}
   const wrap = document.getElementById('adminFbWrap'); wrap.style.display = 'none'; adminShowSuggestions();
+}
+
+// ══ v3.22.0 · ADMIN TOOLS AND TEACHER EXTRAS ═══════════════════════════════════════════════════════════════
+// Plan: claude/admin-and-teacher-extras-plan.md (this project). The app never sends a new request header, so an older
+// Worker keeps syncing; every new call is optional and fails quietly when the Worker hasn't been deployed yet.
+const WORKER_WANT = '2026-12-01';   // the Worker these features were built with (worker/worker.js, WORKER_VERSION)
+// A call to a route any page may use (version, notice, error reports, suggestions). Never throws; null when it can't be reached.
+async function _publicCall(method, path, body, ms) {
+  if (typeof DEMO_MODE !== 'undefined') return null;
+  let ctl = null, timer = null;
+  try { ctl = new AbortController(); timer = setTimeout(() => ctl.abort(), ms || 6000); } catch (e) {}
+  try {
+    const r = await fetch(CLOUD_WORKER + path, { method, headers: body === undefined ? {} : { 'Content-Type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl ? ctl.signal : undefined });
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { status: r.status, json: j || {} };
+  } catch (e) { return null; } finally { if (timer) clearTimeout(timer); }
+}
+
+// ── 3 · the notice from the admin, under the top bar ──
+let _noticeAt = 0;
+async function noticeCheck() {
+  _noticeAt = Date.now();
+  const r = await _publicCall('GET', '/notice');
+  if (!r || r.status !== 200) return;
+  paintNotice(r.json.notice || null);
+}
+function paintNotice(n) {
+  const bar = document.getElementById('noticeBar'); if (!bar) return;
+  if (!n || !n.id || !n.text || lsGet('rcb_notice_seen', '') === n.id) { bar.hidden = true; bar.innerHTML = ''; return; }
+  bar.className = 'notice-bar' + (n.tone === 'important' ? ' important' : '');
+  bar.innerHTML = `<span class="nb-text"><b>${n.tone === 'important' ? 'Important' : 'Notice'}:</b> ${escHtml(n.text)}</span>` +
+    `<button type="button" class="nb-x" aria-label="Dismiss this notice" title="Dismiss">✕</button>`;
+  bar.querySelector('.nb-x').addEventListener('click', () => { lsSet('rcb_notice_seen', n.id); bar.hidden = true; });
+  bar.hidden = false;
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(noticeCheck, 1500));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && _noticeAt && Date.now() - _noticeAt > 3600000) noticeCheck(); });
+
+// ── 7 · error reports: what went wrong and where, with no student names and no comment text ──
+const _errSent = new Set();
+let _errCount = 0;
+function errReportsOn() { return lsGet('rcb_errreports', true) !== false; }
+function setErrReports(on) { lsSet('rcb_errreports', !!on); }
+function _scrubForReport(t) {
+  let s = String(t == null ? '' : t);
+  s = s.replace(/(["'`“‘])[^"'`”’]{12,}?(["'`”’])/g, '$1…$2');   // quoted text (a JSON error can quote the comment)
+  try {
+    const words = new Set();
+    (students || []).forEach(st => String(st && st.name || '').split(/[\s-]+/).forEach(w => { if (w.length >= 2) words.add(w); }));
+    words.forEach(w => { s = s.replace(new RegExp('(?<![A-Za-z])' + escapeRegex(w) + '(?![A-Za-z])', 'gi'), '[name]'); });
+  } catch (e) {}
+  return s;
+}
+function reportError(msg, src, line, col, stack) {
+  try {
+    if (typeof DEMO_MODE !== 'undefined' || !errReportsOn()) return;
+    msg = String(msg || '').trim();
+    if (!msg || /^Script error\.?$/i.test(msg) || /ResizeObserver loop/i.test(msg)) return;
+    if (/Failed to fetch|NetworkError|Load failed|network connection|AbortError|aborted|Network request failed|QuotaExceeded/i.test(msg)) return;   // the connection, not the app
+    src = String(src || '');
+    if (/^(chrome|moz|safari|edge)-extension:|^webkit-masked-url:|^about:|^blob:/i.test(src)) return;   // browser add-ons
+    const here = location.href.split(/[?#]/)[0];
+    if (src && src.split(/[?#]/)[0] !== here) return;   // only errors from this page
+    const key = msg + '|' + line;
+    if (_errSent.has(key) || _errCount >= 5) return;
+    _errSent.add(key); _errCount++;
+    _publicCall('POST', '/errors', {
+      msg: _scrubForReport(msg).slice(0, 300), src: here.split('/').pop() || 'app', line: line | 0, col: col | 0,
+      stack: _scrubForReport(String(stack || '')).replace(/(?:file|https?):\/\/[^\s)]*\//g, '').slice(0, 1500),
+      version: APP_VERSION, view: typeof currentView === 'string' ? currentView : '', ua: navigator.userAgent.slice(0, 200)
+    });
+  } catch (e) {}
+}
+window.addEventListener('error', e => { if (e && e.message) reportError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
+window.addEventListener('unhandledrejection', e => {
+  const r = e && e.reason; if (!r) return;
+  const msg = r && r.message ? (r.name && r.name !== 'Error' ? r.name + ': ' : '') + r.message : String(r);
+  const m = /\((?:file|https?):\/\/[^\s)]*?:(\d+):(\d+)\)/.exec(String(r.stack || ''));
+  reportError(msg, location.href, m ? +m[1] : 0, m ? +m[2] : 0, r.stack);
+});
+
+// ── 2 · suggestions: a teacher sees their own, with the status and reply ──
+// A random key, kept in the synced settings, ties a teacher's suggestions to them without an account (up to 5, one per device
+// that sent before the settings met).
+function fbKeys(make) {
+  let k = lsGet('rcb_fbkeys', []);
+  if (!Array.isArray(k)) k = [];
+  k = k.filter(x => /^[0-9a-f]{32}$/.test(x)).slice(0, 5);
+  if (!k.length && make) {
+    const b = new Uint8Array(16); crypto.getRandomValues(b);
+    k = [[...b].map(x => x.toString(16).padStart(2, '0')).join('')];
+    lsSet('rcb_fbkeys', k);
+    try { autoSave(); } catch (e) {}
+  }
+  return k;
+}
+function mergeFbKeys(incoming) {
+  if (!Array.isArray(incoming)) return;
+  const have = fbKeys(false), all = have.concat(incoming.filter(x => /^[0-9a-f]{32}$/.test(x) && !have.includes(x))).slice(0, 5);
+  if (all.length !== have.length) lsSet('rcb_fbkeys', all);
+}
+const FB_STATUS_LABEL = { new: 'Received', planned: 'Planned', done: 'Done', wont: 'Not planned' };
+let _fbMine = null;
+async function loadFbMine() {
+  const keys = fbKeys(false);
+  if (!keys.length) { _fbMine = []; return _fbMine; }
+  const r = await _publicCall('POST', '/feedback/mine', { keys });
+  if (r && r.status === 200 && Array.isArray(r.json.items)) _fbMine = r.json.items;
+  return _fbMine;
+}
+async function renderFbMine() {
+  const box = document.getElementById('fbMine'); if (!box) return;
+  if (!fbKeys(false).length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="sw-help">Loading your suggestions…</div>';
+  const items = await loadFbMine();
+  if (!items) { box.innerHTML = '<div class="sw-help">Your suggestions can’t be shown right now.</div>'; return; }
+  if (!items.length) { box.innerHTML = ''; return; }
+  box.innerHTML = '<div class="sw-pane-title">Your suggestions</div>' + items.map(x => `<div class="fb-item">
+    <div class="fb-meta"><span class="fb-st fb-st-${escHtml(x.status)}">${escHtml(FB_STATUS_LABEL[x.status] || 'Received')}</span><b>${escHtml(x.type || 'Suggestion')}</b><span>${escHtml(new Date(x.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }))}</span></div>
+    <div class="fb-msg">${escHtml(String(x.message).slice(0, 400))}${String(x.message).length > 400 ? '…' : ''}</div>
+    ${x.reply ? `<div class="fb-reply"><b>Reply:</b> ${escHtml(x.reply)}</div>` : ''}</div>`).join('');
+  const newest = items.map(x => x.repliedAt || '').sort().pop() || '';
+  if (newest) lsSet('rcb_fb_replyseen', newest);
+}
+// On load: a reply or a new status since the teacher last looked shows a toast
+async function fbReplyCheck() {
+  if (!lsGet('rcb_fbsent', false) || !fbKeys(false).length) return;
+  const items = await loadFbMine(); if (!items || !items.length) return;
+  const seen = lsGet('rcb_fb_replyseen', '');
+  const fresh = items.filter(x => x.repliedAt && x.repliedAt > seen);
+  if (!fresh.length) return;
+  showToastAction(fresh.length === 1 ? 'Your suggestion has an update.' : fresh.length + ' of your suggestions have updates.', 'View', () => toggleSettings('suggest'), 15000);
+}
+document.addEventListener('DOMContentLoaded', () => setTimeout(fbReplyCheck, 4000));
+
+// ── 9 · the wrong name or pronoun, while you write (the Final check rules, for the comment on screen) ──
+function nameChecks(stu, subj, text) {
+  if (!stu || !text || !String(text).trim()) return [];
+  let out = [];
+  try {
+    const own = _fcNameTokens(stu);
+    const others = _fcAllFirstNames().filter(n => !own.includes(n.toLowerCase()));
+    out = finalCheck(stu, subj, text, others).filter(x => x.kinds.some(k => k === 'othername' || k === 'pronoun' || k === 'name')).concat(fcNoName(stu, subj, text));
+  } catch (e) { return []; }
+  return out;
+}
+// A few words for the chip and the toast: "mentions Mia", "a pronoun doesn't match", "name missing"
+function nameCheckSummary(items) {
+  const bits = [];
+  const names = [];
+  items.filter(x => x.kinds.includes('othername')).forEach(x => { const m = /^Mentions (.+?), who/.exec(x.note); if (m) m[1].split(' and ').forEach(n => { if (!names.includes(n)) names.push(n); }); });
+  if (names.length) bits.push('mentions ' + names.join(' and '));
+  if (items.some(x => x.kinds.includes('pronoun'))) bits.push('a pronoun doesn’t match');
+  if (items.some(x => x.kinds.includes('name'))) bits.push('part of the name');
+  if (items.some(x => x.kinds.includes('noname'))) bits.push('the name is missing');
+  return bits.join(', ');
+}
+function updateNameChip() {
+  const chip = document.getElementById('nameBadge'), el = document.getElementById('outEditable');
+  if (!chip || !el || !cur()) return;
+  const items = nameChecks(cur(), currentSubject, el.innerText || '');
+  if (!items.length) { chip.style.display = 'none'; return; }
+  chip.textContent = 'Check: ' + nameCheckSummary(items);
+  chip.title = items.map(x => x.note).join(' ') + ' Click to open Review.';
+  chip.style.display = '';
+}
+let _rvName = [];
+function reviewNameFlags(pub) {
+  const text = Array.from(pub.querySelectorAll('span[data-si]')).map(x => x.textContent).join(' ');
+  _rvName = nameChecks(cur(), currentSubject, text);
+  return _rvName.map((x, i) => `<div class="rv-flag rv-name">⚠ ${escHtml(x.note)}<div class="rv-name-sent">“${escHtml(x.sentence)}”</div>` +
+    (x.fixed && !x.partial ? `<div class="rv-name-fix">Change to: ${escHtml(x.fixed)} <button type="button" class="btn-sec" onclick="reviewNameFix(${i})">Fix</button></div>` : '') + '</div>').join('');
+}
+function reviewNameFix(i) {
+  const x = _rvName[i]; if (!x || !x.fixed) return;
+  const sp = Array.from(document.querySelectorAll('#pubContent span[data-si]')).find(s => _fcNorm(s.textContent) === _fcNorm(x.sentence));
+  if (!sp) { showToast('That sentence has changed. Check it by hand.'); return; }
+  sp.textContent = x.fixed;
+  _afterReviewEdit();
+  renderReviewInfo();
+  showToast('Fixed.');
+}
+// Marking a comment done: a reminder if something looks wrong. It never stops the tick.
+function doneNameCheck(stu, subj) {
+  let t = ''; try { t = commentText(stu, subj); } catch (e) {}
+  const items = nameChecks(stu, subj, t);
+  if (!items.length) return;
+  setTimeout(() => showToastAction('Check this comment: it ' + nameCheckSummary(items) + '.', 'Review', () => { if (currentView !== 'publish') setView('publish'); }, 12000), 400);
+}
+
+// ── 11 · start from another student's comment ──
+// The words are changed to this student (name and pronouns, using the paste converter's rules); the ticked sentences come
+// too, because they are templates. English and Maths grades and future directions fill only the empty ones.
+function convertFromStudent(text, src, dst) {
+  const none = { text, changed: false, unsure: 0 };
+  if (!text || !src || !dst || !dst.name || !PR[dst.pronoun]) return none;
+  const fromName = cn(src) || String(src.name || '').trim().split(/\s+/)[0] || '';
+  const toName = cn(dst) || String(dst.name).trim().split(/\s+/)[0];
+  const fromSet = PR[src.pronoun] && src.pronoun !== dst.pronoun ? src.pronoun : null;
+  const fn = fromName && fromName !== toName ? fromName : null;
+  if (!fn && !fromSet) return none;
+  return _convertCore(text, dst, fn, fromSet);
+}
+function _startFromCandidates(subj) {
+  return students.map((s, i) => ({ s, i })).filter(({ s, i }) => i !== currentIdx && subjState(s, subj) !== 'none' && String(commentText(s, subj) || '').trim());
+}
+function openStartFrom() {
+  saveCur();
+  try { flushDraftPane(); } catch (e) {}
+  const subj = currentSubject, L = { general: 'General', english: 'English', maths: 'Maths' }[subj];
+  const list = _startFromCandidates(subj);
+  closeStartFrom();
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay'; ov.id = 'sfOverlay';
+  ov.onclick = e => { if (e.target === ov) closeStartFrom(); };
+  const rows = list.map(({ s, i }) => {
+    const t = commentText(s, subj), st = subjState(s, subj);
+    return `<div class="sf-row"><div class="sf-top"><b>${escHtml(stuLabel(s, i))}</b><span class="pill ${st}">${st === 'done' ? 'Done' : 'Draft'}</span><span class="sf-wc">${countWords(t)} words</span><button type="button" class="modal-btn primary" data-sf="${i}">Use this</button></div><div class="sf-prev">${escHtml(t.slice(0, 180))}${t.length > 180 ? '…' : ''}</div></div>`;
+  }).join('');
+  ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="sfTitle"><div class="gr-bar"><div class="modal-title grow" id="sfTitle">Start from another student · ${L}</div><button class="modal-btn" type="button" onclick="closeStartFrom()" aria-label="Close">✕</button></div>` +
+    `<div class="gr-note">Copies the comment to ${escHtml(stuLabel(cur(), currentIdx))}, with the name and pronouns changed. Change it to suit, then mark it done.</div>` +
+    (rows || `<div class="gr-note">No other student has a ${L} comment yet.</div>`) + '</div>';
+  document.body.appendChild(ov);
+  ov.querySelectorAll('[data-sf]').forEach(b => b.addEventListener('click', () => startFromStudent(+b.dataset.sf)));
+}
+function closeStartFrom() { const ov = document.getElementById('sfOverlay'); if (ov) ov.remove(); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sfOverlay')) closeStartFrom(); });
+function startFromStudent(srcIdx) {
+  const src = students[srcIdx], dst = cur(), subj = currentSubject;
+  if (!src || !dst || src === dst) return;
+  saveCur();
+  const text = String(commentText(src, subj) || '');
+  if (!text.trim()) { showToast('That comment is empty.'); return; }
+  if (subjState(dst, subj) !== 'none' && !confirm('Replace ' + stuLabel(dst, currentIdx) + '’s ' + { general: 'General', english: 'English', maths: 'Maths' }[subj] + ' comment with ' + stuLabel(src, srcIdx) + '’s? What is there now is kept in History.')) return;
+  snapshotStudent(dst, 'Before starting from ' + stuLabel(src, srcIdx), true);
+  const undo = _cmtClone(dst);
+  const conv = convertFromStudent(text, src, dst);
+  const words = conv.text, clone = o => o === undefined ? o : JSON.parse(JSON.stringify(o));
+  const convKeyList = list => (list || []).map(k => typeof k === 'string' && !/\{\{/.test(k) && k.indexOf(cn(src) || '\u0000') !== -1 ? convertFromStudent(k, src, dst).text : k);
+  if (subj === 'general') {
+    dst.selected = clone(src.selected || {});
+    dst.ordered = clone(src.ordered || []);
+    if (src.custom) { dst.custom = {}; Object.keys(src.custom).forEach(c => { if (c !== '__edited__') dst.custom[c] = convKeyList(src.custom[c]); }); }
+    if (src.customTiers) dst.customTiers = clone(src.customTiers);
+    dst.draftOverride = words;
+    _clearDoneText(dst); _clearReviewCopy(dst, 'pubEditGeneral');
+    dst.published = false;
+  } else {
+    const e = subj === 'english', P = e ? 'eng' : 'math';
+    dst[P + 'Selected'] = clone(src[P + 'Selected'] || {});
+    dst[P + 'Ordered'] = clone(src[P + 'Ordered'] || []);
+    const ck = e ? 'engCustom' : 'mathCustom';
+    if (src[ck]) { dst[ck] = {}; Object.keys(src[ck]).forEach(c => { dst[ck][c] = convKeyList(src[ck][c]); }); }
+    dst[P + 'Draft'] = stripFDLines(words);
+    dst[P + 'DraftEdited'] = true;
+    dst[e ? 'engPublished' : 'mathPublished'] = false;
+    _clearReviewCopy(dst, e ? 'pubEditEnglish' : 'pubEditMaths');
+    const gk = P + 'Grades';
+    if (!dst[gk] || typeof dst[gk] !== 'object') dst[gk] = {};
+    Object.keys(src[gk] || {}).forEach(c => { if (!normaliseGradeVal(dst[gk][c]).length) dst[gk][c] = clone(src[gk][c]); });
+    const fk = P + 'FD';
+    if (!(dst[fk] || []).length && (src[fk] || []).length) dst[fk] = clone(src[fk]);
+  }
+  closeStartFrom();
+  loadCur(); render(); updateProgress(); autoSave();
+  // a "her" the converter could not decide is underlined in the draft, the same as after a paste
+  if (conv.unsure) { const el = document.getElementById('outEditable'); if (el) try { markUnsureHer(el, conv); } catch (e) {} }
+  const changed = conv.changed ? ' ' + _pcToastMsg(conv).replace(/^Changed /, 'Changed ') : '';
+  showToastAction('Started from ' + stuLabel(src, srcIdx) + '’s comment.' + changed, 'Undo', () => {
+    const i = students.indexOf(dst); if (i < 0) return;
+    Object.keys(dst).forEach(k => delete dst[k]); Object.assign(dst, undo);
+    if (i === currentIdx) loadCur();
+    render(); updateProgress(); autoSave();
+    showToast('Undone.');
+  }, 15000);
+}
+
+// ── 12 · share my sentences: a file a colleague can import ──
+const SENT_FILE_TYPE = 'complete-comments-sentences';
+function exportMySentences() {
+  const n = Object.keys(myBank || {}).reduce((a, c) => a + (myBank[c] || []).length, 0);
+  const fd = {};
+  ['english', 'maths'].forEach(k => { try { fd[k] = JSON.parse(lsGet('rcb_customFD_' + k, '{}')) || {}; } catch (e) { fd[k] = {}; } });
+  const nFd = ['english', 'maths'].reduce((a, k) => a + Object.values(fd[k]).reduce((b, st) => b + Object.values(st || {}).reduce((c, l) => c + (Array.isArray(l) ? l.length : 0), 0), 0), 0);
+  if (!n && !nFd) { showToast('You have no saved sentences to share yet.'); return; }
+  const data = { type: SENT_FILE_TYPE, version: 1, exportedAt: new Date().toISOString(), appVersion: APP_VERSION, sentences: myBank, futureDirections: fd };
+  _download(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }), 'my-sentences-' + new Date().toISOString().slice(0, 10) + '.json');
+  showToast('Saved ' + (n + nFd) + ' sentence' + (n + nFd === 1 ? '' : 's') + ' to a file.');
+}
+function importMySentences() {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => previewSentenceImport(String(rd.result || '')); rd.readAsText(f); };
+  inp.click();
+}
+// What a file would add: { cats: [{ cat, add: [...], dup }], fd: { english, maths }, fdAdd, add, dup } or { error }
+function planSentenceImport(text) {
+  let d; try { d = JSON.parse(text); } catch (e) { return { error: 'That file isn’t a sentences file from Complete Comments.' }; }
+  if (!d || d.type !== SENT_FILE_TYPE || typeof d.sentences !== 'object' || !d.sentences) return { error: 'That file isn’t a sentences file from Complete Comments.' };
+  const cats = [];
+  let add = 0, dup = 0;
+  Object.keys(d.sentences).forEach(cat => {
+    if (typeof cat !== 'string' || cat.length > 120 || !Array.isArray(d.sentences[cat])) return;
+    const have = new Set((myBank[cat] || []).map(x => x.text));
+    const seen = new Set(), adds = [];
+    let du = 0;
+    d.sentences[cat].forEach(x => {
+      const t = x && typeof x.text === 'string' ? x.text.trim() : '';
+      if (!t || t.length > 600) return;
+      if (have.has(t) || seen.has(t)) { du++; return; }
+      seen.add(t);
+      adds.push({ text: t, tier: ['strong', 'average', 'developing'].includes(x.tier) ? x.tier : 'strong', group: typeof x.group === 'string' ? x.group.slice(0, 60) : undefined });
+    });
+    if (adds.length || du) cats.push({ cat, add: adds, dup: du });
+    add += adds.length; dup += du;
+  });
+  let fdAdd = 0;
+  const fd = (d.futureDirections && typeof d.futureDirections === 'object') ? d.futureDirections : {};
+  ['english', 'maths'].forEach(k => {
+    let have = {}; try { have = JSON.parse(lsGet('rcb_customFD_' + k, '{}')) || {}; } catch (e) {}
+    Object.keys(fd[k] || {}).forEach(strand => Object.keys(fd[k][strand] || {}).forEach(stage => {
+      (Array.isArray(fd[k][strand][stage]) ? fd[k][strand][stage] : []).forEach(t => { if (typeof t === 'string' && t.trim() && !((have[strand] || {})[stage] || []).includes(t)) fdAdd++; });
+    }));
+  });
+  return { cats, add, dup, fd, fdAdd };
+}
+function _catLabel(c) { return String(c).replace('::', ' · ').replace(/^english/, 'English').replace(/^maths/, 'Maths'); }
+function previewSentenceImport(text) {
+  const plan = planSentenceImport(text);
+  if (plan.error) { showToast(plan.error); return; }
+  if (!plan.add && !plan.fdAdd) { showToast('You already have every sentence in that file.'); return; }
+  const lines = plan.cats.filter(c => c.add.length).map(c => `<li>${escHtml(_catLabel(c.cat))}: ${c.add.length} new</li>`).join('') + (plan.fdAdd ? `<li>Future directions: ${plan.fdAdd} new</li>` : '');
+  closeStartFrom();
+  const ov = document.createElement('div');
+  ov.className = 'modal-overlay'; ov.id = 'sfOverlay';
+  ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="siTitle"><div class="modal-title" id="siTitle">Import sentences</div>
+    <div class="gr-note">This file has ${plan.add + plan.fdAdd} sentence${plan.add + plan.fdAdd === 1 ? '' : 's'} you don’t have yet${plan.dup ? ` (${plan.dup} you already have will be skipped)` : ''}. Nothing you have now is changed.</div>
+    <ul class="si-list">${lines}</ul>
+    <div class="modal-actions"><button class="modal-btn" type="button" onclick="closeStartFrom()">Cancel</button><button class="modal-btn primary" type="button" id="siGo">Add ${plan.add + plan.fdAdd}</button></div></div>`;
+  document.body.appendChild(ov);
+  document.getElementById('siGo').onclick = () => { const n = applySentenceImport(plan); closeStartFrom(); showToast('Added ' + n + ' sentence' + (n === 1 ? '' : 's') + ' to your bank.'); };
+}
+function applySentenceImport(plan) {
+  let n = 0;
+  plan.cats.forEach(c => {
+    if (!c.add.length) return;
+    if (!myBank[c.cat]) myBank[c.cat] = [];
+    c.add.forEach(x => { const o = { id: Math.random().toString(36).slice(2, 10), text: x.text, tier: x.tier }; if (x.group) o.group = x.group; myBank[c.cat].push(o); n++; });
+  });
+  try { myBank = normaliseMyBank(myBank); } catch (e) {}
+  if (plan.fdAdd) { try { applySettingsBlob({ customFD: plan.fd }); n += plan.fdAdd; } catch (e) {} }
+  autoSave();
+  try { renderToolSettings(); } catch (e) {}
+  try { if (currentView === 'build') render(); } catch (e) {}
+  return n;
+}
+
+// ── 1, 4, 5, 6, 8 · admin: teachers (username + PIN) ──
+function _admProgress(p) {
+  if (!p || !p.n) return '';
+  return `Sem ${p.sem}: General ${p.g}, English ${p.e}, Maths ${p.m} of ${p.n} done`;
+}
+function _admVerHtml(v) {
+  if (!v) return '<span class="adm-ver" title="Saved with an app older than v3.22.0, or not saved since">version not known</span>';
+  const old = _verNum(v) < _verNum(APP_VERSION);
+  return `<span class="adm-ver${old ? ' old' : ''}" title="${old ? 'Older than this app (' + APP_VERSION + '). They get the new version when they reload the page.' : 'Up to date'}">${escHtml(v)}</span>`;
+}
+let _workerHave = null;   // the deployed Worker's version, once adminWorkerCheck has asked
+// The message for a failed admin call: an older Worker answers "Not found" for the new routes
+function _admErr(r, fallback) {
+  if (r.status === 404 && !(_workerHave && _workerHave >= WORKER_WANT)) return 'The Worker needs updating first.';
+  return (r.json && r.json.error) || fallback;
+}
+function _admMsg(html, kind) {
+  const el = document.getElementById('adminMsg'); if (!el) return;
+  el.className = 'adm-msg' + (kind ? ' ' + kind : '');
+  el.innerHTML = html || '';
+  el.hidden = !html;
+}
+// Is the deployed Worker the one these tools need? Shown once, under the toolbar.
+async function adminWorkerCheck() {
+  const el = document.getElementById('adminWorkerNote'); if (!el) return;
+  const r = await _publicCall('GET', '/version');
+  const have = r && r.status === 200 && r.json && r.json.worker || '';
+  _workerHave = have;
+  if (have && have >= WORKER_WANT) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<b>The Worker needs updating.</b> PIN reset, pause, backups, the notice, error reports and replies to suggestions start working once the new <code>worker/worker.js</code> is deployed in Cloudflare.';
+}
+function adminToggleDetail(t, tr) {
+  const next = tr.nextElementSibling;
+  if (next && next.classList.contains('adm-detail')) { next.remove(); return; }
+  document.querySelectorAll('#adminTableBody .adm-detail').forEach(x => x.remove());
+  const d = document.createElement('tr');
+  d.className = 'adm-detail';
+  const yrs = t.classes.map((c, i) => `<div class="adm-cl"><span><span class="adm-yr">${escHtml(String(c.year))}</span> · ${escHtml(String(c.students))} student${c.students === 1 ? '' : 's'}${c.progress ? ' · ' + escHtml(_admProgress(c.progress)) : ''} · ${_admVerHtml(c.appVersion)} · saved ${c.lastSaved && c.lastSaved !== 'unknown' ? escHtml(new Date(c.lastSaved).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })) : 'never'}</span>` +
+    `<span class="adm-btns"><button type="button" class="settings-action-btn" data-adm-dl="${i}">Download backup</button><button type="button" class="settings-action-btn" data-adm-rs="${i}">Restore from file</button></span></div>`).join('');
+  d.innerHTML = `<td colspan="5"><div class="adm-det">${yrs}
+    <div class="adm-btns"><button type="button" class="settings-action-btn" data-adm-pin>Reset PIN</button><button type="button" class="settings-action-btn" data-adm-pause>${t.paused ? 'Resume' : 'Pause'}</button></div>
+    <div class="adm-form" hidden></div></div></td>`;
+  tr.after(d);
+  d.querySelectorAll('[data-adm-dl]').forEach(b => b.addEventListener('click', () => adminDownloadClass('/admin/accounts/' + t.classes[+b.dataset.admDl].id + '/data', t.user, t.classes[+b.dataset.admDl].year)));
+  d.querySelectorAll('[data-adm-rs]').forEach(b => b.addEventListener('click', () => adminRestoreClass('/admin/accounts/' + t.classes[+b.dataset.admRs].id + '/data', t.user, t.classes[+b.dataset.admRs].year)));
+  d.querySelector('[data-adm-pin]').addEventListener('click', () => adminPinForm(t, d.querySelector('.adm-form')));
+  d.querySelector('[data-adm-pause]').addEventListener('click', () => adminSetPaused('/admin/accounts/pause', { acct: t.acct }, t.user, !t.paused));
+}
+function _newPin() { const b = new Uint32Array(1); crypto.getRandomValues(b); return String(100000 + (b[0] % 900000)); }
+function adminPinForm(t, box) {
+  if (!t.acct) { _admMsg('This teacher’s account id is missing. Update the Worker, then refresh.', 'err'); return; }
+  box.hidden = false;
+  box.innerHTML = `<label class="fb-lbl" for="admPin">New PIN for ${escHtml(t.user)}</label>
+    <div class="adm-btns"><input id="admPin" class="fb-input" style="max-width:140px" maxlength="20" autocomplete="off" value="${_newPin()}"><button type="button" class="settings-action-btn green" id="admPinGo">Set this PIN</button><button type="button" class="settings-action-btn" id="admPinNo">Cancel</button></div>
+    <div class="sw-help">Every year’s class moves to the new PIN. Their devices ask them to sign in again with it. Give the PIN to them yourself.</div>`;
+  box.querySelector('#admPinNo').onclick = () => { box.hidden = true; box.innerHTML = ''; };
+  box.querySelector('#admPinGo').onclick = async () => {
+    const pin = box.querySelector('#admPin').value.trim().toLowerCase();
+    if (pin.length < 4 || pin.length > 20 || /[:\s]/.test(pin)) { _admMsg('A PIN needs 4 to 20 letters or numbers, with no spaces.', 'err'); return; }
+    if (!confirm('Change ' + t.user + '’s PIN to ' + pin + '?')) return;
+    const r = await _adminCall('POST', '/admin/accounts/pin', { acct: t.acct, pin });
+    if (r.status === 200) {
+      await adminRefresh();
+      _admMsg(`PIN for <b>${escHtml(t.user)}</b> is now <b>${escHtml(pin)}</b>. Give it to them: they sign in with username <b>${escHtml(t.user)}</b> and this PIN.`, 'ok');
+    } else _admMsg(escHtml(_admErr(r, 'The PIN couldn’t be changed.')), 'err');
+  };
+}
+async function adminSetPaused(path, body, who, paused) {
+  if (paused && !confirm('Pause ' + who + '? They can’t sync or use the AI features until you resume. Their work stays on their device.')) return;
+  const r = await _adminCall('POST', path, Object.assign({}, body, { paused }));
+  if (r.status === 200) {
+    if (path.indexOf('/admin/users/') === 0) acctRenderUsers(); else await adminRefresh();
+    _admMsg(escHtml(who) + (paused ? ' is paused.' : ' can sync again.'), 'ok');
+  } else _admMsg(escHtml(_admErr(r, 'That didn’t work.')), 'err');
+}
+async function adminDownloadClass(path, who, year) {
+  const r = await _adminCall('GET', path);
+  if (r.status !== 200 || !r.json.session) { _admMsg(escHtml(_admErr(r, 'The class couldn’t be downloaded.')), 'err'); return; }
+  const safe = String(who).replace(/[^A-Za-z0-9_.@-]+/g, '-');
+  _download(new Blob([JSON.stringify(r.json.session)], { type: 'application/json' }), `${safe}-${year}-cloud-${new Date().toISOString().slice(0, 10)}.json`);
+  _admMsg(`Saved ${escHtml(who)}’s ${year} class (${(r.json.session.students || []).length} students). The file has students’ names and comments: keep it safe and delete it when you’re done.`, 'ok');
+}
+function adminRestoreClass(path, who, year) {
+  const inp = document.createElement('input');
+  inp.type = 'file'; inp.accept = '.json,application/json';
+  inp.onchange = () => {
+    const f = inp.files && inp.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = async () => {
+      const text = String(rd.result || '');
+      let d = null; try { d = JSON.parse(text); } catch (e) {}
+      if (!d || !Array.isArray(d.students)) { _admMsg('That file isn’t a class or a backup from Complete Comments.', 'err'); return; }
+      const when = d.savedAt || d.exportedAt;
+      if (!confirm(`Replace ${who}’s ${year} class in the cloud with this file (${d.students.length} student${d.students.length === 1 ? '' : 's'}${when ? ', saved ' + new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''})?\n\nTheir devices take it in on their next sync. The class in the cloud now is kept for 30 days.`)) return;
+      const r = await _adminCall('PUT', path, d);
+      if (r.status === 200) { if (path.indexOf('/admin/users/') === 0) acctRenderUsers(); else await adminRefresh(); _admMsg(`Restored ${escHtml(who)}’s ${year} class (${r.json.students} students).`, 'ok'); }
+      else _admMsg(escHtml(_admErr(r, 'The class couldn’t be restored.')), 'err');
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+// ── admin: error reports, the notice, the log ──
+function _errSeenAt() { return lsGet('rcb_errSeenAt', ''); }
+async function checkErrorCount() {
+  if (!_adminKey) return;
+  const r = await _adminCall('GET', '/admin/errors');
+  const b = document.getElementById('adminErrBtn'); if (!b) return;
+  const n = r.status === 200 ? (r.json.items || []).filter(x => x.last > _errSeenAt()).length : 0;
+  b.innerHTML = 'Errors' + (n ? ` <span class="fb-badge">${n} new</span>` : '');
+}
+async function renderAdminErrors(msg) {
+  const w = document.getElementById('admErrors'); if (!w) return;
+  w.innerHTML = '<div class="lp-msg">Loading…</div>';
+  const r = await _adminCall('GET', '/admin/errors');
+  if (r.status !== 200) { w.innerHTML = '<div class="lp-msg err">' + escHtml(r.status === 404 ? 'Error reports start once the new Worker is deployed.' : (r.json.error || 'Couldn’t load the error reports.')) + '</div>'; return; }
+  const items = r.json.items || [], seen = _errSeenAt();
+  lsSet('rcb_errSeenAt', new Date().toISOString());
+  const b = document.getElementById('adminErrBtn'); if (b) b.textContent = 'Errors';
+  const when = t => t ? new Date(t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : '';
+  w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Error reports (${items.length})</span>${msg ? `<span class="lp-msg ok" role="status">${escHtml(msg)}</span>` : ''}${items.length ? '<button type="button" class="settings-action-btn" data-err-all>Clear all</button>' : ''}</div>
+    <div class="sw-help" style="margin-bottom:8px">Sent by the app when something goes wrong, with no student names or comments. The same problem is counted, not repeated. Kept 60 days.</div>
+    ${items.length ? items.map(x => `<div class="fb-item${x.last > seen ? ' fb-new' : ''}"><div class="fb-meta">${x.last > seen ? '<span class="fb-badge">New</span>' : ''}<b>${x.count} time${x.count === 1 ? '' : 's'}</b><span>last ${escHtml(when(x.last))}</span><span>first ${escHtml(when(x.first))}</span><span>${escHtml(Object.keys(x.versions || {}).join(', '))}</span><span>${escHtml(Object.keys(x.views || {}).join(', '))}</span></div>
+      <div class="fb-msg"><b>${escHtml(x.msg)}</b> <span style="color:var(--t2)">line ${Number(x.line) || 0}</span></div>
+      ${x.stack ? `<details><summary style="cursor:pointer;font-size:12px;color:var(--t2)">Details</summary><pre class="adm-pre">${escHtml(x.stack)}</pre><div class="sw-help">${escHtml(x.ua || '')}</div></details>` : ''}
+      <div><button class="style-clear" data-err-del="${escHtml(x.fp)}">Clear</button></div></div>`).join('') : '<div class="lp-msg">No errors reported. \u{1F44D}</div>'}`;
+  w.querySelectorAll('[data-err-del]').forEach(x => x.onclick = async () => { await _adminCall('DELETE', '/admin/errors/' + x.dataset.errDel); renderAdminErrors('Cleared.'); });
+  const all = w.querySelector('[data-err-all]');
+  if (all) all.onclick = async () => { if (!confirm('Clear every error report?')) return; await _adminCall('DELETE', '/admin/errors'); renderAdminErrors('Cleared.'); };
+}
+async function renderAdminNotice(msg, kind) {
+  const w = document.getElementById('admNotice'); if (!w) return;
+  w.innerHTML = '<div class="lp-msg">Loading…</div>';
+  const r = await _adminCall('GET', '/admin/notice');
+  if (r.status !== 200) { w.innerHTML = '<div class="lp-msg err">' + escHtml(r.status === 404 ? 'The notice starts working once the new Worker is deployed.' : (r.json.error || 'Couldn’t load the notice.')) + '</div>'; return; }
+  const n = r.json.notice;
+  const ended = n && n.until && new Date(n.until + 'T23:59:59+10:00') < new Date();
+  w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Notice to every teacher</span><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
+    <div class="sw-help" style="margin-bottom:8px">Shown under the top bar when teachers open the app, until they close it or the end date passes. One notice at a time.</div>
+    ${n ? `<div class="adm-now"><b>${ended ? 'Ended' : 'Showing now'}:</b> ${escHtml(n.text)}${n.until ? ` <span class="sw-help" style="display:inline">(until ${escHtml(n.until)})</span>` : ''} <button type="button" class="settings-action-btn" data-nt-del>Remove</button></div>` : '<div class="sw-help">No notice is showing.</div>'}
+    <label class="fb-lbl" for="ntText">${n ? 'Replace it with' : 'Message'}</label>
+    <textarea id="ntText" class="notes-text" rows="3" maxlength="400" placeholder="For example: Semester 2 reports are due to your supervisor on Friday 5 December."></textarea>
+    <div class="adm-btns" style="margin-top:6px"><label class="fb-lbl" for="ntUntil" style="margin:0">Show until</label><input id="ntUntil" type="date" class="fb-input" style="max-width:170px">
+      <label class="fb-lbl" for="ntTone" style="margin:0">Style</label><select id="ntTone" class="fb-input" style="max-width:150px"><option value="info">Notice</option><option value="important">Important</option></select></div>
+    <div id="ntPreview" style="margin-top:8px"></div>
+    <div class="adm-btns" style="margin-top:8px"><button type="button" class="settings-action-btn" data-nt-pv>Preview</button><button type="button" class="settings-action-btn green" data-nt-go>Publish</button></div>`;
+  const val = () => ({ text: w.querySelector('#ntText').value.trim(), until: w.querySelector('#ntUntil').value, tone: w.querySelector('#ntTone').value });
+  w.querySelector('[data-nt-pv]').onclick = () => { const v = val(); w.querySelector('#ntPreview').innerHTML = v.text ? `<div class="notice-bar${v.tone === 'important' ? ' important' : ''}" style="position:static"><span class="nb-text"><b>${v.tone === 'important' ? 'Important' : 'Notice'}:</b> ${escHtml(v.text)}</span></div>` : ''; };
+  w.querySelector('[data-nt-go]').onclick = async () => {
+    const v = val();
+    if (!v.text) { renderAdminNotice('Write the message first.', 'err'); return; }
+    if (!confirm('Show this to every teacher?\n\n' + v.text)) return;
+    const x = await _adminCall('PUT', '/admin/notice', v);
+    renderAdminNotice(x.status === 200 ? 'Published.' : (x.json.error || 'Couldn’t publish it.'), x.status === 200 ? 'ok' : 'err');
+  };
+  const del = w.querySelector('[data-nt-del]');
+  if (del) del.onclick = async () => { const x = await _adminCall('DELETE', '/admin/notice'); renderAdminNotice(x.status === 200 ? 'Removed.' : 'Couldn’t remove it.', x.status === 200 ? 'ok' : 'err'); };
+}
+async function renderAdminLog() {
+  const w = document.getElementById('admLog'); if (!w) return;
+  w.innerHTML = '<div class="lp-msg">Loading…</div>';
+  const r = await _adminCall('GET', '/admin/audit');
+  if (r.status !== 200) { w.innerHTML = '<div class="lp-msg err">' + escHtml(r.status === 404 ? 'The log starts once the new Worker is deployed.' : (r.json.error || 'Couldn’t load the log.')) + '</div>'; return; }
+  const items = r.json.items || [];
+  w.innerHTML = `<div style="font-size:15px;font-weight:700;margin-bottom:4px">Admin log</div><div class="sw-help" style="margin-bottom:8px">The newest 100 actions taken here: PIN resets, pauses, backups, restores, deletes and notices. Kept a year.</div>` +
+    (items.length ? `<div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>When</th><th>What</th><th>Who</th><th>Details</th></tr></thead><tbody>${items.map(x => `<tr><td style="white-space:nowrap">${escHtml(new Date(x.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }))}</td><td>${escHtml(x.action)}</td><td style="overflow-wrap:anywhere">${escHtml(x.who || '')}</td><td>${escHtml(x.detail || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="lp-msg">Nothing yet.</div>');
+}
+// Admin: reply to a suggestion and set its status
+async function adminSaveReply(id, box) {
+  const status = box.querySelector('[data-fb-status]').value, reply = box.querySelector('[data-fb-reply]').value;
+  const r = await _adminCall('PATCH', '/admin/feedback/' + encodeURIComponent(id), { status, reply });
+  const m = box.querySelector('[data-fb-msg]');
+  if (m) { m.textContent = r.status === 200 ? 'Saved.' : (r.status === 404 ? 'Replies start once the new Worker is deployed.' : (r.json.error || 'Couldn’t save.')); m.className = 'fb-status ' + (r.status === 200 ? 'ok' : 'err'); }
 }
 
 // ══ v3.19.0 · LAUNCH PREVIEW ════════════════════════════════════════════════════════════════════════════
@@ -16005,10 +16617,14 @@ function adminShowLp(which) {
   ['adminTableWrap', 'adminEmpty', 'adminLoading'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
   const fb = document.getElementById('adminFbWrap'); if (fb) fb.style.display = 'none';
   const fbBtn = document.getElementById('adminFbBtn'); if (fbBtn && /Accounts/.test(fbBtn.textContent)) fbBtn.textContent = 'Suggestions';
-  ['lpAdminCodes', 'lpAdminTerms', 'lpAdminUsers'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', id === which); });
-  if (which === 'lpAdminCodes') lpRenderCodes(); else if (which === 'lpAdminUsers') acctRenderUsers(); else lpRenderTerms();
+  ADMIN_PANES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', id === which); });
+  _admMsg('');
+  if (which === 'lpAdminCodes') lpRenderCodes(); else if (which === 'lpAdminUsers') acctRenderUsers();
+  else if (which === 'admErrors') renderAdminErrors(); else if (which === 'admNotice') renderAdminNotice(); else if (which === 'admLog') renderAdminLog();   // v3.22.0
+  else lpRenderTerms();
 }
-function adminHideLp() { ['lpAdminCodes', 'lpAdminTerms', 'lpAdminUsers'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('on'); }); }
+const ADMIN_PANES = ['lpAdminCodes', 'lpAdminTerms', 'lpAdminUsers', 'admErrors', 'admNotice', 'admLog'];
+function adminHideLp() { ADMIN_PANES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('on'); }); }
 const _LP_ADMIN_NOTE = '<div class="lp-banner" style="margin:0"><strong>Preview.</strong> Codes and term dates are saved on this computer only, until the Worker side is built. They work in the launch preview so you can try them.</div>';
 async function lpRenderCodes(msg, kind) {
   const w = document.getElementById('lpAdminCodes'); if (!w) return;
@@ -16152,18 +16768,31 @@ async function _cloudFetch(method, body, y) {
     if (body !== undefined) { h['Content-Type'] = 'application/json'; if (_acctVersion[y] !== undefined) h['X-Base-Version'] = String(_acctVersion[y]); }
     const res = await fetch(CLOUD_WORKER + '/class?year=' + y, { method, headers: h, body });
     try { const d = await res.clone().json(); if (typeof d.version === 'number') _acctVersion[y] = d.version; if (res.status === 401 && d.signin) acctSessionEnded(); } catch (e) {}
+    if (res.status === 423) _cloudPausedNow(res);
     return res;
   }
   const h = { 'X-User-Token': _legacyToken() };
   if (body !== undefined) h['Content-Type'] = 'application/json';
   if (y !== CLASS_YEAR_FIRST) h['X-Class-Year'] = String(y);
   const res = await fetch(CLOUD_WORKER + '/session', { method, headers: h, body });
+  if (res.status === 423) _cloudPausedNow(res);
   if (res.status === 410) {   // moved to email sign-in, or username + PIN has ended
     let d = {}; try { d = await res.clone().json(); } catch (e) {}
     setCloudUser(''); setCloudPin(''); updateCloudStatus();
     showToastAction(d.error || 'Sign in with your email instead.', 'Sign in', () => toggleSettings('account'), 20000);
   }
   return res;
+}
+// v3.22.0: a paused account (423) or a reset PIN / moved account (410) already has its own message
+function _cloudSaid(res) { return !!res && (res.status === 423 || res.status === 410); }
+function _legacyOrAcct() { return !!(acctToken() || (getCloudUser() && getCloudPin())); }
+// v3.22.0: the admin paused this account. Work stays on this device; cloud saves stop until the page is opened again.
+let _cloudPaused = false;
+async function _cloudPausedNow(res) {
+  if (_cloudPaused) return;
+  _cloudPaused = true;
+  let d = {}; try { d = await res.clone().json(); } catch (e) {}
+  showToastAction(d.error || 'Your account is paused by your school admin. Your work is still saved on this device.', 'OK', () => {}, 20000);
 }
 function acctSessionEnded() {
   try { localStorage.removeItem('rcb_acct_token'); } catch (e) {}
@@ -16299,13 +16928,18 @@ async function acctRenderUsers(msg, kind) {
   const plan = a => a.plan === 'lifetime' ? 'Lifetime' : a.state === 'trial' ? 'Trial · ' + a.daysLeft + 'd left' : a.state === 'paid' ? (a.plan === 'semester' ? 'Semester' : 'Year') + ' to ' + _lpDate(a.until) : 'Ended';
   w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Email accounts (${users.length})</span><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
     ${users.length ? `<div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>Email</th><th>Access</th><th>Classes</th><th>Last used</th><th></th></tr></thead><tbody>
-    ${users.map(u => `<tr><td style="overflow-wrap:anywhere">${escHtml(u.email)}${u.legacy ? `<div style="font-size:12px;color:var(--t2)">was ${escHtml(u.legacy)}</div>` : ''}</td>
+    ${users.map(u => `<tr><td style="overflow-wrap:anywhere">${escHtml(u.email)}${u.paused ? ' <span class="adm-paused">Paused</span>' : ''}${u.legacy ? `<div style="font-size:12px;color:var(--t2)">was ${escHtml(u.legacy)}</div>` : ''}</td>
       <td style="white-space:nowrap">${escHtml(plan(u.access || {}))}</td>
-      <td>${(u.classes || []).sort((a, b) => a.year - b.year).map(c => `<span style="white-space:nowrap">${c.year} · ${c.students}</span>`).join('<br>') || '—'}</td>
+      <td>${(u.classes || []).sort((a, b) => a.year - b.year).map(c => `<div style="white-space:nowrap">${c.year} · ${c.students} <span style="font-size:11px">${_admVerHtml(c.appVersion)}</span> <button type="button" class="style-clear" data-acdl="${escHtml(u.id)}|${c.year}">Download</button> <button type="button" class="style-clear" data-acrs="${escHtml(u.id)}|${c.year}">Restore</button>${c.progress ? `<div class="adm-prog">${escHtml(_admProgress(c.progress))}</div>` : ''}</div>`).join('') || '—'}</td>
       <td style="white-space:nowrap">${u.lastSeen ? escHtml(new Date(u.lastSeen).toLocaleDateString('en-AU')) : '—'}</td>
-      <td style="text-align:right;white-space:nowrap"><button type="button" class="settings-action-btn" data-acreset="${escHtml(u.id)}">Send reset link</button>
+      <td style="text-align:right;white-space:nowrap"><button type="button" class="settings-action-btn" data-acpause="${escHtml(u.id)}">${u.paused ? 'Resume' : 'Pause'}</button>
+        <button type="button" class="settings-action-btn" data-acreset="${escHtml(u.id)}">Send reset link</button>
         <button type="button" class="settings-action-btn" data-acdel="${escHtml(u.id)}" style="color:var(--red);border-color:var(--red)">Delete</button></td></tr>`).join('')}
     </tbody></table></div>` : '<div class="lp-msg">No email accounts yet.</div>'}`;
+  // v3.22.0: pause, download and restore for email accounts too
+  w.querySelectorAll('[data-acpause]').forEach(b => b.onclick = () => { const u = users.find(x => x.id === b.dataset.acpause); adminSetPaused('/admin/users/' + u.id + '/pause', {}, u.email, !u.paused); });
+  w.querySelectorAll('[data-acdl]').forEach(b => b.onclick = () => { const [id, y] = b.dataset.acdl.split('|'); const u = users.find(x => x.id === id); adminDownloadClass('/admin/users/' + id + '/class/' + y, u.email, y); });
+  w.querySelectorAll('[data-acrs]').forEach(b => b.onclick = () => { const [id, y] = b.dataset.acrs.split('|'); const u = users.find(x => x.id === id); adminRestoreClass('/admin/users/' + id + '/class/' + y, u.email, y); });
   w.querySelectorAll('[data-acreset]').forEach(b => b.onclick = async () => {
     const u = users.find(x => x.id === b.dataset.acreset);
     if (!confirm('Email ' + u.email + ' a link to set a new password? You never see or set their password.')) return;
@@ -16327,6 +16961,13 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.0', date: '30 November 2026', items: [
+    'Start from another student: in the ••• menu under the comment, copy a classmate\u2019s comment as a starting point. The name and pronouns change to this student, and you can Undo.',
+    'While you write, the comment is checked for another student\u2019s name, a pronoun that doesn\u2019t match, or a missing name. Marking it done reminds you if something looks wrong.',
+    'Share your saved sentences: Settings \u203a My sentences has Export and Import, so a colleague can add yours to their bank.',
+    'Suggestions you send now show in Settings \u203a Suggest a feature, with any reply. You\u2019ll see a note when there\u2019s an update.',
+    'When something goes wrong, the app now sends a short error report so it can be fixed, with no student names or comments. You can switch this off in Settings \u203a Suggest a feature.',
+  ] },
   { v: 'v3.21.0', date: '25 November 2026', items: [
     'Report Ready is now called Complete Comments. Your students, comments and settings are exactly as you left them.',
   ] },
@@ -16719,6 +17360,7 @@ function setSettingsTab(tab) {
   if (onBtn) try { onBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   lsSet('rcb_settings_tab', tab);
   if (tab === 'account') renderLaunchPreview();   // v3.19.0
+  if (tab === 'suggest') { renderFbMine(); const er = document.getElementById('errReportsChk'); if (er) er.checked = errReportsOn(); }   // v3.22.0
 }
 function toggleSettings(tab) {
   const ov = document.getElementById('settingsOverlay');
@@ -19039,6 +19681,7 @@ function showNextRepeat() {
 }
 function updateSentChip() {
   try { updateRepeatChip(); } catch (e) {}   // v3.16.1
+  try { updateNameChip(); } catch (e) {}   // v3.22.0
   const chip = document.getElementById('lsBadge'), el = document.getElementById('outEditable');
   if (!chip || !el) return;
   const long = longSentences(el.innerText || '');
@@ -19407,6 +20050,7 @@ function renderReviewInfo() {
   { const nf = pub.querySelectorAll('span[data-alt="fixed"]').length, nw = pub.querySelectorAll('span[data-alt="warn"]').length;
     if (nf) h += `<div class="rv-flag" style="border-color:var(--blue);background:var(--blue-bg)">\u2713 ${nf} name / pronoun alternation change${nf > 1 ? 's' : ''} made in this comment (highlighted in blue). Hover a highlight to see what changed.</div>`;
     if (nw) h += `<div class="rv-flag">\u26a0 ${nw} sentence${nw > 1 ? 's' : ''} break name / pronoun alternation and cannot be fixed automatically (highlighted in orange).</div>`; }
+  try { h += reviewNameFlags(pub); } catch (e) { console.warn('name check', e); }   // v3.22.0
   try { h += renderJargonRow(pub); } catch (e) { console.warn('jargon check', e); }   // v3.16.0
   const note = (cur().notes || '').trim();
   if (note) h += `<div class="rv-note"><b>Your note:</b> ${escHtml(note)}</div>`;
@@ -19553,6 +20197,7 @@ function renderToolSettings() {
   h = '';
   if (!cats.length) h += `<div class="style-empty">Write your own sentence in the bank and choose “Add &amp; save to my bank”. It will then be available for every student.</div>`;
   else h += '<div class="style-list">' + cats.map(c => myBank[c].map(x => `<div class="style-item"><span class="style-pair"><span class="mine-cat">${escHtml(c.replace('::', ' · ').replace(/^english/, 'English').replace(/^maths/, 'Maths'))}</span> ${escHtml(applyRaw(x.text, '[Name]', PR.she))}</span><button class="style-x" title="Remove from my bank" onclick="removeMineFromSettings('${escHtml(c).replace(/'/g, '&#39;')}','${x.id}')">✕</button></div>`).join('')).join('') + '</div>';
+  h += `<div class="settings-row"><span class="settings-row-label">Share with a colleague<span class="sw-help">Save your sentences and future directions to a file. A colleague chooses Import and picks the file: only sentences they don\u2019t have yet are added.</span></span><span class="adm-btns"><button class="settings-action-btn" onclick="exportMySentences()">Export</button><button class="settings-action-btn" onclick="importMySentences()">Import</button></span></div>`;   // v3.22.0
   mine.innerHTML = h;
 }
 function removeMineFromSettings(cat, id) { removeFromMyBank(cat.replace(/&#39;/g, "'"), id); renderToolSettings(); if (currentView === 'build') render(); showToast('Removed from your bank'); }
@@ -20182,7 +20827,7 @@ loadTheme(); loadScheme();
 
 <!-- ADMIN PANEL -->
 <div id="adminOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);width:100%;max-width:700px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
+  <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);width:100%;max-width:1000px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden">
 
     <!-- Header -->
     <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
@@ -20206,15 +20851,20 @@ loadTheme(); loadScheme();
     <!-- Accounts screen (hidden until logged in) -->
     <div id="adminAccountsScreen" style="display:none;flex:1;flex-direction:column;overflow:hidden">
       <!-- Toolbar -->
-      <div style="padding:10px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0">
-        <span id="adminAccountCount" style="font-size:13px;color:var(--t1);flex:1"></span>
+      <div style="padding:10px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap">
+        <span id="adminAccountCount" style="font-size:13px;color:var(--t1);flex:1 1 140px"></span>
         <button onclick="adminShowSuggestions()" id="adminFbBtn" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--accent-bd);background:var(--accent-bg);color:var(--accent);cursor:pointer">Suggestions</button>
         <button id="adminUsersBtn" hidden onclick="adminShowLp('lpAdminUsers')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Email accounts</button>
+        <button onclick="adminShowLp('admErrors')" id="adminErrBtn" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Errors</button>
+        <button onclick="adminShowLp('admNotice')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Notice</button>
+        <button onclick="adminShowLp('admLog')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Log</button>
         <button onclick="adminShowLp('lpAdminCodes')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Codes</button>
         <button onclick="adminShowLp('lpAdminTerms')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Term dates</button>
         <button onclick="adminRefresh()" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">↻ Refresh</button>
         <button onclick="adminLogout()" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer">Sign out</button>
       </div>
+      <div id="adminWorkerNote" class="adm-note" hidden></div>
+      <div id="adminMsg" class="adm-msg" hidden role="status" aria-live="polite"></div>
       <!-- Loading state -->
       <div id="adminLoading" style="padding:32px;text-align:center;color:var(--t2);font-size:13px">Loading accounts…</div>
       <!-- Table -->
@@ -20237,6 +20887,9 @@ loadTheme(); loadScheme();
       <div class="lp-admin" id="lpAdminCodes"></div>
       <div class="lp-admin" id="lpAdminTerms"></div>
       <div class="lp-admin" id="lpAdminUsers"></div>
+      <div class="lp-admin" id="admErrors"></div>
+      <div class="lp-admin" id="admNotice"></div>
+      <div class="lp-admin" id="admLog"></div>
     </div>
 
   </div>

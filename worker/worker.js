@@ -16,12 +16,21 @@
 // - The AI route only takes requests shaped like the app's own (D8): one user message of plain text, the app's
 //   own system line or none, an allowed model, and no tools, images, files or extra settings.
 // - AI spending is reserved before the request and settled after, so requests sent together can't overspend.
+// Version 2026-12-01 (app v3.22.0): admin tools and teacher extras. Nothing already stored changes shape.
+// - GET /version says which Worker is running, so the admin panel can tell when this file needs deploying.
+// - Each save records the app version and how many comments are done (read from the class itself, so older apps count too).
+// - Admin: reset a username + PIN account's PIN (every year moves to the new PIN; the old PIN is told to sign in again),
+//   pause and resume an account (sync and AI answer 423 while paused), download and restore a class (the replaced copy
+//   is kept 30 days), a notice shown to every teacher, error reports from the app, replies to suggestions, and a log of
+//   admin actions.
 
+const WORKER_VERSION = '2026-12-01';
+const WORKER_FEATURES = ['summary', 'pin-reset', 'pause', 'backup', 'notice', 'errors', 'feedback-replies', 'audit'];
 const ALLOWED_ORIGIN = 'https://jasefreters.github.io';
 
 const CORS = {
   'Access-Control-Allow-Origin': ALLOWED_ORIGIN,
-  'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Base-Version, X-User-Token, X-Class-Year, X-Admin-Key, x-api-key, anthropic-version',
 };
 
@@ -150,6 +159,54 @@ async function listAll(KV, prefix) {
 }
 function studentsIn(text) {
   try { return (JSON.parse(text).students || []).length; } catch { return 0; }
+}
+// ── What a save records about a class (2026-12-01) ──────────────────
+// Read from the class itself, so every app version is counted: how many students, the app version that saved it
+// (sent from v3.22.0), and how many comments are marked done in the semester that was open.
+const APP_VERSION_RE = /^v\d+\.\d+\.\d+$/;
+function summaryOf(text, savedAt) {
+  let c = null; try { c = typeof text === 'string' ? JSON.parse(text) : text; } catch {}
+  const list = (c && Array.isArray(c.students)) ? c.students : [];
+  const done = k => list.filter(x => x && x[k]).length;
+  const meta = { savedAt: savedAt || new Date().toISOString(), students: list.length };
+  if (c && typeof c.appVersion === 'string' && APP_VERSION_RE.test(c.appVersion)) meta.appVersion = c.appVersion;
+  if (list.length) meta.progress = { sem: c && c.semester === 2 ? 2 : 1, n: list.length, g: done('published'), e: done('engPublished'), m: done('mathPublished') };
+  return meta;
+}
+// The summary for a stored class: from its metadata, or read once for saves made before 2026-12-01
+async function summaryFor(KV, k) {
+  const meta = k.metadata || {};
+  if (meta.progress || meta.students === 0) return meta;
+  const val = await KV.get(k.name);   // never written back: a teacher's save could land in between
+  if (val == null) return meta;
+  const s = summaryOf(val, meta.savedAt);
+  return { ...meta, students: typeof meta.students === 'number' ? meta.students : s.students, progress: s.progress, appVersion: meta.appVersion || s.appVersion };
+}
+// One small record per username + PIN account (named by its fingerprint): { paused } and/or { pinReset }.
+// Read once for each sync and AI request, so a pause or a PIN reset takes effect straight away.
+async function flagsOf(KV, acct) { try { return (await KV.get('flag:' + acct, 'json')) || {}; } catch { return {}; } }
+async function setFlags(KV, acct, f) {
+  const keep = {}; if (f.paused) keep.paused = f.paused; if (f.pinReset) keep.pinReset = f.pinReset;
+  if (!Object.keys(keep).length) return KV.delete('flag:' + acct);
+  return KV.put('flag:' + acct, JSON.stringify(keep), keep.pinReset && !keep.paused ? { expirationTtl: 180 * 86400 } : {});
+}
+const PAUSED_MSG = 'Your account is paused by your school admin. Your work is still saved on this device.';
+const PIN_RESET_MSG = 'Your PIN was changed by your school admin. Sign in with the new PIN they gave you.';
+// A record of what was done in the admin panel, kept a year
+async function audit(KV, action, who, detail) {
+  const at = new Date().toISOString();
+  await KV.put('audit:' + at + '-' + Math.random().toString(36).slice(2, 8), JSON.stringify({ at, action, who: String(who || '').slice(0, 120), detail: String(detail || '').slice(0, 300) }), { expirationTtl: 365 * 86400 });
+}
+// A class to restore: the stored class itself, or the app's backup file (Settings › Backup). Returns the class, or null.
+function restorableClass(text) {
+  let b; try { b = JSON.parse(text); } catch { return null; }
+  if (!b || typeof b !== 'object' || !Array.isArray(b.students)) return null;
+  const c = (b.version === 1 && b.exportedAt)   // the backup file: keep the parts a class holds
+    ? { students: b.students, currentIdx: 0, totalStudents: b.students.length, semester: b.semester === 2 ? 2 : 1, styleMemory: b.styleMemory || null, myBank: b.myBank || {}, settings: b.settings || {}, appVersion: b.appVersion }
+    : b;
+  c.savedAt = new Date().toISOString();   // newer than any device's copy, so each device takes it in on its next sync
+  c.device = 'Restored by your admin';
+  return c;
 }
 
 // Replace a reservation with the real cost, reading the latest total so other requests' reservations stay counted
@@ -289,7 +346,7 @@ async function moveLegacy(KV, legacyToken, user) {
     if (val == null) continue;
     const dest = 'class:' + user.id + ':' + year;
     if (!(await KV.get(dest))) {   // never overwrite a class the new account already has
-      await KV.put(dest, val, { metadata: { savedAt: (k.metadata && k.metadata.savedAt) || new Date().toISOString(), students: studentsIn(val), version: 1 } });
+      await KV.put(dest, val, { metadata: { ...summaryOf(val, (k.metadata && k.metadata.savedAt) || new Date().toISOString()), version: 1 } });
     }
     if ((await KV.get(dest)) == null) throw new Error('copy failed');
     await KV.put(k.name, val, { expirationTtl: 30 * 86400, metadata: { ...(k.metadata || {}), movedTo: user.id } });
@@ -442,7 +499,7 @@ async function accountsRoute(request, env, path, reply) {
   if (path === '/auth/signout' && request.method === 'POST') { await KV.delete(who.sessKey); return reply({ ok: true }); }
 
   if (path === '/me' && request.method === 'GET') {
-    return reply({ email: user.email, created: user.created, legacy: user.legacy || null, access: accessOf(user, now), enforce: env.ENFORCE_ACCESS === 'on' });
+    return reply({ email: user.email, created: user.created, legacy: user.legacy || null, access: accessOf(user, now), enforce: env.ENFORCE_ACCESS === 'on', paused: !!user.paused });
   }
 
   // a signed-in teacher brings an old username + PIN account across (if they made the email account first)
@@ -478,6 +535,7 @@ async function accountsRoute(request, env, path, reply) {
     const y = new URL(request.url).searchParams.get('year') || String(FIRST_CLASS_YEAR);
     if (!YEAR_OK(y)) return reply({ error: 'Invalid class year.' }, 400);
     const key = 'class:' + user.id + ':' + y;
+    if (user.paused && request.method !== 'DELETE') return reply({ error: PAUSED_MSG, paused: true }, 423);   // 2026-12-01
     if (request.method === 'GET') {
       const { value, metadata } = await KV.getWithMetadata(key);
       if (value == null) return reply({ found: false, version: 0 });
@@ -495,7 +553,7 @@ async function accountsRoute(request, env, path, reply) {
         return reply({ conflict: true, version: current, savedAt: metadata && metadata.savedAt, session: value == null ? null : JSON.parse(value) }, 409);
       }
       const savedAt = new Date().toISOString();
-      await KV.put(key, text, { metadata: { savedAt, students: studentsIn(text), version: current + 1 } });
+      await KV.put(key, text, { metadata: { ...summaryOf(text, savedAt), version: current + 1 } });
       return reply({ ok: true, version: current + 1, savedAt });
     }
     if (request.method === 'DELETE') {
@@ -512,10 +570,10 @@ async function adminAccountsRoute(request, env, path, reply, now) {
   const body = async () => { try { return await request.json(); } catch { return {}; } };
   if (path === '/admin/users' && request.method === 'GET') {
     const users = (await Promise.all((await listAll(KV, 'user:')).map(k => KV.get(k.name, 'json')))).filter(Boolean);
-    const classes = await listAll(KV, 'class:');
-    return reply({ users: users.map(u => ({
-      id: u.id, email: u.email, created: u.created, lastSeen: u.lastSeen, legacy: u.legacy || null, access: accessOf(u, now),
-      classes: classes.filter(k => k.name.startsWith('class:' + u.id + ':')).map(k => ({ year: +k.name.split(':')[2], students: (k.metadata || {}).students || 0, savedAt: (k.metadata || {}).savedAt })),
+    const classes = await Promise.all((await listAll(KV, 'class:')).map(async k => ({ name: k.name, meta: await summaryFor(KV, k) })));
+    return reply({ worker: WORKER_VERSION, users: users.map(u => ({
+      id: u.id, email: u.email, created: u.created, lastSeen: u.lastSeen, legacy: u.legacy || null, access: accessOf(u, now), paused: !!u.paused,
+      classes: classes.filter(k => k.name.startsWith('class:' + u.id + ':')).map(k => ({ year: +k.name.split(':')[2], students: k.meta.students || 0, savedAt: k.meta.savedAt, appVersion: k.meta.appVersion || null, progress: k.meta.progress || null })),
     })) });
   }
   let m = /^\/admin\/users\/([0-9a-f]{32})\/reset$/.exec(path);
@@ -525,6 +583,42 @@ async function adminAccountsRoute(request, env, path, reply, now) {
     const sent = await sendReset(env, KV, user);
     return sent ? reply({ ok: true }) : reply({ error: 'Email isn\'t set up yet, so the reset link couldn\'t be sent.' }, 503);
   }
+  // 2026-12-01: pause or resume an email account
+  m = /^\/admin\/users\/([0-9a-f]{32})\/pause$/.exec(path);
+  if (m && request.method === 'POST') {
+    const user = await getUser(KV, m[1]);
+    if (!user) return reply({ error: 'Not found' }, 404);
+    const b = await body();
+    if (b.paused) user.paused = now; else delete user.paused;
+    await putUser(KV, user);
+    await audit(KV, b.paused ? 'Paused' : 'Resumed', user.email, '');
+    return reply({ ok: true, paused: !!b.paused });
+  }
+  // 2026-12-01: download or restore one year's class of an email account
+  m = /^\/admin\/users\/([0-9a-f]{32})\/class\/(20\d\d)$/.exec(path);
+  if (m) {
+    const user = await getUser(KV, m[1]);
+    if (!user) return reply({ error: 'Not found' }, 404);
+    const key = 'class:' + user.id + ':' + m[2], who = user.email + ' (' + m[2] + ')';
+    if (request.method === 'GET') {
+      const { value, metadata } = await KV.getWithMetadata(key);
+      if (value == null) return reply({ error: 'That class wasn\'t found.' }, 404);
+      await audit(KV, 'Backup downloaded', who, '');
+      return reply({ user: user.email, year: +m[2], savedAt: metadata && metadata.savedAt, session: JSON.parse(value) });
+    }
+    if (request.method === 'PUT') {
+      const text = await request.text();
+      if (text.length > 10 * 1024 * 1024) return reply({ error: 'That file is too large.' }, 413);
+      const c = restorableClass(text);
+      if (!c) return reply({ error: 'That file isn\'t a class or a backup from Complete Comments.' }, 400);
+      const { value, metadata } = await KV.getWithMetadata(key);
+      if (value != null) await KV.put('restorebak:' + user.id + ':' + m[2] + ':' + Date.now(), value, { expirationTtl: 30 * 86400, metadata: metadata || {} });
+      const out = JSON.stringify(c), version = ((metadata && metadata.version) || (value == null ? 0 : 1)) + 1;   // a new version, so every device reads it again
+      await KV.put(key, out, { metadata: { ...summaryOf(out, c.savedAt), version } });
+      await audit(KV, 'Class restored', who, c.students.length + ' students');
+      return reply({ ok: true, students: c.students.length, savedAt: c.savedAt, version });
+    }
+  }
   m = /^\/admin\/users\/([0-9a-f]{32})$/.exec(path);
   if (m && request.method === 'DELETE') {
     const user = await getUser(KV, m[1]);
@@ -532,6 +626,7 @@ async function adminAccountsRoute(request, env, path, reply, now) {
     for (const k of await listAll(KV, 'class:' + user.id + ':')) await KV.delete(k.name);
     await KV.delete('email:' + user.email);
     await KV.delete('user:' + user.id);
+    await audit(KV, 'delete', user.email, '');
     return reply({ ok: true });   // their sessions stop working because the account is gone; trialused stays
   }
   if (path === '/admin/codes' && request.method === 'GET') {
@@ -576,63 +671,276 @@ async function adminAccountsRoute(request, env, path, reply, now) {
   return reply({ error: 'Not found' }, 404);
 }
 
+// ══ 2026-12-01: routes any page may call (version, notice, error reports, suggestions), and their admin pages ══
+// They answer any origin, as the suggestions route always has; the admin pages need the admin key.
+const PUB_CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key, X-User-Token',
+};
+const FB_STATUS = ['new', 'planned', 'done', 'wont'];
+const fbPublic = x => ({ id: x.id, at: x.at, type: x.type, message: x.message, status: x.status || 'new', reply: x.reply || '', repliedAt: x.repliedAt || null });
+async function publicRoute(request, env) {
+  const url = new URL(request.url);
+  const p = url.pathname.replace(/\/$/, '');
+  if (!/^\/(version|notice|errors|feedback)(\/|$)/.test(p) && !/^\/admin\/(feedback|errors|notice|audit)(\/|$)/.test(p)) return null;
+  const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...PUB_CORS, 'Content-Type': 'application/json' } });
+  if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: PUB_CORS });
+  const KV = env.SESSIONS;
+  const ipKey = await sha(request.headers.get('CF-Connecting-IP') || 'unknown');
+  const body = async () => { try { return await request.json(); } catch { return null; } };
+  const overLimit = async (key, max, ttl) => { if (parseInt((await KV.get(key)) || '0', 10) >= max) return true; await bump(KV, key, ttl); return false; };
+  const str = (v, n) => String(v == null ? '' : v).slice(0, n);
+
+  if (p === '/version' && request.method === 'GET') return json({ worker: WORKER_VERSION, features: WORKER_FEATURES });
+
+  // The notice for every teacher, until the end of its last day (Sydney)
+  if (p === '/notice' && request.method === 'GET') {
+    const n = await KV.get('config:notice', 'json');
+    if (!n || (n.until && endOfDay(n.until) < Date.now())) return json({ notice: null });
+    return json({ notice: { id: n.id, text: n.text, tone: n.tone, until: n.until || '' } });
+  }
+
+  // An error report from the app: grouped by what went wrong and where, so a repeat only adds to the count
+  if (p === '/errors' && request.method === 'POST') {
+    const b = await body();
+    const msg = b && str(b.msg, 300).trim();
+    if (!msg) return json({ error: 'empty' }, 400);
+    if (await overLimit('rl:err:' + ipKey, 20, 3600)) return json({ error: 'too many' }, 429);
+    const src = str(b.src, 200), line = parseInt(b.line, 10) || 0;
+    const fp = await sha(msg + '|' + src + '|' + line);
+    const e = (await KV.get('err:' + fp, 'json')) || { fp, msg, src, line, col: parseInt(b.col, 10) || 0, count: 0, first: new Date().toISOString(), versions: {}, views: {} };
+    e.count++; e.last = new Date().toISOString();
+    e.stack = str(b.stack, 1500); e.ua = str(b.ua, 200);
+    const ver = str(b.version, 20), view = str(b.view, 20);
+    if (ver && (e.versions[ver] || Object.keys(e.versions).length < 20)) e.versions[ver] = (e.versions[ver] || 0) + 1;
+    if (view && (e.views[view] || Object.keys(e.views).length < 10)) e.views[view] = (e.views[view] || 0) + 1;
+    await KV.put('err:' + fp, JSON.stringify(e), { expirationTtl: 60 * 86400 });
+    return json({ ok: true });
+  }
+
+  // A suggestion. `keys` (from v3.22.0) lets the teacher see their own suggestions and any reply later.
+  if (p === '/feedback' && request.method === 'POST') {
+    const b = await body();
+    if (!b) return json({ error: 'bad request' }, 400);
+    const message = String(b.message || '').trim().slice(0, 4000);
+    if (message.length < 3) return json({ error: 'empty' }, 400);
+    const rl = 'fbrl:' + (request.headers.get('CF-Connecting-IP') || 'unknown'), n = parseInt((await KV.get(rl)) || '0', 10);
+    if (n >= 10) return json({ error: 'too many' }, 429);
+    await KV.put(rl, String(n + 1), { expirationTtl: 3600 });
+    const at = new Date().toISOString();
+    const id = at + '-' + Math.random().toString(36).slice(2, 8);
+    const keys = (Array.isArray(b.keys) ? b.keys : []).filter(k => /^[0-9a-f]{32}$/.test(k)).slice(0, 5);
+    const item = { id, at, message, type: str(b.type, 40), contact: str(b.contact, 200), user: str(b.user, 60), version: str(b.version, 20), ua: str(b.ua, 200), status: 'new' };
+    if (keys.length) item.owner = await sha(keys[0]);
+    await KV.put('feedback:' + id, JSON.stringify(item));
+    if (item.owner) {
+      const list = (await KV.get('fbmine:' + item.owner, 'json')) || [];
+      await KV.put('fbmine:' + item.owner, JSON.stringify([id].concat(list.filter(x => x !== id)).slice(0, 50)));
+    }
+    return json({ ok: true, id });
+  }
+  // A teacher's own suggestions, with their status and any reply
+  if (p === '/feedback/mine' && request.method === 'POST') {
+    const b = await body();
+    const keys = (b && Array.isArray(b.keys) ? b.keys : []).filter(k => /^[0-9a-f]{32}$/.test(k)).slice(0, 5);
+    if (!keys.length) return json({ items: [] });
+    if (await overLimit('rl:fbmine:' + ipKey, 60, 3600)) return json({ error: 'too many' }, 429);
+    const ids = new Set();
+    for (const k of keys) ((await KV.get('fbmine:' + await sha(k), 'json')) || []).forEach(id => ids.add(id));
+    const items = (await Promise.all([...ids].map(id => KV.get('feedback:' + id, 'json')))).filter(Boolean).map(fbPublic)
+      .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return json({ items });
+  }
+
+  // ── admin pages: the admin key is needed from here on ──
+  if (!/^\/admin\//.test(p)) return json({ error: 'not found' }, 404);
+  const denied = await adminCheck(request, KV, env, json);
+  if (denied) return denied;
+
+  if (p === '/admin/feedback' && request.method === 'GET') {
+    const items = (await Promise.all((await listAll(KV, 'feedback:')).map(k => KV.get(k.name, 'json')))).filter(Boolean)
+      .map(x => { const o = { ...x, status: x.status || 'new', reply: x.reply || '', hasOwner: !!x.owner }; delete o.owner; return o; })
+      .sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    return json({ items });
+  }
+  let m = /^\/admin\/feedback\/(.+)$/.exec(p);
+  if (m) {
+    const id = decodeURIComponent(m[1]);
+    const item = await KV.get('feedback:' + id, 'json');
+    if (request.method === 'PATCH') {
+      if (!item) return json({ error: 'not found' }, 404);
+      const b = (await body()) || {};
+      let changed = false;
+      if (FB_STATUS.includes(b.status) && b.status !== (item.status || 'new')) { item.status = b.status; changed = true; }
+      if (typeof b.reply === 'string' && b.reply.trim().slice(0, 1000) !== (item.reply || '')) { item.reply = b.reply.trim().slice(0, 1000); changed = true; }
+      if (changed) { item.repliedAt = new Date().toISOString(); await KV.put('feedback:' + id, JSON.stringify(item)); }
+      return json({ ok: true, item: fbPublic(item) });
+    }
+    if (request.method === 'DELETE') {
+      if (item && item.owner) {
+        const list = (await KV.get('fbmine:' + item.owner, 'json')) || [];
+        const left = list.filter(x => x !== id);
+        if (left.length) await KV.put('fbmine:' + item.owner, JSON.stringify(left)); else await KV.delete('fbmine:' + item.owner);
+      }
+      await KV.delete('feedback:' + id);
+      return json({ ok: true });
+    }
+  }
+
+  if (p === '/admin/errors' && request.method === 'GET') {
+    const items = (await Promise.all((await listAll(KV, 'err:')).map(k => KV.get(k.name, 'json')))).filter(Boolean)
+      .sort((a, b) => String(b.last).localeCompare(String(a.last)));
+    return json({ items });
+  }
+  if (p === '/admin/errors' && request.method === 'DELETE') {
+    for (const k of await listAll(KV, 'err:')) await KV.delete(k.name);
+    return json({ ok: true });
+  }
+  m = /^\/admin\/errors\/([0-9a-f]{32})$/.exec(p);
+  if (m && request.method === 'DELETE') { await KV.delete('err:' + m[1]); return json({ ok: true }); }
+
+  if (p === '/admin/notice') {
+    if (request.method === 'GET') return json({ notice: await KV.get('config:notice', 'json') });
+    if (request.method === 'PUT') {
+      const b = (await body()) || {};
+      const text = String(b.text || '').trim().replace(/\s+/g, ' ').slice(0, 400);
+      if (!text) return json({ error: 'Write the message first.' }, 400);
+      if (b.until && !/^\d{4}-\d{2}-\d{2}$/.test(b.until)) return json({ error: 'Invalid end date.' }, 400);
+      if (b.until && endOfDay(b.until) < Date.now()) return json({ error: 'That end date has already passed.' }, 400);
+      const n = { id: randomHex(6), text, until: b.until || '', tone: b.tone === 'important' ? 'important' : 'info', at: new Date().toISOString() };
+      await KV.put('config:notice', JSON.stringify(n));
+      await audit(KV, 'Notice published', '', text.slice(0, 120));
+      return json({ ok: true, notice: n });
+    }
+    if (request.method === 'DELETE') {
+      await KV.delete('config:notice');
+      await audit(KV, 'Notice removed', '', '');
+      return json({ ok: true });
+    }
+  }
+
+  if (p === '/admin/audit' && request.method === 'GET') {
+    const keys = (await listAll(KV, 'audit:')).map(k => k.name).sort().reverse().slice(0, 100);
+    return json({ items: (await Promise.all(keys.map(k => KV.get(k, 'json')))).filter(Boolean) });
+  }
+  return json({ error: 'not found' }, 404);
+}
+
+// ── 2026-12-01: admin tools for username + PIN accounts ──
+// Every year's class of one account: session:<user>:<pin> and session:<user>:<pin>:<year>, found by the account fingerprint.
+async function legacyKeysOf(KV, acct) {
+  const out = [];
+  for (const k of await listAll(KV, 'session:')) {
+    const parts = k.name.slice('session:'.length).split(':');
+    if ((parts.length === 2 || parts.length === 3) && await sha(parts[0] + ':' + parts[1]) === acct) out.push(k);
+  }
+  return out;
+}
+async function legacyKeyById(KV, id) {
+  for (const k of await listAll(KV, 'session:')) if (await sha(k.name) === id) return k.name;
+  return null;
+}
+function monthsNowAndLast() {
+  const d = new Date(), last = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1));
+  return [monthKey(), last.toISOString().slice(0, 7)];
+}
+async function legacyAdminRoute(request, KV, path, reply) {
+  let b = {};
+  const body = async () => { try { return await request.json(); } catch { return {}; } };
+
+  // Reset a PIN: every year's class moves to the new PIN, checked before the old copies go
+  if (path === '/admin/accounts/pin' && request.method === 'POST') {
+    b = await body();
+    const acct = String(b.acct || '');
+    if (!/^[0-9a-f]{32}$/.test(acct)) return reply({ error: 'Choose a teacher first.' }, 400);
+    const pin = String(b.pin || '').trim().toLowerCase();
+    if (pin.length < 4 || pin.length > 20 || /[:\s]/.test(pin)) return reply({ error: 'A PIN needs 4 to 20 letters or numbers, with no spaces.' }, 400);
+    const keys = await legacyKeysOf(KV, acct);
+    if (!keys.length) return reply({ error: 'That account wasn\'t found. Refresh and try again.' }, 404);
+    const [user, oldPin] = keys[0].name.slice('session:'.length).split(':');
+    if (pin === oldPin) return reply({ error: 'That is the PIN they have now. Choose a different one.' }, 400);
+    const oldTok = user + ':' + oldPin, newTok = user + ':' + pin;
+    if (!validateToken(newTok)) return reply({ error: 'A PIN needs 4 to 20 letters or numbers, with no spaces.' }, 400);
+    if (await KV.get('moved:' + acct)) return reply({ error: 'This teacher has moved to email sign-in. Use Send reset link under Email accounts.' }, 409);
+    const newAcct = await sha(newTok);
+    if (await KV.get('session:' + newTok) || await KV.get('acct:' + newAcct) || (await listAll(KV, 'session:' + newTok + ':')).length) {
+      return reply({ error: 'Another account already uses that username and PIN. Choose a different PIN.' }, 409);
+    }
+    // copy every year, read each copy back, and only then remove the old ones
+    for (const k of keys) {
+      const dest = 'session:' + newTok + k.name.slice(('session:' + oldTok).length);
+      const { value, metadata } = await KV.getWithMetadata(k.name);
+      if (value == null) continue;
+      await KV.put(dest, value, metadata ? { metadata } : {});
+      if ((await KV.get(dest)) !== value) return reply({ error: 'The class couldn\'t be copied. Nothing was changed. Try again.' }, 500);
+    }
+    for (const k of keys) await KV.delete(k.name);
+    for (const m of monthsNowAndLast()) {   // the AI allowance used so far goes with the account
+      const v = await KV.get('ai:' + acct + ':' + m);
+      if (v != null) { await KV.put('ai:' + newAcct + ':' + m, v, { expirationTtl: 62 * 86400 }); await KV.delete('ai:' + acct + ':' + m); }
+    }
+    await KV.put('acct:' + newAcct, '1');
+    await KV.delete('acct:' + acct);
+    const fl = await flagsOf(KV, acct);
+    await setFlags(KV, newAcct, { paused: fl.paused });
+    await setFlags(KV, acct, { pinReset: Date.now() });   // the old PIN now says "sign in with your new PIN"
+    await KV.delete('rl:signin:' + user);
+    await audit(KV, 'PIN reset', user, keys.length + ' class' + (keys.length === 1 ? '' : 'es') + ' moved to the new PIN');
+    return reply({ ok: true, user, moved: keys.length });
+  }
+
+  // Pause or resume: sync and AI stop while paused; the class stays as it is
+  if (path === '/admin/accounts/pause' && request.method === 'POST') {
+    b = await body();
+    const acct = String(b.acct || '');
+    if (!/^[0-9a-f]{32}$/.test(acct)) return reply({ error: 'Choose a teacher first.' }, 400);
+    const keys = await legacyKeysOf(KV, acct);
+    if (!keys.length) return reply({ error: 'That account wasn\'t found. Refresh and try again.' }, 404);
+    const fl = await flagsOf(KV, acct);
+    await setFlags(KV, acct, { ...fl, paused: b.paused ? Date.now() : 0 });
+    const user = keys[0].name.slice('session:'.length).split(':')[0];
+    await audit(KV, b.paused ? 'Paused' : 'Resumed', user, '');
+    return reply({ ok: true, paused: !!b.paused });
+  }
+
+  // Download or restore one year's class
+  const m = /^\/admin\/accounts\/([0-9a-f]{32})\/data$/.exec(path);
+  if (m) {
+    const id = m[1];
+    const kvKey = await legacyKeyById(KV, id);
+    if (!kvKey) return reply({ error: 'That class wasn\'t found. Refresh and try again.' }, 404);
+    const parts = kvKey.slice('session:'.length).split(':');
+    const who = parts[0] + (parts[2] ? ' (' + parts[2] + ')' : ' (2026)');
+    if (request.method === 'GET') {
+      const { value, metadata } = await KV.getWithMetadata(kvKey);
+      if (value == null) return reply({ error: 'That class wasn\'t found.' }, 404);
+      await audit(KV, 'Backup downloaded', who, '');
+      return reply({ user: parts[0], year: parts[2] ? +parts[2] : FIRST_CLASS_YEAR, savedAt: metadata && metadata.savedAt, session: JSON.parse(value) });
+    }
+    if (request.method === 'PUT') {
+      const text = await request.text();
+      if (text.length > 10 * 1024 * 1024) return reply({ error: 'That file is too large.' }, 413);
+      const c = restorableClass(text);
+      if (!c) return reply({ error: 'That file isn\'t a class or a backup from Complete Comments.' }, 400);
+      const { value, metadata } = await KV.getWithMetadata(kvKey);
+      if (value != null) await KV.put('restorebak:' + id + ':' + Date.now(), value, { expirationTtl: 30 * 86400, metadata: metadata || {} });
+      const out = JSON.stringify(c);
+      await KV.put(kvKey, out, { metadata: summaryOf(out, c.savedAt) });
+      await audit(KV, 'Class restored', who, c.students.length + ' students');
+      return reply({ ok: true, students: c.students.length, savedAt: c.savedAt });
+    }
+  }
+  return reply({ error: 'Method not allowed' }, 405);
+}
+
 export default {
   async fetch(request, env) {
-      // ── Suggestions (app v3.15.0) ──────────────
-{
-  const url = new URL(request.url);
-  if (url.pathname === '/feedback' || url.pathname.startsWith('/admin/feedback')) {
-    const cors = {
-      'Access-Control-Allow-Origin': '*',
-      'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type, X-Admin-Key, X-User-Token',
-    };
-    const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
-    if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
-    // the Worker's storage (KV): found automatically, whatever its name is
-    const KV = Object.values(env).find(v => v && typeof v.list === 'function' && typeof v.put === 'function' && typeof v.get === 'function');
-    if (!KV) return json({ error: 'no storage' }, 500);
-
-    // Anyone using the app can send one (at most 10 an hour from one address)
-    if (url.pathname === '/feedback' && request.method === 'POST') {
-      let b; try { b = await request.json(); } catch { return json({ error: 'bad request' }, 400); }
-      const message = String(b.message || '').trim().slice(0, 4000);
-      if (message.length < 3) return json({ error: 'empty' }, 400);
-      const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-      const rl = 'fbrl:' + ip, n = parseInt((await KV.get(rl)) || '0', 10);
-      if (n >= 10) return json({ error: 'too many' }, 429);
-      await KV.put(rl, String(n + 1), { expirationTtl: 3600 });
-      const at = new Date().toISOString();
-      const id = at + '-' + Math.random().toString(36).slice(2, 8);
-      const item = {
-        id, at, message,
-        type: String(b.type || '').slice(0, 40),
-        contact: String(b.contact || '').slice(0, 200),
-        user: String(b.user || '').slice(0, 60),
-        version: String(b.version || '').slice(0, 20),
-        ua: String(b.ua || '').slice(0, 200),
-      };
-      await KV.put('feedback:' + id, JSON.stringify(item));
-      return json({ ok: true });
+    // ── Public routes and their admin pages: version, notice, error reports, suggestions (any origin) ──
+    {
+      const r = await publicRoute(request, env);
+      if (r) return r;
     }
-
-    // Reading and deleting needs the admin key
-    const denied = await adminCheck(request, KV, env, json);
-    if (denied) return denied;
-    if (url.pathname === '/admin/feedback' && request.method === 'GET') {
-      const keys = await listAll(KV, 'feedback:');
-      const items = (await Promise.all(keys.map(k => KV.get(k.name, 'json')))).filter(Boolean)
-        .sort((a, b) => String(b.at).localeCompare(String(a.at)));
-      return json({ items });
-    }
-    if (url.pathname.startsWith('/admin/feedback/') && request.method === 'DELETE') {
-      await KV.delete('feedback:' + decodeURIComponent(url.pathname.slice('/admin/feedback/'.length)));
-      return json({ ok: true });
-    }
-    return json({ error: 'not found' }, 404);
-  }
-}
-    // ── end Suggestions ─────────────────────────
 
     // Preflight
     if (request.method === 'OPTIONS') {
@@ -657,12 +965,14 @@ export default {
         return cors(JSON.stringify({ error: 'Method not allowed' }), 405);
       }
       const keys = await listAll(env.SESSIONS, 'session:');
+      const flags = {};   // 2026-12-01: paused accounts
+      await Promise.all((await listAll(env.SESSIONS, 'flag:')).map(async f => { flags[f.name.slice(5)] = await flagsOf(env.SESSIONS, f.name.slice(5)); }));
       const accounts = await Promise.all(keys.map(async (k) => {
         // Key format: session:username:pin[:year]. Show the username (and a later year), never the PIN.
         const parts = k.name.slice('session:'.length).split(':');
-        const meta = k.metadata || {};
-        // Saves since 25 Nov 2026 carry the student count; older ones are read once to count.
-        const students = typeof meta.students === 'number' ? meta.students : studentsIn(await env.SESSIONS.get(k.name));
+        // Saves since 1 Dec 2026 carry the count, app version and progress; older ones are read to work them out.
+        const meta = await summaryFor(env.SESSIONS, k);
+        const students = typeof meta.students === 'number' ? meta.students : 0;
         // The account fingerprint (username + PIN, hashed) groups a teacher's years without showing the PIN.
         // Two teachers who picked the same username have different fingerprints, so they stay apart.
         const acct = await sha(parts[0] + ':' + parts[1]);
@@ -674,6 +984,9 @@ export default {
           username: parts[0] + (parts[2] ? ' (' + parts[2] + ')' : ''),   // for app versions before v3.19.3
           lastSaved: meta.savedAt || 'unknown',
           students,
+          appVersion: meta.appVersion || null,
+          progress: meta.progress || null,
+          paused: !!(flags[acct] && flags[acct].paused),
         };
       }));
       // AI spending this month, once per account (millionths of a dollar, shown in dollars)
@@ -683,7 +996,16 @@ export default {
       }));
       accounts.forEach(a => { a.aiUsd = Math.round(spend[a.acct] * 10000) / 10000; });
       accounts.sort((a, b) => new Date(b.lastSaved) - new Date(a.lastSaved));
-      return cors(JSON.stringify({ total: accounts.length, teachers: new Set(accounts.map(a => a.acct)).size, aiLimitUsd: AI_MONTHLY_USD, accounts }), 200);
+      return cors(JSON.stringify({ total: accounts.length, teachers: new Set(accounts.map(a => a.acct)).size, aiLimitUsd: AI_MONTHLY_USD, worker: WORKER_VERSION, accounts }), 200);
+    }
+
+    // ── ADMIN (2026-12-01): reset a PIN, pause, download and restore a class (username + PIN accounts) ──
+    if (path === '/admin/accounts/pin' || path === '/admin/accounts/pause' || /^\/admin\/accounts\/[0-9a-f]{32}\/data$/.test(path)) {
+      const reply = (o, st) => cors(JSON.stringify(o), st);
+      const KV = env.SESSIONS;
+      const denied = await adminCheck(request, KV, env, reply);
+      if (denied) return denied;
+      return legacyAdminRoute(request, KV, path, reply);
     }
 
     // ── ADMIN: delete an account ───────────────────────────────
@@ -705,7 +1027,8 @@ export default {
       await env.SESSIONS.delete(kvKey);
       // The whole account goes when its first (2026) class goes, as when a teacher deletes it themselves
       const parts = kvKey.slice('session:'.length).split(':');
-      if (parts.length === 2) await env.SESSIONS.delete('acct:' + await sha(parts.join(':')));
+      if (parts.length === 2) { await env.SESSIONS.delete('acct:' + await sha(parts.join(':'))); await env.SESSIONS.delete('flag:' + await sha(parts.join(':'))); }
+      await audit(env.SESSIONS, 'delete', parts[0] + (parts[2] ? ' (' + parts[2] + ')' : ''), '');
       return cors(JSON.stringify({ ok: true }), 200);
     }
 
@@ -734,6 +1057,13 @@ export default {
         if (until && Date.now() > until) {
           return cors(JSON.stringify({ error: 'Username and PIN sign-in has ended. Contact Complete Comments to move your account across.', ended: true }), 410);
         }
+      }
+
+      // 2026-12-01: an admin changed this account's PIN, or paused it
+      {
+        const fl = await flagsOf(env.SESSIONS, await sha(token));
+        if (fl.pinReset) return cors(JSON.stringify({ error: PIN_RESET_MSG, pinReset: true }), 410);
+        if (fl.paused && request.method !== 'DELETE') return cors(JSON.stringify({ error: PAUSED_MSG, paused: true }), 423);
       }
 
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
@@ -778,7 +1108,7 @@ export default {
           await env.SESSIONS.put('acct:' + await sha(token), '1');
         }
         await env.SESSIONS.put(key, body, {
-          metadata: { savedAt: new Date().toISOString(), students: studentsIn(body) }   // the count saves the admin list a read
+          metadata: summaryOf(body)   // the count, app version and progress save the admin list a read
         });
         return cors(JSON.stringify({ ok: true, savedAt: new Date().toISOString() }), 200);
       }
@@ -804,12 +1134,17 @@ export default {
       if (env.ACCOUNTS === 'on' && /^Bearer /.test(request.headers.get('Authorization') || '')) {
         const s = await sessionUser(env.SESSIONS, request);
         if (!s) return aiError('sign_in_required', 'Sign in again to use the AI features.', 401);
+        if (s.user.paused) return aiError('paused', PAUSED_MSG, 423);
         if (env.ENFORCE_ACCESS === 'on' && accessOf(s.user, Date.now()).state === 'ended') return aiError('access_ended', 'Your trial or pass has ended.', 402);
         aiWho = s.user.id;
       }
       const token = (request.headers.get('X-User-Token') || '').trim().toLowerCase();
-      if (!aiWho && (!validateToken(token) || !(await accountExists(env, token)))) {
-        return aiError('sign_in_required', 'Sign in to cloud sync to use the AI features.', 401);
+      if (!aiWho) {
+        if (!validateToken(token)) return aiError('sign_in_required', 'Sign in to cloud sync to use the AI features.', 401);
+        const fl = await flagsOf(env.SESSIONS, await sha(token));
+        if (fl.pinReset) return aiError('pin_reset', PIN_RESET_MSG, 410);
+        if (fl.paused) return aiError('paused', PAUSED_MSG, 423);
+        if (!(await accountExists(env, token))) return aiError('sign_in_required', 'Sign in to cloud sync to use the AI features.', 401);
       }
       const body = await request.text();
       if (body.length > AI_MAX_BODY) return aiError('too_large', 'That request is too large.', 413);
