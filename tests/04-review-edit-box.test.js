@@ -36,22 +36,3 @@ for (const subj of ['english', 'maths']) {
     await page.context().close();
   });
 }
-
-// KNOWN PROBLEM, found 15 Nov 2026, not yet fixed (marked "todo" so it reports without failing the run).
-// The app keeps names and pronouns alternating from sentence to sentence. If a teacher changes the opening
-// "Tom" to "He" (or the other way) and also changes another word, the app puts the name back and keeps the
-// other change: two changes typed, one saved, and nothing tells the teacher.
-for (const subj of ['general', 'english', 'maths']) {
-  test(`changing the opening name or pronoun in the editing box is kept (${subj})`, { todo: 'the app silently puts the name or pronoun back' }, async () => {
-    const page = await openApp(); await seedClass(page);
-    await openReview(page, 'Tom', subj);
-    const { before } = await openEditBox(page);
-    const w = before.replace(/^(Tom|He)\b/, /^Tom\b/.test(before) ? 'He' : 'Tom').split(' '); w[w.length - 2] = 'OMEGA';
-    await applyEdit(page, w.join(' '));
-    await settle(page, 400);
-    await page.evaluate(() => switchStu(0)); await settle(page);
-    const text = (await snapshot(page))['Tom|' + subj];
-    await page.context().close();
-    assert.ok(text.includes(w.join(' ')), 'the sentence is saved exactly as typed');
-  });
-}

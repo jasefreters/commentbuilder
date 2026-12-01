@@ -1344,6 +1344,11 @@
   .adm-now { font-size: 14px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-2); display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
   .adm-yr { font-weight: 700; }
+/* v3.22.1 admin section tabs */
+.adm-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.adm-tab { font-family: var(--font); font-size: 12px; padding: 5px 12px; border-radius: var(--r-sm); border: 1px solid var(--border); background: none; color: var(--t1); cursor: pointer; }
+.adm-tab:hover { border-color: var(--accent-bd); }
+.adm-tab.on { border-color: var(--accent-bd); background: var(--accent-bg); color: var(--accent); font-weight: 600; }
 /* v3.13.2 RECENT CHANGES */
   .rc-box { width: 600px; max-width: calc(100vw - 24px); max-height: calc(100vh - 48px); overflow-y: auto; gap: 16px; }
   .rc-ver { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t2); margin-bottom: 6px; }
@@ -12653,6 +12658,8 @@ function adminLogout() {
 
 async function adminRefresh() {
   adminHideLp();   // v3.19.0
+  _admTab('accounts');
+  { const fb = document.getElementById('adminFbWrap'); if (fb) fb.style.display = 'none'; }
   { const ub = document.getElementById('adminUsersBtn'); if (ub) ub.hidden = !acctLive(); }   // v3.20.0
   checkSuggestionCount();   // v3.16.0: the Suggestions button shows how many are new
   checkErrorCount(); adminWorkerCheck();   // v3.22.0
@@ -13243,7 +13250,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.0';
+const APP_VERSION = 'v3.22.1';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -13986,7 +13993,7 @@ function _fbSeen() { try { return new Set(JSON.parse(localStorage.getItem('rcb_f
 function _fbMarkSeen(ids) { try { localStorage.setItem('rcb_fbSeen', JSON.stringify(ids.slice(-500))); } catch (e) {} }
 function _paintFbBadge(n) {
   const b = document.getElementById('adminFbBtn'), hb = document.getElementById('adminBtn');
-  if (b && b.textContent !== 'Accounts') b.innerHTML = 'Suggestions' + (n ? ` <span class="fb-badge">${n} new</span>` : '');
+  if (b) b.innerHTML = 'Suggestions' + (n ? ` <span class="fb-badge">${n} new</span>` : '');
   if (hb) { hb.innerHTML = 'Open admin panel' + (n ? ' <span class="fb-dot" title="' + n + ' new suggestion' + (n === 1 ? '' : 's') + '"></span>' : ''); }
 }
 async function checkSuggestionCount() {
@@ -14004,12 +14011,10 @@ setInterval(() => { if (_adminKey && document.visibilityState === 'visible') { c
 async function adminShowSuggestions(stay) {
   const wrap = document.getElementById('adminFbWrap'), btn = document.getElementById('adminFbBtn');
   const tableIds = ['adminTableWrap', 'adminEmpty', 'adminLoading'];
-  const showing = wrap.style.display === 'flex';
   if (!stay) delete wrap.dataset.busy;
-  if (showing && !stay) { wrap.style.display = 'none'; btn.textContent = 'Suggestions'; adminRefresh(); return; }
   tableIds.forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
   adminHideLp();   // v3.19.0
-  wrap.style.display = 'flex'; btn.textContent = 'Accounts';
+  wrap.style.display = 'flex'; _admTab('suggest');
   wrap.innerHTML = '<div style="color:var(--t2)">Loading suggestions…</div>';
   try {
     const res = await fetch(CLOUD_WORKER + '/admin/feedback', { headers: { 'X-Admin-Key': _adminKey } });
@@ -14860,12 +14865,23 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = 
 function adminShowLp(which) {
   ['adminTableWrap', 'adminEmpty', 'adminLoading'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
   const fb = document.getElementById('adminFbWrap'); if (fb) fb.style.display = 'none';
-  const fbBtn = document.getElementById('adminFbBtn'); if (fbBtn && /Accounts/.test(fbBtn.textContent)) fbBtn.textContent = 'Suggestions';
+  _admTab(which);
   ADMIN_PANES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', id === which); });
   _admMsg('');
   if (which === 'lpAdminCodes') lpRenderCodes(); else if (which === 'lpAdminUsers') acctRenderUsers();
   else if (which === 'admErrors') renderAdminErrors(); else if (which === 'admNotice') renderAdminNotice(); else if (which === 'admLog') renderAdminLog();   // v3.22.0
   else lpRenderTerms();
+}
+// v3.22.1: one button per section; the open one is highlighted (Suggestions no longer turns into "Accounts")
+let _admCurTab = 'accounts';
+function _admTab(name) {
+  _admCurTab = name;
+  document.querySelectorAll('[data-adm-tab]').forEach(b => { const on = b.dataset.admTab === name; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function adminRefreshTab() {
+  if (_admCurTab === 'accounts') adminRefresh();
+  else if (_admCurTab === 'suggest') { checkSuggestionCount(); adminShowSuggestions(true); }
+  else adminShowLp(_admCurTab);
 }
 const ADMIN_PANES = ['lpAdminCodes', 'lpAdminTerms', 'lpAdminUsers', 'admErrors', 'admNotice', 'admLog'];
 function adminHideLp() { ADMIN_PANES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('on'); }); }
@@ -18855,14 +18871,17 @@ loadTheme(); loadScheme();
       <!-- Toolbar -->
       <div style="padding:10px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap">
         <span id="adminAccountCount" style="font-size:13px;color:var(--t1);flex:1 1 140px"></span>
-        <button onclick="adminShowSuggestions()" id="adminFbBtn" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--accent-bd);background:var(--accent-bg);color:var(--accent);cursor:pointer">Suggestions</button>
-        <button id="adminUsersBtn" hidden onclick="adminShowLp('lpAdminUsers')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Email accounts</button>
-        <button onclick="adminShowLp('admErrors')" id="adminErrBtn" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Errors</button>
-        <button onclick="adminShowLp('admNotice')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Notice</button>
-        <button onclick="adminShowLp('admLog')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Log</button>
-        <button onclick="adminShowLp('lpAdminCodes')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Codes</button>
-        <button onclick="adminShowLp('lpAdminTerms')" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Term dates</button>
-        <button onclick="adminRefresh()" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">↻ Refresh</button>
+        <div class="adm-tabs" role="group" aria-label="Admin sections">
+          <button type="button" class="adm-tab on" data-adm-tab="accounts" aria-pressed="true" onclick="adminRefresh()">Accounts</button>
+          <button type="button" class="adm-tab" data-adm-tab="suggest" aria-pressed="false" onclick="adminShowSuggestions()" id="adminFbBtn">Suggestions</button>
+          <button type="button" class="adm-tab" data-adm-tab="lpAdminUsers" aria-pressed="false" id="adminUsersBtn" hidden onclick="adminShowLp('lpAdminUsers')">Email accounts</button>
+          <button type="button" class="adm-tab" data-adm-tab="admErrors" aria-pressed="false" onclick="adminShowLp('admErrors')" id="adminErrBtn">Errors</button>
+          <button type="button" class="adm-tab" data-adm-tab="admNotice" aria-pressed="false" onclick="adminShowLp('admNotice')">Notice</button>
+          <button type="button" class="adm-tab" data-adm-tab="admLog" aria-pressed="false" onclick="adminShowLp('admLog')">Log</button>
+          <button type="button" class="adm-tab" data-adm-tab="lpAdminCodes" aria-pressed="false" onclick="adminShowLp('lpAdminCodes')">Codes</button>
+          <button type="button" class="adm-tab" data-adm-tab="lpAdminTerms" aria-pressed="false" onclick="adminShowLp('lpAdminTerms')">Term dates</button>
+        </div>
+        <button onclick="adminRefreshTab()" title="Reload this section" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">↻ Refresh</button>
         <button onclick="adminLogout()" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer">Sign out</button>
       </div>
       <div id="adminWorkerNote" class="adm-note" hidden></div>
