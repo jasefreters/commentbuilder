@@ -30,7 +30,7 @@ async function fakeWorker(page, routes) {
 }
 const LIST = {
   total: 3, teachers: 2, aiLimitUsd: 2, worker: '2026-12-01', accounts: [
-    { id: 'a'.repeat(32), acct: '1'.repeat(32), user: 'jason', year: 2026, username: 'jason', lastSaved: '2026-11-30T08:44:00Z', students: 24, aiUsd: 0.4, appVersion: 'v3.22.0', progress: { sem: 2, n: 24, g: 18, e: 10, m: 12 }, paused: false },
+    { id: 'a'.repeat(32), acct: '1'.repeat(32), user: 'jason', year: 2026, username: 'jason', lastSaved: '2026-11-30T08:44:00Z', students: 24, aiUsd: 0.4, appVersion: 'v99.0.0', progress: { sem: 2, n: 24, g: 18, e: 10, m: 12 }, paused: false },
     { id: 'b'.repeat(32), acct: '1'.repeat(32), user: 'jason', year: 2027, username: 'jason (2027)', lastSaved: '2026-11-29T08:44:00Z', students: 1, aiUsd: 0.4, appVersion: 'v3.21.0', progress: { sem: 1, n: 1, g: 0, e: 0, m: 0 }, paused: false },
     { id: 'c'.repeat(32), acct: '2'.repeat(32), user: 'brad', year: 2026, username: 'brad', lastSaved: '2026-11-17T11:07:00Z', students: 29, aiUsd: 0, appVersion: 'v3.19.0', progress: null, paused: true },
   ]
@@ -53,7 +53,7 @@ test('each teacher shows the app version, progress and a paused pill; an old ver
     };
   });
   assert.strictEqual(r.n, 2);
-  assert.match(r.jason, /v3\.22\.0/);
+  assert.match(r.jason, /v99\.0\.0/);
   assert.match(r.jason, /Sem 1: General 0, English 0, Maths 0 of 1 done/, 'progress of the newest year');
   assert.match(r.brad, /paused/i);
   assert.ok(r.bradOld && !r.jasonOld);
