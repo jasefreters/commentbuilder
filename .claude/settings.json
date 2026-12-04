@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./.dev.vars)",
+      "Bash(git push --force*)",
+      "Bash(git push -f*)",
+      "Bash(git push origin main*)",
+      "Bash(git push origin HEAD:main*)",
+      "Bash(gh pr merge*)",
+      "Bash(gh api -X PUT repos/jasefreters/commentbuilder/pulls/*/merge*)",
+      "Bash(gh api --method PUT repos/jasefreters/commentbuilder/pulls/*/merge*)"
+    ]
+  }
+}
