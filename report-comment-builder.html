@@ -115,7 +115,10 @@
     --subj-maths-btn: #F59E5B; --subj-maths-btnon: #0B1118;
   }
   /* THEME TOGGLE */
-  .theme-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .theme-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; background: none; border: 0; padding: 2px; margin: 0; font: inherit; color: inherit; border-radius: 6px; }
+  .theme-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .theme-toggle-track { display: block; }
+  .theme-toggle-thumb { display: block; }
   .theme-toggle-track { width: 36px; height: 20px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 999px; position: relative; transition: background .2s; flex-shrink: 0; }
   .theme-toggle-thumb { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--t2); transition: left .2s, background .2s; }
   html.dark .theme-toggle-track { background: var(--green-bg); border-color: var(--green-bd); }
@@ -1602,10 +1605,10 @@
         <div class="sw-pane-title">Appearance</div>
         <div class="settings-row">
           <span class="settings-row-label">Theme<span class="sw-help">Follows your device until you choose. Light is easier to read in a bright classroom; dark is gentler at night.</span></span>
-          <div class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
-            <div class="theme-toggle-track"><div class="theme-toggle-thumb"></div></div>
-            <span class="theme-toggle-label" id="themeLabel">Light</span>
-          </div>
+          <button type="button" class="theme-toggle" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dark theme" onclick="toggleTheme()" title="Toggle light/dark mode">
+            <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+            <span class="theme-toggle-label" id="themeLabel" aria-hidden="true">Light</span>
+          </button>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">Colours<span class="sw-help">Soft pastel is the default. Classic uses stronger colours with solid subject headers. Both have a light and a dark version.</span></span>
@@ -15006,7 +15009,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.1';
+const APP_VERSION = 'v3.22.2';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16977,6 +16980,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.2', date: '4 December 2026', items: [
+    'The light/dark switch in Settings \u203a Appearance now works from the keyboard (Tab to it, then Space or Enter) and tells screen readers whether dark is on.'
+  ]},
   { v: 'v3.22.0', date: '30 November 2026', items: [
     'Start from another student: in the ••• menu under the comment, copy a classmate\u2019s comment as a starting point. The name and pronouns change to this student, and you can Undo.',
     'While you write, the comment is checked for another student\u2019s name, a pronoun that doesn\u2019t match, or a missing name. Marking it done reminds you if something looks wrong.',
@@ -18220,6 +18226,7 @@ function importSession() {
 function toggleTheme() {
   const isDark = document.documentElement.classList.toggle('dark');
   document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+  const sw = document.getElementById('themeSwitch'); if (sw) sw.setAttribute('aria-checked', isDark ? 'true' : 'false');
   lsSet('rcb_theme', isDark ? 'dark' : 'light');
 }
 function _storedTheme() { const t = lsGet('rcb_theme', null); return t === 'dark' || t === 'light' ? t : null; }
@@ -18230,6 +18237,7 @@ function loadTheme() {
   document.documentElement.classList.toggle('dark', isDark);
   const lbl = document.getElementById('themeLabel');
   if (lbl) lbl.textContent = isDark ? 'Dark' : 'Light';
+  const sw = document.getElementById('themeSwitch'); if (sw) sw.setAttribute('aria-checked', isDark ? 'true' : 'false');
 }
 try { const _mqDark = window.matchMedia('(prefers-color-scheme: dark)'); const _mqf = () => { if (!_storedTheme()) loadTheme(); }; if (_mqDark.addEventListener) _mqDark.addEventListener('change', _mqf); else if (_mqDark.addListener) _mqDark.addListener(_mqf); } catch (e) {}
 
