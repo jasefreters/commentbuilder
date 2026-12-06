@@ -759,6 +759,7 @@
   .rail-add:hover { border-color: var(--border-h); }
   .rail-key { display: flex; gap: 12px; padding: 0 4px; font-size: 12px; color: var(--t2); }
   .rail-key b { color: var(--t0); }
+  .rail-key > span { display: inline-flex; align-items: center; gap: 5px; }
   .rail-list { display: flex; flex-direction: column; gap: 4px; }
   .rail-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 46px; padding: 5px 8px; border-radius: 10px; border: 1px solid transparent; background: none; text-align: left; font-size: 14px; color: var(--t0); cursor: pointer; }
   .rail-row:hover { background: var(--bg-2); }
@@ -766,8 +767,8 @@
   .rail-av { width: 30px; height: 30px; border-radius: 50%; background: var(--bg-3); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--t1); flex: none; }
   .rail-name { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .rail-name.unnamed { color: var(--t2); font-weight: 500; font-style: italic; }
-  .rail-dots { display: flex; gap: 4px; }
-  .rdot { width: 20px; height: 20px; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center; font-size: 10px; font-weight: 700; border: 1.5px solid var(--border-h); color: var(--t2); }
+  .rail-dots { display: flex; gap: 5px; align-items: center; }
+  .rdot { width: 10px; height: 10px; border-radius: 50%; box-sizing: border-box; display: inline-block; flex: none; border: 1.5px solid var(--border-h); }
   .rdot.draft { background: var(--amber-bg); border: 1.5px dashed var(--amber-line); color: var(--amber-fg); }
   .rdot.done { background: var(--done); border-color: var(--done); color: var(--on-done); }
   .rail-more { padding: 4px 8px; font-size: 13px; color: var(--t2); }
@@ -1844,7 +1845,6 @@
           <div class="draft-edit-label">Editing draft…</div>
           <button class="draft-done-btn" onclick="doneDraft()">Done ✓</button>
         </div>
-        <div class="draft-meta" id="draftMeta"></div>
         <details class="notes-card" id="notesCard">
           <summary>Private notes <span class="notes-dot" id="notesDot" style="display:none"></span></summary>
           <textarea id="stuNotes" aria-label="Private notes for this student" class="notes-text" rows="3" placeholder="Only you see this. It is never part of the comment. e.g. mention the Art Show." oninput="onNotesInput()"></textarea>
@@ -1871,7 +1871,6 @@
           </button>
         </div>
         <div class="more-menu" id="moreMenu" role="menu">
-          <button role="menuitem" onclick="closeMoreMenu(); saveStudent()">Save student</button>
           <button role="menuitem" onclick="closeMoreMenu(); openHistory(currentIdx)">History (restore an earlier version)</button>
           <button role="menuitem" onclick="closeMoreMenu(); openStartFrom()">Start from another student…</button>
           <button role="menuitem" onclick="closeMoreMenu(); clearCurrent()">Clear this comment</button>
@@ -10928,7 +10927,6 @@ function onDraftInput() {
     editBar.className = cur().draftOverride ? 'draft-edit-bar visible' : 'draft-edit-bar';
   }
   autoSave();
-  updateDraftMeta();
   updateSentChip();
   scheduleReconcile(cur(), currentSubject, currentSubject === 'general' ? text : stripFDFromDraftText(text));
 }
@@ -11053,7 +11051,8 @@ function renderClassRail() {
   const rows = students.map((stu, i) => {
     const dots = [['G', 'general'], ['E', 'english'], ['M', 'maths']].map(([l, s]) => {
       const st = subjState(stu, s);
-      return `<span class="rdot ${st}" data-s="${s}" title="${s.charAt(0).toUpperCase() + s.slice(1)}: ${STATE_LABEL[st]}">${l}</span>`;
+      const lbl = s.charAt(0).toUpperCase() + s.slice(1) + ': ' + STATE_LABEL[st];
+      return `<span class="rdot ${st}" data-s="${s}" role="img" aria-label="${lbl}" title="${lbl}"></span>`;
     }).join('');
     const named = !!(stu.name && stu.name.trim());
     return `<button class="rail-row${i === currentIdx ? ' active' : ''}" onclick="switchStu(${i})"${i === currentIdx ? ' aria-current="true"' : ''}>` +
@@ -11065,7 +11064,7 @@ function renderClassRail() {
   el.innerHTML =
     `<div class="rail-head"><div class="rail-title">Class · ${students.length} student${students.length === 1 ? '' : 's'}</div>` +
     `<button class="rail-add" onclick="addStuFromRail()">+ Add</button></div>` +
-    `<div class="rail-key"><span><b>G</b> General</span><span><b>E</b> English</span><span><b>M</b> Maths</span></div>` +
+    `<div class="rail-key" aria-hidden="true"><span><span class="rdot done" data-s="general"></span> General</span><span><span class="rdot done" data-s="english"></span> English</span><span><span class="rdot done" data-s="maths"></span> Maths</span><span><span class="rdot draft"></span> Draft</span></div>` +
     `<div class="rail-list">${rows}</div>` +
     (toAdd > 0 ? `<div class="rail-more">${toAdd} more to add</div>` : '');
   if (_railLastIdx !== currentIdx) {
@@ -11111,17 +11110,9 @@ function paintStudentChrome() {
   if (ex) ex.style.display = (students.length > 1 || cur().ordered.length) ? 'block' : 'none';
   const del = document.getElementById('deleteStuBtn');
   if (del) del.style.display = students.length > 1 ? 'block' : 'none';
-  updateDraftMeta();
   paintNotes();
 }
 
-function updateDraftMeta() {
-  const el = document.getElementById('outEditable'), meta = document.getElementById('draftMeta');
-  if (!el || !meta) return;
-  const text = (el.innerText || '').trim();
-  const n = text ? (text.match(/[^.!?]+[.!?]+/g) || [text]).length : 0;
-  meta.textContent = n + (n === 1 ? ' sentence' : ' sentences');
-}
 
 function stepStu(dir) {
   const i = currentIdx + dir;
@@ -15012,7 +15003,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.4';
+const APP_VERSION = 'v3.22.5';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16983,6 +16974,10 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.5', date: '7 December 2026', items: [
+    'The General, English and Maths markers beside each name in the student list are now small dots. Hover over one to see what it means.',
+    'Build is tidier: the sentence count under the draft and \u201cSave student\u201d in the \u22ef menu are gone. The app saves every change, and the word count shows the length.'
+  ]},
   { v: 'v3.22.3', date: '7 December 2026', items: [
     'Grade words on the mark buttons (Outstanding, High and so on) are larger and easier to read, and the student name box shows a clear outline when you Tab into it.'
   ]},
