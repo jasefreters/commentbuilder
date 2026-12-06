@@ -247,19 +247,25 @@ test('a paused account: one message, the work stays, no repeated saves; a reset 
     // during the wait above, which made this test fail now and then on GitHub (2 calls instead of 1).
     window.__calls = [];
     const sessionCalls = () => window.__calls.filter(c => c.path === '/session').length;
+    // Keep every message the toast shows: a class celebration ("All reports done!") can replace the paused message
+    // before it is read, which also made this test fail now and then.
+    let seen = [];
+    const toastEl = document.getElementById('toast');
+    new MutationObserver(() => { const t = toastEl.innerText; if (t && seen[seen.length - 1] !== t) seen.push(t); }).observe(toastEl, { childList: true, characterData: true, subtree: true });
     await cloudSave(true);
     await new Promise(res => setTimeout(res, 50));
-    const t1 = document.getElementById('toast').innerText;
+    const t1 = seen.join(' | ') || toastEl.innerText;
     const n1 = sessionCalls();
     await cloudSave(false); await cloudSave(false);
     const n2 = sessionCalls();
     const kept = students.length;
     // a PIN reset: the Worker answers 410 with pinReset
     _cloudPaused = false;
+    seen = [];
     window.__routes['PUT /session'] = [410, { error: 'Your PIN was changed by your school admin. Sign in with the new PIN they gave you.', pinReset: true }];
     await cloudSave(true);
     await new Promise(res => setTimeout(res, 50));
-    return { t1, n1, n2, kept, t2: document.getElementById('toast').innerText, token: getCloudToken() };
+    return { t1, n1, n2, kept, t2: seen.join(' | ') || toastEl.innerText, token: getCloudToken() };
   });
   assert.match(r.t1, /paused by your school admin/);
   assert.strictEqual(r.n1, 1);
