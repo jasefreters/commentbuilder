@@ -9,6 +9,7 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>try{if(JSON.parse(localStorage.getItem("rcb_scheme"))==="classic")document.documentElement.setAttribute("data-scheme","classic")}catch(e){}</script>
+<script>try{var _d=document.documentElement,_g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};var _ts=_g("rcb_textsize");if(_ts==="s"||_ts==="l"||_ts==="xl")_d.setAttribute("data-textsize",_ts);if(_g("rcb_font")==="easy"){_d.setAttribute("data-font","easy");var _l=document.createElement("link");_l.rel="stylesheet";_l.id="easyFontLink";_l.href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";document.head.appendChild(_l)}if(_g("rcb_contrast")==="high")_d.setAttribute("data-contrast","high")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
@@ -1548,6 +1549,32 @@
   }
   @media (max-width: 1099px) and (min-width: 701px) { .logo { font-size: 0; gap: 0; } }   /* tablets: the logo mark alone (v3.21.0: the longer name) */
   @media (max-width: 759px) and (min-width: 701px) { .board-btn { display: none; } }   /* the "done" count beside it still opens the Class board */
+
+  /* v3.22.9: display settings (this device only; never change comment text) */
+  html[data-textsize="s"] #buildView .centre, html[data-textsize="s"] #buildView .panel, html[data-textsize="s"] #pubView, html[data-textsize="s"] #statsView, html[data-textsize="s"] #settingsPanel .sw-content { zoom: .9; }
+  html[data-textsize="l"] #buildView .centre, html[data-textsize="l"] #buildView .panel, html[data-textsize="l"] #pubView, html[data-textsize="l"] #statsView, html[data-textsize="l"] #settingsPanel .sw-content { zoom: 1.15; }
+  html[data-textsize="xl"] #buildView .centre, html[data-textsize="xl"] #buildView .panel, html[data-textsize="xl"] #pubView, html[data-textsize="xl"] #statsView, html[data-textsize="xl"] #settingsPanel .sw-content { zoom: 1.3; }
+  html[data-font="easy"] { --font: 'Atkinson Hyperlegible', 'Public Sans', system-ui, sans-serif; --serif: 'Atkinson Hyperlegible', Georgia, serif; }
+  html[data-font="easy"] body { letter-spacing: .02em; word-spacing: .06em; }
+  html[data-font="easy"] .out-editable, html[data-font="easy"] #pubContent, html[data-font="easy"] .opt-text { line-height: 2; }
+  html[data-contrast="high"], html.dark[data-contrast="high"], html[data-scheme][data-contrast="high"], html.dark[data-scheme][data-contrast="high"] {
+    color-scheme: light;
+    --bg-0: #FFFFFF; --bg-1: #FFFFFF; --bg-2: #F2F2F2; --bg-3: #E8E8E8; --bg-4: #DCDCDC;
+    --border: #000000; --border-h: #000000; --t0: #000000; --t1: #000000; --t2: #1A1A1A;
+    --green: #005A1E; --green-bg: #E3F4E8; --green-bd: #005A1E; --green-hv: #CDEBD6; --on-green: #FFFFFF; --on-green-chip: #005A1E;
+    --red: #9B0000; --red-bg: #FDE7E7; --red-bd: #9B0000;
+    --amber: #6B4500; --amber-fg: #4A3000; --amber-bg: #FFF1CC; --amber-bg2: #FFF1CC; --amber-bd: #6B4500; --amber-line: #6B4500;
+    --blue: #003E99; --blue-bg: #E3ECFB; --blue-border: #003E99; --accent: #003E99; --accent-bg: #E3ECFB; --accent-bd: #003E99; --on-accent: #FFFFFF;
+    --purple: #3B1F7A; --purple-bg: #EEE8FA; --purple-bd: #3B1F7A; --purple-hv: #E2D9F7;
+    --done: #005A1E; --on-done: #FFFFFF; --sim: #7A005E; --sim-bg: #FBE6F5; --sim-bd: #7A005E; --on-sim: #FFFFFF; --hl-tense: #3B1F7A;
+    --gA-bg: #000000; --gA-fg: #FFFFFF; --gB-bg: #3A3A3A; --gB-fg: #FFFFFF; --gC-bg: #D9D9D9; --gC-fg: #000000; --gD-bg: #EFEFEF; --gD-fg: #000000; --gE-bg: #FFFFFF; --gE-fg: #000000; --g-edge: #000000;
+    --subj-general: #0B5550; --subj-general-fill: #D2ECE9; --subj-general-on: #002B28; --subj-general-tint: #F0F9F8; --subj-general-ink: #002B28; --subj-general-btn: #0B5550; --subj-general-btnon: #FFFFFF;
+    --subj-english: #1C3A8A; --subj-english-fill: #DCE4FA; --subj-english-on: #0B1B47; --subj-english-tint: #F1F4FD; --subj-english-ink: #0B1B47; --subj-english-btn: #1C3A8A; --subj-english-btnon: #FFFFFF;
+    --subj-maths: #7A3B0E; --subj-maths-fill: #F8E1CE; --subj-maths-on: #3D1C04; --subj-maths-tint: #FCF3EA; --subj-maths-ink: #3D1C04; --subj-maths-btn: #7A3B0E; --subj-maths-btnon: #FFFFFF;
+    --shadow-card: none; --shadow-pop: 0 0 0 2px #000;
+  }
+  html[data-contrast="high"] :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px !important; }
+  html[data-contrast="high"] .opt, html[data-contrast="high"] .rail-row.active, html[data-contrast="high"] .settings-action-btn { border-width: 2px; }
 </style>
 <style id="demoCss">
 /* demo mode (added by tools/build-demo.js) */
@@ -1642,6 +1669,29 @@
           <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="Colour scheme">
             <button type="button" class="vbtn" role="radio" id="schemePastel" aria-checked="true" onclick="setScheme('pastel')"><span class="sch-dots" aria-hidden="true"><i style="background:#BDE9EA"></i><i style="background:#C9D4FB"></i><i style="background:#F9D2B5"></i></span>Soft pastel</button>
             <button type="button" class="vbtn" role="radio" id="schemeClassic" aria-checked="false" onclick="setScheme('classic')"><span class="sch-dots" aria-hidden="true"><i style="background:#0F766E"></i><i style="background:#1D4ED8"></i><i style="background:#B45309"></i></span>Classic</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">Text size<span class="sw-help">Makes the sentences, draft, Review and Settings bigger or smaller on this device. The header and student list stay the same.</span></span>
+          <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="Text size">
+            <button type="button" class="vbtn" role="radio" data-ts="s" onclick="setTextSize('s')">Small</button>
+            <button type="button" class="vbtn" role="radio" data-ts="" onclick="setTextSize('')">Normal</button>
+            <button type="button" class="vbtn" role="radio" data-ts="l" onclick="setTextSize('l')">Large</button>
+            <button type="button" class="vbtn" role="radio" data-ts="xl" onclick="setTextSize('xl')">Extra large</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">Font<span class="sw-help">Easy to read uses Atkinson Hyperlegible, a font made for readers with low vision, with a little more space between letters and lines. On screen only.</span></span>
+          <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="Font">
+            <button type="button" class="vbtn" role="radio" data-font="" onclick="setEasyFont(false)">Standard</button>
+            <button type="button" class="vbtn" role="radio" data-font="easy" onclick="setEasyFont(true)">Easy to read</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">High contrast<span class="sw-help">Black text on white with strong borders, for low vision or a screen in a bright room. Turns the dark theme off while it is on.</span></span>
+          <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="High contrast">
+            <button type="button" class="vbtn" role="radio" data-hc="" onclick="setHighContrast(false)">Off</button>
+            <button type="button" class="vbtn" role="radio" data-hc="high" onclick="setHighContrast(true)">On</button>
           </div>
         </div>
       </section>
@@ -13270,7 +13320,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.8';
+const APP_VERSION = 'v3.22.9';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16202,8 +16252,31 @@ function loadScheme() {
   const p = document.getElementById('schemePastel'), c = document.getElementById('schemeClassic');
   if (p) p.setAttribute('aria-checked', sc === 'pastel' ? 'true' : 'false');
   if (c) c.setAttribute('aria-checked', sc === 'classic' ? 'true' : 'false');
+  try { loadDisplay(); } catch (e) {}
 }
 function setScheme(sc) { lsSet('rcb_scheme', sc === 'classic' ? 'classic' : 'pastel'); loadScheme(); }
+// v3.22.9: display settings, this device only
+function _setAttr(k, v) { if (v) document.documentElement.setAttribute(k, v); else document.documentElement.removeAttribute(k); }
+function _ensureEasyFont() {
+  if (document.getElementById('easyFontLink')) return;
+  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'easyFontLink';
+  l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
+  document.head.appendChild(l);
+}
+function loadDisplay() {
+  const ts = lsGet('rcb_textsize', ''), easy = lsGet('rcb_font', '') === 'easy', hc = lsGet('rcb_contrast', '') === 'high';
+  _setAttr('data-textsize', /^(s|l|xl)$/.test(ts) ? ts : '');
+  _setAttr('data-font', easy ? 'easy' : ''); if (easy) _ensureEasyFont();
+  _setAttr('data-contrast', hc ? 'high' : '');
+  const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-checked', b.getAttribute(attr) === val ? 'true' : 'false'));
+  mark('[data-ts]', 'data-ts', /^(s|l|xl)$/.test(ts) ? ts : '');
+  mark('button[data-font]', 'data-font', easy ? 'easy' : '');
+  mark('[data-hc]', 'data-hc', hc ? 'high' : '');
+  const sw = document.getElementById('themeSwitch'); if (sw) { sw.disabled = hc; sw.title = hc ? 'Turn high contrast off to use the dark theme' : 'Toggle light/dark mode'; }
+}
+function setTextSize(v) { lsSet('rcb_textsize', /^(s|l|xl)$/.test(v) ? v : ''); loadDisplay(); }
+function setEasyFont(on) { lsSet('rcb_font', on ? 'easy' : ''); loadDisplay(); }
+function setHighContrast(on) { lsSet('rcb_contrast', on ? 'high' : ''); loadDisplay(); }
 // grade chip colours come from the scheme's order scale (A fullest to E lightest)
 function gradeChipCss(g) { return /^[A-E]$/.test(g) ? `background:var(--g${g}-bg);color:var(--g${g}-fg);border:1px solid var(--g-edge)` : 'border:1px solid var(--border-h);color:var(--t2)'; }
 
