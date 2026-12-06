@@ -115,7 +115,10 @@
     --subj-maths-btn: #F59E5B; --subj-maths-btnon: #0B1118;
   }
   /* THEME TOGGLE */
-  .theme-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .theme-toggle { display: flex; align-items: center; gap: 6px; cursor: pointer; background: none; border: 0; padding: 2px; margin: 0; font: inherit; color: inherit; border-radius: 6px; }
+  .theme-toggle:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+  .theme-toggle-track { display: block; }
+  .theme-toggle-thumb { display: block; }
   .theme-toggle-track { width: 36px; height: 20px; background: var(--bg-3); border: 1px solid var(--border); border-radius: 999px; position: relative; transition: background .2s; flex-shrink: 0; }
   .theme-toggle-thumb { position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; border-radius: 50%; background: var(--t2); transition: left .2s, background .2s; }
   html.dark .theme-toggle-track { background: var(--green-bg); border-color: var(--green-bd); }
@@ -773,6 +776,8 @@
   .c-student { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
   .c-name { font-size: 28px; line-height: 1.15; font-weight: 700; color: var(--t0); background: transparent; border: 0; border-bottom: 2px solid transparent; outline: none; padding: 2px 0; width: 260px; max-width: 100%; min-width: 120px; }
   .c-name:hover, .c-name:focus { border-bottom-color: var(--border-h); }
+  .c-name:focus-visible { border-bottom-color: var(--green); outline: 2px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+  .grade-btn-lbl { font-size: 11px; font-weight: 600; }
   .c-name::placeholder { color: var(--t2); font-weight: 600; }
   .pron-sel { min-height: 36px; padding: 0 12px; font-size: 13px; font-weight: 600; color: var(--t0); background: var(--bg-1); border: 1px solid var(--border); border-radius: 8px; }
   .c-nav { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t2); white-space: nowrap; }
@@ -1602,10 +1607,10 @@
         <div class="sw-pane-title">Appearance</div>
         <div class="settings-row">
           <span class="settings-row-label">Theme<span class="sw-help">Follows your device until you choose. Light is easier to read in a bright classroom; dark is gentler at night.</span></span>
-          <div class="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark mode">
-            <div class="theme-toggle-track"><div class="theme-toggle-thumb"></div></div>
-            <span class="theme-toggle-label" id="themeLabel">Light</span>
-          </div>
+          <button type="button" class="theme-toggle" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dark theme" onclick="toggleTheme()" title="Toggle light/dark mode">
+            <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+            <span class="theme-toggle-label" id="themeLabel" aria-hidden="true">Light</span>
+          </button>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">Colours<span class="sw-help">Soft pastel is the default. Classic uses stronger colours with solid subject headers. Both have a light and a dark version.</span></span>
@@ -6412,7 +6417,7 @@ function renderFDPanel(grid) {
     const div = document.createElement('div');
     div.className = 'grade-divider';
     div.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 12px;';
-    div.innerHTML = `<div class="grade-divider-line" style="flex:1"></div><span class="grade-divider-label C" style="font-size:9px;flex-shrink:0">${strand}</span><div class="grade-divider-line" style="flex:1"></div>
+    div.innerHTML = `<div class="grade-divider-line" style="flex:1"></div><span class="grade-divider-label C" style="font-size:11px;flex-shrink:0">${strand}</span><div class="grade-divider-line" style="flex:1"></div>
       <button onclick="openAddCustomFD('${strand.replace(/'/g,"\'")}', this.parentElement)" style="font-family:var(--font);font-size:10px;color:var(--blue);background:none;border:none;cursor:pointer;padding:0 0 0 4px;flex-shrink:0">+ Add</button>`;
     grid.appendChild(div);
 
@@ -9965,7 +9970,7 @@ function _renderOptsCore() {
     gradeSel.innerHTML = `<span class="grade-sel-label"${_fromS1 ? ' title="No Semester 2 grade yet, so the Semester 1 grade is used. Click a grade to set the Semester 2 one."' : ''}>${_fromS1 ? 'Grade (from Semester 1):' : 'Grade:'}</span>` +
       GRADE_ORDER.map(g => {
         const active = (curGrades||[]).includes(g);
-        return `<button class="grade-btn${active ? ' active-' + g : ''}" onclick="setCurGrade('${currentTab}','${g}')">${g} <span style="font-size:9px;opacity:.7">${GRADE_LABELS[g]}</span></button>`;
+        return `<button class="grade-btn${active ? ' active-' + g : ''}" onclick="setCurGrade('${currentTab}','${g}')">${g} <span class="grade-btn-lbl">${GRADE_LABELS[g]}</span></button>`;
       }).join('') +
       `<button onclick="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;cursor:pointer;margin-left:4px" title="Set all strand grades at once">All strands ✎</button>`;
   } else {
@@ -13579,7 +13584,7 @@ function renderAllStrandsView(grid) {
         lastRenderedGrade = g;
         const gDiv = document.createElement('div');
         gDiv.style.cssText = `display:flex;align-items:center;gap:6px;margin:4px 12px 2px;`;
-        gDiv.innerHTML = `<div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:999px;${gradeChipCss(g)}">${g} — ${GRADE_LABELS[g]}</span><div style="flex:1;height:1px;background:var(--border)"></div>`;
+        gDiv.innerHTML = `<div style="flex:1;height:1px;background:var(--border)"></div><span style="font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;${gradeChipCss(g)}">${g} — ${GRADE_LABELS[g]}</span><div style="flex:1;height:1px;background:var(--border)"></div>`;
         grid.appendChild(gDiv);
       }
       const displayed = applyRaw(s, name, p, yrAl);
@@ -15006,7 +15011,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.1';
+const APP_VERSION = 'v3.22.3';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16977,6 +16982,12 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.3', date: '7 December 2026', items: [
+    'Grade words on the mark buttons (Outstanding, High and so on) are larger and easier to read, and the student name box shows a clear outline when you Tab into it.'
+  ]},
+  { v: 'v3.22.2', date: '4 December 2026', items: [
+    'The light/dark switch in Settings \u203a Appearance now works from the keyboard (Tab to it, then Space or Enter) and tells screen readers whether dark is on.'
+  ]},
   { v: 'v3.22.0', date: '30 November 2026', items: [
     'Start from another student: in the ••• menu under the comment, copy a classmate\u2019s comment as a starting point. The name and pronouns change to this student, and you can Undo.',
     'While you write, the comment is checked for another student\u2019s name, a pronoun that doesn\u2019t match, or a missing name. Marking it done reminds you if something looks wrong.',
@@ -18220,6 +18231,7 @@ function importSession() {
 function toggleTheme() {
   const isDark = document.documentElement.classList.toggle('dark');
   document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+  const sw = document.getElementById('themeSwitch'); if (sw) sw.setAttribute('aria-checked', isDark ? 'true' : 'false');
   lsSet('rcb_theme', isDark ? 'dark' : 'light');
 }
 function _storedTheme() { const t = lsGet('rcb_theme', null); return t === 'dark' || t === 'light' ? t : null; }
@@ -18230,6 +18242,7 @@ function loadTheme() {
   document.documentElement.classList.toggle('dark', isDark);
   const lbl = document.getElementById('themeLabel');
   if (lbl) lbl.textContent = isDark ? 'Dark' : 'Light';
+  const sw = document.getElementById('themeSwitch'); if (sw) sw.setAttribute('aria-checked', isDark ? 'true' : 'false');
 }
 try { const _mqDark = window.matchMedia('(prefers-color-scheme: dark)'); const _mqf = () => { if (!_storedTheme()) loadTheme(); }; if (_mqDark.addEventListener) _mqDark.addEventListener('change', _mqf); else if (_mqDark.addListener) _mqDark.addListener(_mqf); } catch (e) {}
 
