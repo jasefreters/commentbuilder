@@ -1843,31 +1843,18 @@
              onblur="onDraftBlur()" oninput="onDraftInput()" onpaste="onDraftPaste(event)" onkeydown="onDraftKeydown(event)" onbeforeinput="onDraftBeforeInput(event)"></div>
         <div class="draft-edit-bar" id="draftEditBar">
           <button class="draft-reset-btn" onclick="resetDraft()">Reset</button>
-          <div class="draft-edit-label">Editing draft…</div>
-          <button class="draft-done-btn" onclick="doneDraft()">Done ✓</button>
+          <button class="draft-done-btn" onclick="doneDraft()">Finish editing</button>
         </div>
         <details class="notes-card" id="notesCard">
           <summary>Private notes <span class="notes-dot" id="notesDot" style="display:none"></span></summary>
           <textarea id="stuNotes" aria-label="Private notes for this student" class="notes-text" rows="3" placeholder="Only you see this. It is never part of the comment. e.g. mention the Art Show." oninput="onNotesInput()"></textarea>
         </details>
-        <div class="checks">
-          <div class="checks-title">Checks</div>
-          <div class="checks-hint">Spelling, repeated words, tense and flow are checked in Review.</div>
-          <div class="checks-row">
-            <button class="btn-sec" onclick="reviewAndCheck()">Check for issues</button>
-            <button class="btn-sec polish-only" onclick="reviewAndPolish()" title="AI-powered flow and cohesion rewrite">Polish</button>
-          </div>
-        </div>
       </section>
       <div class="p-actions">
-        <button class="btn-primary" onclick="copyComment()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
-          <span id="copyBtnLabel">Copy comment</span>
-        </button>
         <div class="act-row">
           <button class="act-btn" id="doneBtn" onclick="toggleDone()" aria-pressed="false">Mark as done</button>
           <button class="act-btn" id="nextStuBtn" onclick="nextStudent()">Next student</button>
-          <button class="act-btn icon" id="moreBtn" onclick="toggleMoreMenu(event)" aria-label="More: save, clear, export all, delete student" aria-haspopup="true">
+          <button class="act-btn icon" id="moreBtn" onclick="toggleMoreMenu(event)" aria-label="More: history, clear, export all, delete student" aria-haspopup="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
           </button>
         </div>
@@ -15004,7 +14991,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.6';
+const APP_VERSION = 'v3.22.7';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16975,6 +16962,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.7', date: '7 December 2026', items: [
+    'Build is for building: Copy, Check for issues and Polish now live only in Review, so every comment is checked before it is copied. The draft\u2019s Done button is now called Finish editing.'
+  ]},
   { v: 'v3.22.5', date: '7 December 2026', items: [
     'The General, English and Maths markers beside each name in the student list are now small dots. Hover over one to see what it means.',
     'Build is tidier: the sentence count under the draft and \u201cSave student\u201d in the \u22ef menu are gone. The app saves every change, and the word count shows the length.'
