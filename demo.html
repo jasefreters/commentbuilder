@@ -244,7 +244,7 @@
   svg.ico { display: inline-block; vertical-align: middle; width: 14px; height: 14px; }
 
   /* PROGRESS BAR */
-  .progress-wrap { display: flex; align-items: center; gap: 10px; }
+  .progress-wrap { display: flex; align-items: center; gap: 10px; min-height: 24px; }
   .save-indicator { font-size: 11px; color: var(--t2); font-family: var(--mono); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
   .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t2); flex-shrink: 0; transition: background .3s; }
   .save-dot.saved { background: var(--green); }
@@ -627,7 +627,7 @@
   /* GRADE SELECTOR */
   .grade-sel-wrap { display: flex; align-items: center; gap: 6px; padding: 8px 12px 4px; border-bottom: 1px solid var(--border); flex-shrink: 0; flex-wrap: wrap; }
   .grade-sel-label { font-size: 11px; font-weight: 500; color: var(--t2); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap; }
-  .grade-btn { font-family: var(--font); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--t1); cursor: pointer; transition: all .12s; }
+  .grade-btn { min-height: 24px; font-family: var(--font); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--t1); cursor: pointer; transition: all .12s; }
   .grade-btn:hover { border-color: var(--border-h); color: var(--t0); }
   .grade-indicator { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
@@ -674,7 +674,7 @@
   .settings-action-btn.green:hover { border-color: var(--green); }
   .syl-tag { display:inline-block; margin-left:8px; padding:0 6px; font-size:10px; line-height:16px; border-radius:999px; border:1px solid var(--border); color:var(--t2); background:var(--bg-3); vertical-align:middle; white-space:nowrap; }
   .yr-fallback { font-size:11px; color:var(--t2); padding:2px 12px 6px; font-style:italic; }
-  .quick-switch { font-family: var(--font); font-size: 12px; padding: 3px 10px; border: 1px solid var(--border-h); border-radius: 999px; background: transparent; color: var(--t2); cursor: pointer; }
+  .quick-switch { min-height: 24px; font-family: var(--font); font-size: 12px; padding: 3px 10px; border: 1px solid var(--border-h); border-radius: 999px; background: transparent; color: var(--t2); cursor: pointer; }
   .quick-switch.on { background: var(--green-bg); color: var(--green); border-color: var(--green); }
   .swap-btn { position: fixed; z-index: 60; display: none; font-family: var(--font); font-size: 12px; padding: 3px 10px; border: 1px solid var(--border-h); border-radius: 999px; background: var(--bg, #fff); color: var(--t1, #333); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
   .swap-btn:hover { background: var(--green-bg); color: var(--green); border-color: var(--green); }
@@ -700,7 +700,7 @@
   .search-wrap { padding: 4px 0 8px; }
   .search-input { width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 14px; padding: 8px 10px; border: 1px solid var(--border-h); border-radius: var(--r-sm); background: var(--bg-1, #fff); color: var(--t1); }
   .search-row mark { background: var(--amber-bg2); color: inherit; border-radius: 2px; padding: 0 1px; }
-  .year-edit { border:1px solid var(--border); background:var(--bg-3); color:var(--t1); border-radius:var(--r-sm); cursor:pointer; padding:0 8px; font-size:13px; }
+  .year-edit { min-height: 24px; min-width: 24px; border:1px solid var(--border); background:var(--bg-3); color:var(--t1); border-radius:var(--r-sm); cursor:pointer; padding:0 8px; font-size:13px; }
   .yp-ov { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:900; display:flex; align-items:center; justify-content:center; padding:16px; }
   .yp-box { background:var(--bg-1); border:1px solid var(--border-h); border-radius:var(--r-md); padding:18px; max-width:340px; width:100%; box-shadow:0 8px 28px rgba(0,0,0,.45); }
   .yp-box h3 { margin:0 0 4px; font-size:15px; color:var(--t0); }
@@ -939,7 +939,7 @@
   .stats-view { background: var(--bg-0); }
   .board-wrap { max-width: 1376px; padding: 28px 32px 48px; display: flex; flex-direction: column; gap: 24px; }
   .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; }
-  .board-head h1 { font-size: 30px; line-height: 1.15; font-weight: 700; }
+  .board-head h2 { font-size: 30px; line-height: 1.15; font-weight: 700; }
   .board-sub { font-size: 14px; color: var(--t2); margin-top: 6px; }
   .fc-panel { background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
   .fc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -1156,7 +1156,7 @@
 
     /* Class board */
     .board-wrap, .stats-wrap { padding-left: 12px !important; padding-right: 12px !important; }
-    .board-head h1 { font-size: 24px; }
+    .board-head h2 { font-size: 24px; }
     .board-actions { margin-left: 0; width: 100%; }
     .board-actions .btn-sec, .board-actions .btn-primary { flex: 1 1 calc(50% - 10px); min-height: 44px; justify-content: center; }
     .board-actions .btn-primary { flex-basis: 100%; }
@@ -1792,6 +1792,7 @@
 
     <!-- Sentence bank -->
     <main class="centre">
+      <h1 class="sr-only">Complete Comments</h1>
       <div class="c-top">
         <button type="button" class="m-name-hint" id="mNameHint" onclick="goNameField()">Add the student’s name</button>
         <div class="c-student">
@@ -1973,7 +1974,7 @@
 
       <div class="board-head">
         <div>
-          <h1>Class board</h1>
+          <h2>Class board</h2>
           <div class="board-sub" id="boardSub"></div>
         </div>
         <div class="board-actions">
@@ -8331,7 +8332,7 @@ function _renderOptsCore() {
         const active = (curGrades||[]).includes(g);
         return `<button class="grade-btn${active ? ' active-' + g : ''}" onclick="setCurGrade('${currentTab}','${g}')">${g} <span class="grade-btn-lbl">${GRADE_LABELS[g]}</span></button>`;
       }).join('') +
-      `<button onclick="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;cursor:pointer;margin-left:4px" title="Set all strand grades at once">All strands ✎</button>`;
+      `<button onclick="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;min-height:24px;cursor:pointer;margin-left:4px" title="Set all strand grades at once">All strands ✎</button>`;
   } else {
     gradeSel.style.display = 'none';
   }
@@ -13247,7 +13248,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.5';
+const APP_VERSION = 'v3.22.6';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
