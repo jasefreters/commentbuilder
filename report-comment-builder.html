@@ -1638,6 +1638,16 @@
         <div id="tplSettings"></div>
         <div class="sw-pane-title">Year level</div>
         <div class="sw-note">English and Maths comments are linked to a syllabus stage and follow the student's year and mark, with no switch to turn on. They carry no A to E grade. A student with no year shows no comments until a year is chosen.</div>
+        <div class="settings-row">
+          <span class="settings-row-label"><label for="defaultYearSel">Year for new students</label><span class="sw-help">New students start in this year, so you aren't asked each time. Leave on None for a composite class. Students who already have a year never change.</span></span>
+          <select id="defaultYearSel" class="pron-sel" onchange="setDefaultYear(this.value)">
+            <option value="">None (ask each time)</option><option value="K">Kindergarten</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option>
+          </select>
+        </div>
+        <div class="settings-row" id="defaultYearFillRow" style="display:none">
+          <span class="settings-row-label"><span id="defaultYearFillText"></span></span>
+          <button class="settings-action-btn" onclick="fillMissingYears()">Set year</button>
+        </div>
       </section>
 
       <section class="sw-pane" data-swpane="mine" role="tabpanel">
@@ -13968,7 +13978,32 @@ function clearCurrent() {
   render();
 }
 
-function addStu(done) { saveCur(); openYearPicker(y => { _addStuNow(y); if (done) done(); }); }
+function addStu(done) {
+  saveCur();
+  const dy = getDefaultYear();   // v3.22.8: a default year skips the question
+  if (dy) { _addStuNow(dy); if (done) done(); return; }
+  openYearPicker(y => { _addStuNow(y); if (done) done(); });
+}
+// v3.22.8: "Year for new students", kept per class year on this device
+function getDefaultYear() { const v = lsGet(_yk('rcb_default_year'), ''); return /^(K|[1-6])$/.test(v) ? v : ''; }
+function setDefaultYear(v) { lsSet(_yk('rcb_default_year'), /^(K|[1-6])$/.test(v) ? v : ''); paintDefaultYear(); }
+function paintDefaultYear() {
+  const sel = document.getElementById('defaultYearSel'); if (!sel) return;
+  const dy = getDefaultYear(); sel.value = dy;
+  const row = document.getElementById('defaultYearFillRow'), txt = document.getElementById('defaultYearFillText');
+  const missing = students.filter(st => !st.year).length;
+  if (row) row.style.display = dy && missing ? '' : 'none';
+  if (txt) txt.textContent = missing === 1 ? '1 student has no year. Set it to ' + (dy === 'K' ? 'Kindergarten' : 'Year ' + dy) + '?' : missing + ' students have no year. Set them to ' + (dy === 'K' ? 'Kindergarten' : 'Year ' + dy) + '?';
+}
+function fillMissingYears() {
+  const dy = getDefaultYear(); if (!dy) return;
+  saveCur();
+  let n = 0; students.forEach(st => { if (!st.year) { st.year = dy; n++; } });
+  if (!n) return;
+  loadCur(); render(); autoSave(); try { renderClassRail(); } catch (e) {}
+  paintDefaultYear();
+  showToast(n === 1 ? '1 student set to ' + (dy === 'K' ? 'Kindergarten' : 'Year ' + dy) : n + ' students set to ' + (dy === 'K' ? 'Kindergarten' : 'Year ' + dy));
+}
 function _addStuNow(newYear) { students.push({ uid:_newUid(), name:'', pronoun:'he', year:newYear, selected:{}, ordered:[], custom:{}, customTiers:{}, published:false, confettiShown:false, draftOverride:null, editedCat:null, orderedAfterEdit:[], orderedAtDone:[], s1Comment:null, s1Ordered:null, s1Selected:null, s2RankOrder:null, s2Ordered:[], s2Selected:{}, s2DraftOverride:null, s2EditedCat:null, s2OrderedAfterEdit:[], s2OrderedAtDone:[], engSelected:{}, engOrdered:[], engGrades:{}, engDraft:null, engPublished:false, mathSelected:{}, mathOrdered:[], mathGrades:{}, mathDraft:null, mathPublished:false, engFD:[], mathFD:[], fdStage:'Stage 3', pubEditGeneral:null, pubEditEnglish:null, pubEditMaths:null, engS2Selected:{}, engS2Ordered:[], engS2Grades:{}, engS2Draft:null, mathS2Selected:{}, mathS2Ordered:[], mathS2Grades:{}, mathS2Draft:null, engS2FD:[], mathS2FD:[] }); currentIdx = students.length-1; currentTab = CATS[0]; loadCur(); render(); updateProgress(); }
 
 function pubNavStudent(dir) {
@@ -14991,7 +15026,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.7';
+const APP_VERSION = 'v3.22.8';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16962,6 +16997,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.8', date: '7 December 2026', items: [
+    'New setting in Settings \u203a Comments: Year for new students. Choose your class\u2019s year once and new students start in it, with a button to give the same year to any student who has none.'
+  ]},
   { v: 'v3.22.7', date: '7 December 2026', items: [
     'Build is for building: Copy, Check for issues and Polish now live only in Review, so every comment is checked before it is copied. The draft\u2019s Done button is now called Finish editing.'
   ]},
@@ -17374,6 +17412,7 @@ function setSettingsTab(tab) {
   if (onBtn) try { onBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   lsSet('rcb_settings_tab', tab);
   if (tab === 'account') renderLaunchPreview();   // v3.19.0
+  if (tab === 'comments') paintDefaultYear();   // v3.22.8
   if (tab === 'suggest') { renderFbMine(); const er = document.getElementById('errReportsChk'); if (er) er.checked = errReportsOn(); }   // v3.22.0
 }
 function toggleSettings(tab) {
