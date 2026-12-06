@@ -243,12 +243,16 @@ test('a paused account: one message, the work stays, no repeated saves; a reset 
     setCloudUser('sam'); setCloudPin('1234');
     _cloudUnverified = false; _syncBase = null;
     await new Promise(res => setTimeout(res, 1500));   // let the class's own toasts finish
+    // Count only calls to /session made from here on. A background check (the notice, a timed save) can land
+    // during the wait above, which made this test fail now and then on GitHub (2 calls instead of 1).
+    window.__calls = [];
+    const sessionCalls = () => window.__calls.filter(c => c.path === '/session').length;
     await cloudSave(true);
     await new Promise(res => setTimeout(res, 50));
     const t1 = document.getElementById('toast').innerText;
-    const n1 = window.__calls.length;
+    const n1 = sessionCalls();
     await cloudSave(false); await cloudSave(false);
-    const n2 = window.__calls.length;
+    const n2 = sessionCalls();
     const kept = students.length;
     // a PIN reset: the Worker answers 410 with pinReset
     _cloudPaused = false;
