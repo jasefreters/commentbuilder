@@ -1811,18 +1811,6 @@
       <section class="sw-pane" data-swpane="ai" role="tabpanel">
         <div class="sw-pane-title">AI features</div>
         <div class="sw-note">Polish, Check for issues and AI Re-rank work when you are signed in to cloud sync. Each account has a monthly AI allowance, which starts again on the 1st. You do not need to set anything up.</div>
-        <details class="sw-advanced" style="margin-top:14px">
-          <summary style="cursor:pointer;font-weight:600;font-size:14px;color:var(--accent)">Advanced: use your own AI account</summary>
-          <div class="sw-note" style="margin-top:8px">Only needed if you reach the monthly allowance and want to keep going before it starts again, or you want the AI to run through your own Anthropic account. If you use these, the AI costs go to that account instead. If you are not sure, leave them empty.</div>
-          <div class="settings-row">
-            <span class="settings-row-label">Your own API key (optional)</span>
-            <button class="settings-action-btn" onclick="promptApiKey(); toggleSettings()">Set key</button>
-          </div>
-          <div class="settings-row">
-            <span class="settings-row-label">Your own Worker URL (optional)</span>
-            <button class="settings-action-btn" onclick="showProxyGuide(); toggleSettings()">Set URL</button>
-          </div>
-        </details>
       </section>
 
     </div>
@@ -2069,127 +2057,6 @@
 
 
 
-
-<div class="modal-overlay" id="proxyModal" style="display:none">
-  <div class="modal-box" style="max-width:500px">
-    <div class="modal-title">Set Up AI Features (2 min)</div>
-    <div class="modal-body">
-      Because your school's IT policy restricts Python, you need a free Cloudflare Worker to relay AI requests. Here's how:
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">1</div>
-      <div class="guide-step-text">Go to <a href="https://workers.cloudflare.com" target="_blank">workers.cloudflare.com</a> and sign up free (use personal email).</div>
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">2</div>
-      <div class="guide-step-text">Click <strong>Create Worker</strong>, then replace all the code in the editor with this:</div>
-    </div>
-    <div class="guide-code" style="flex-direction:column;align-items:flex-start;font-size:11px;max-height:140px;overflow-y:auto">
-      <code id="workerCode" style="white-space:pre;line-height:1.5">export default {
-  async fetch(request) {
-    if (request.method === 'OPTIONS') {
-      return new Response(null, { headers: {
-        'Access-Control-Allow-Origin': '*',
-        'Access-Control-Allow-Methods': 'POST',
-        'Access-Control-Allow-Headers': 'Content-Type, x-api-key',
-      }});
-    }
-    const body = await request.json();
-    const apiKey = request.headers.get('x-api-key');
-    const resp = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-api-key': apiKey,
-        'anthropic-version': '2023-06-01',
-        'anthropic-dangerous-request-header': 'true',
-      },
-      body: JSON.stringify(body),
-    });
-    const data = await resp.json();
-    return new Response(JSON.stringify(data), { headers: {
-      'Content-Type': 'application/json',
-      'Access-Control-Allow-Origin': '*',
-    }});
-  }
-};</code>
-      <button class="guide-copy-btn" style="margin-top:8px;align-self:flex-end" onclick="navigator.clipboard.writeText(document.getElementById('workerCode').textContent).then(()=>showToast('Code copied!'))">Copy code</button>
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">3</div>
-      <div class="guide-step-text">Click <strong>Save and Deploy</strong>. Copy the Worker URL shown (looks like <em>https://your-worker.workers.dev</em>).</div>
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">4</div>
-      <div class="guide-step-text">Paste your Worker URL here:</div>
-    </div>
-    <input class="modal-input" id="proxyUrlInput" aria-label="Proxy address" placeholder="https://your-worker.workers.dev" autocomplete="off">
-    <div class="modal-note">Your API key stays in your browser — it's sent directly to your own Worker, which forwards it to Anthropic. Cloudflare never stores it.</div>
-    <div class="modal-actions">
-      <button class="modal-btn" onclick="document.getElementById('proxyModal').style.display='none'">Cancel</button>
-      <button class="modal-btn primary" onclick="saveProxyUrl()">Save & enable AI</button>
-    </div>
-  </div>
-</div>
-<div class="modal-overlay" id="localServerModal" style="display:none">
-  <div class="modal-box" style="max-width:480px">
-    <div class="modal-title">Enable AI Features in Browser</div>
-    <div class="modal-body" style="margin-bottom:4px">
-      When opening the file directly from your computer, browsers block API calls for security reasons.
-      The fix is simple — run a one-line command to serve the file locally.
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">1</div>
-      <div class="guide-step-text">
-        Open <strong>Terminal</strong> (Mac: press ⌘Space, type Terminal) or <strong>Command Prompt</strong> on Windows.
-      </div>
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">2</div>
-      <div class="guide-step-text">
-        Run this command — replace the path with the folder where your file is saved:
-        <div class="guide-code">
-          <code id="serverCmd">python3 -m http.server 8000 --directory ~/Downloads</code>
-          <button class="guide-copy-btn" onclick="copyServerCmd()">Copy</button>
-        </div>
-      </div>
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">3</div>
-      <div class="guide-step-text">
-        Open this address in your browser:
-        <div class="guide-code">
-          <code>http://localhost:8000/report-comment-builder.html</code>
-          <button class="guide-copy-btn" onclick="navigator.clipboard.writeText('http://localhost:8000/report-comment-builder.html').then(()=>showToast('Copied!'))">Copy</button>
-        </div>
-      </div>
-    </div>
-    <div class="guide-step">
-      <div class="guide-num">4</div>
-      <div class="guide-step-text">Your session data carries over automatically — all comments, students and progress will be there.</div>
-    </div>
-    <div class="modal-note" style="margin-top:4px">Leave Terminal running while you use the app. Close it when you're done for the day.</div>
-    <div class="modal-actions" style="margin-top:8px">
-      <button class="modal-btn" onclick="document.getElementById('localServerModal').style.display='none'">Got it</button>
-    </div>
-  </div>
-</div>
-<div class="modal-overlay" id="apiKeyModal" style="display:none">
-  <div class="modal-box">
-    <div class="modal-title">API Key Required</div>
-    <div class="modal-body">
-      To use <strong>Check for Issues</strong> outside of Claude.ai, you need a free Anthropic API key.<br><br>
-      Get one at <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a> → API Keys → Create Key.
-    </div>
-    <input class="modal-input" id="apiKeyInput" aria-label="API key" type="password" placeholder="sk-ant-…" autocomplete="off" spellcheck="false">
-    <div class="modal-note">Your key is stored locally in this browser only and never sent anywhere except directly to Anthropic's API.</div>
-    <div class="modal-actions">
-      <button class="modal-btn danger" onclick="clearApiKey()">Clear saved key</button>
-      <button class="modal-btn" onclick="closeApiModal()">Cancel</button>
-      <button class="modal-btn primary" onclick="saveApiKey()">Save & Check</button>
-    </div>
-  </div>
-</div>
 
 <div class="badge-notif" id="badgeNotif" role="status" aria-live="polite">
   <div class="badge-notif-card">
@@ -10623,38 +10490,12 @@ function renderPublish() {
 
 // ── AI CHECK ─────────────────────────────────────────────────────
 // ── API KEY MANAGEMENT ───────────────────────────────────────────
-function getApiKey() { return lsGet('rcb_apikey', ''); }
+function getApiKey() { return ''; }   // v3.22.10: your own AI key is no longer used
+try { localStorage.removeItem('rcb_apikey'); localStorage.removeItem('rcb_proxy'); } catch (e) {}
 function storeApiKey(k) { lsSet('rcb_apikey', k); }
 
 
-function closeApiModal() {
-  document.getElementById('apiKeyModal').style.display = 'none';
-  _pendingCheck = false;
-  document.getElementById('checkBtn').disabled = false;
-}
-
-function saveApiKey() {
-  const val = document.getElementById('apiKeyInput').value.trim();
-  if (!val.startsWith('sk-ant-')) {
-    showToast('Key should start with sk-ant-');
-    return;
-  }
-  storeApiKey(val);
-  document.getElementById('apiKeyModal').style.display = 'none';
-  if (_pendingCheck) { _pendingCheck = false; runCheck(); }
-}
-
-function clearApiKey() {
-  storeApiKey('');
-  document.getElementById('apiKeyInput').value = '';
-  showToast('API key cleared.');
-}
-
-function promptApiKey() {
-  const existing = getApiKey();
-  document.getElementById('apiKeyInput').value = existing;
-  document.getElementById('apiKeyModal').style.display = 'flex';
-}
+function promptApiKey() { _aiNote('signin'); }   // v3.22.10
 
 
 // ── POLISH COMMENT (Option 4) ─────────────────────────────────────
@@ -11173,8 +11014,7 @@ Keep language simple and parent-friendly. Return ONLY the suggested fix as plain
     let msg;
     if (aiErrText(e)) msg = aiErrText(e);
     else if (e.message === 'CORS_FILE' || e.message === 'CORS_HOSTED') msg = 'AI fix requires Worker setup — see Worker URL button in toolbar.';
-    else if (!getApiKey() && !getProxyUrl()) msg = 'The AI is not connected, so there is no suggestion. Add your key in Settings.';
-    else if (/^API 401|^API 403/.test(e.message || '')) msg = 'The AI would not accept the key (' + e.message.replace('API ', 'error ') + '). Check it in Settings.';
+    else if (/^API 401|^API 403/.test(e.message || '')) msg = 'Sign in to cloud sync to use the AI (' + e.message.replace('API ', 'error ') + ').';
     else if (/^API/.test(e.message || '')) msg = 'The AI did not answer just now (' + e.message.replace('API ', 'error ') + '). Try again in a moment.';
     else msg = 'The AI did not answer just now. Try again in a moment.';
     suggestionEl.innerHTML = '';
@@ -13320,7 +13160,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.9';
+const APP_VERSION = 'v3.22.10';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -13597,9 +13437,9 @@ function saveEarnedBadges(b) { lsSet('rcb_badges', b); }
 // When running from file://, browsers block direct calls to api.anthropic.com (CORS).
 // We detect this and route through a free CORS proxy automatically.
 // When running from a real URL (claude.ai, localhost, hosted), calls go direct.
-function getProxyUrl() { return lsGet('rcb_proxy', CLOUD_WORKER); }
+function getProxyUrl() { return CLOUD_WORKER; }
 // v3.17.20: the built-in AI is for signed-in accounts and has a monthly allowance. A teacher's own Worker and key still work as before.
-function aiBuiltIn() { return String(getProxyUrl() || '').replace(/\/+$/, '').replace(/\/api\/anthropic$/, '') === CLOUD_WORKER; }
+function aiBuiltIn() { return true; }   // v3.22.10: the app's own AI only
 function aiReady() { return aiBuiltIn() ? !!getCloudToken() : !!getApiKey(); }
 function aiAskSetup() { if (aiBuiltIn()) _aiNote('signin'); else promptApiKey(); }
 let _aiNoteAt = 0;
@@ -13619,7 +13459,6 @@ function aiErrText(e, resets) {
   }
   return '';
 }
-function setProxyUrl(url) { lsSet('rcb_proxy', url); }
 
 // The AI sometimes adds a sentence before or after the JSON ("I'll analyse..."). Pull out the JSON itself.
 // kind is 'object' or 'array'. Throws Error('AI_NOT_JSON') when there is no usable JSON in the reply.
@@ -13642,103 +13481,65 @@ function parseAiJson(raw, kind) {
 // v3.19.3: the Worker only accepts this exact system line (AI_APP_SYSTEM in worker/worker.js). Change both together.
 const AI_JSON_SYSTEM = 'You reply with valid JSON only. The first character of your reply must be the opening bracket. Write no words before or after the JSON.';
 
+// v3.22.10: no student name leaves the device. Every name in the class (whole names, first names, surnames and
+// each half of a hyphenated name) is swapped for a stand-in name before a request is sent, and swapped back in the answer.
+const AI_STAND_INS = ['Quillon', 'Marlowe', 'Thaddeus', 'Ottoline', 'Leopold', 'Wilhelmina', 'Barnaby', 'Clementine', 'Ignatius', 'Rosamund',
+  'Bartholomew', 'Henrietta', 'Cornelius', 'Philippa', 'Ambrose', 'Winifred', 'Percival', 'Millicent', 'Lysander', 'Euphemia',
+  'Horatio', 'Gwendolyn', 'Ezekiel', 'Araminta', 'Fitzgerald', 'Perpetua', 'Montague', 'Theodora', 'Rupertson', 'Ottilie',
+  'Leander', 'Imogenia', 'Cassius', 'Drusilla', 'Evander', 'Marigold', 'Florian', 'Seraphina', 'Benedikt', 'Hyacinth'];
+function _aiNameTokens() {
+  const set = new Set();
+  (students || []).forEach(st => {
+    const n = String((st && st.name) || '').trim(); if (!n) return;
+    n.split(/\s+/).forEach(w => { if (w.length > 1) set.add(w); if (w.includes('-')) w.split('-').forEach(h => { if (h.length > 1) set.add(h); }); });
+    if (/\s/.test(n)) set.add(n.replace(/\s+/g, ' '));
+  });
+  return [...set].sort((a, b) => b.length - a.length);
+}
+function _aiNameRe(w) { return new RegExp('(?<![A-Za-z0-9\u00C0-\u024F-])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+') + '(?![A-Za-z0-9\u00C0-\u024F-])', 'g'); }
+function _aiMask(body) {
+  const text = JSON.stringify(body), tokens = _aiNameTokens().filter(w => _aiNameRe(w).test(text));
+  if (!tokens.length) return { body, unmask: t => t };
+  const pool = AI_STAND_INS.filter(x => !text.includes(x) && !_aiNameTokens().includes(x));
+  const pairs = tokens.map((w, i) => [w, pool[i % pool.length] + (i >= pool.length ? String.fromCharCode(97 + Math.floor(i / pool.length)) : '')]);
+  const swap = str => pairs.reduce((t, [w, s]) => t.replace(_aiNameRe(w), s), str);
+  const walk = v => typeof v === 'string' ? swap(v) : Array.isArray(v) ? v.map(walk) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, k === 'model' ? x : walk(x)])) : v;
+  const back = [...pairs].sort((a, b) => b[1].length - a[1].length);
+  const unmask = str => back.reduce((t, [w, s]) => t.replace(_aiNameRe(s), w), String(str));
+  return { body: walk(body), unmask };
+}
+function _aiUnmaskResponse(res, unmask) {
+  if (!res.ok) return res;
+  return res.clone().json().then(d => {
+    const walk = v => typeof v === 'string' ? unmask(v) : Array.isArray(v) ? v.map(walk) : (v && typeof v === 'object') ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)])) : v;
+    return new Response(JSON.stringify(walk(d)), { status: res.status, headers: { 'Content-Type': 'application/json' } });
+  }, () => res);
+}
 function anthropicFetch(body) {
-  const storedKey = getApiKey();
-  const proxyUrl = getProxyUrl();
-
-  if (aiBuiltIn()) {
-    const token = getCloudToken();
-    if (!token) { _aiNote('signin'); return Promise.reject(new Error('AI_SIGNIN')); }
-    return fetch(CLOUD_WORKER + '/api/anthropic', {
-      method: 'POST',
-      headers: acctToken() ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + acctToken() } : { 'Content-Type': 'application/json', 'X-User-Token': token },
-      body: JSON.stringify(body)
-    }).then(async res => {
-      if (res.status === 401 || res.status === 429) {
-        let t = '', resets = '';
-        try { const d = await res.clone().json(); t = (d && d.error && d.error.type) || ''; resets = (d && d.error && d.error.resets) || ''; } catch (x) {}
-        if (t === 'usage_limit') { _aiResets = resets; _aiNote('limit', resets); throw new Error('AI_LIMIT'); }
-        if (t === 'sign_in_required') { _aiNote('signin'); throw new Error('AI_SIGNIN'); }
-      }
-      return res;
-    }, () => { throw new Error('PROXY_FAIL'); });
-  }
-
-  // If a proxy URL is configured, use it — it handles auth server-side
-  if (proxyUrl) {
-    // Append /api/anthropic if not already present
-    const endpoint = proxyUrl.endsWith('/api/anthropic') ? proxyUrl : proxyUrl.replace(/\/+$/, '') + '/api/anthropic';
-    return fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': storedKey },
-      body: JSON.stringify(body)
-    }).catch(err => { throw new Error('PROXY_FAIL'); });
-  }
-
-  // Direct call — works from localhost, may be blocked from hosted pages
-  const directUrl = 'https://api.anthropic.com/v1/messages';
-  const headers = { 'Content-Type': 'application/json' };
-  if (storedKey) {
-    headers['x-api-key'] = storedKey;
-    headers['anthropic-version'] = '2023-06-01';
-    headers['anthropic-dangerous-request-header'] = 'true';
-  }
-  return fetch(directUrl, { method: 'POST', headers, body: JSON.stringify(body) })
-    .catch(err => {
-      if (window.location.protocol === 'file:') throw new Error('CORS_FILE');
-      throw new Error('CORS_HOSTED');
-    });
+  const token = getCloudToken();
+  if (!token) { _aiNote('signin'); return Promise.reject(new Error('AI_SIGNIN')); }
+  const m = _aiMask(body);
+  return fetch(CLOUD_WORKER + '/api/anthropic', {
+    method: 'POST',
+    headers: acctToken() ? { 'Content-Type': 'application/json', Authorization: 'Bearer ' + acctToken() } : { 'Content-Type': 'application/json', 'X-User-Token': token },
+    body: JSON.stringify(m.body)
+  }).then(async res => {
+    if (res.status === 401 || res.status === 429) {
+      let t = '', resets = '';
+      try { const d = await res.clone().json(); t = (d && d.error && d.error.type) || ''; resets = (d && d.error && d.error.resets) || ''; } catch (x) {}
+      if (t === 'usage_limit') { _aiResets = resets; _aiNote('limit', resets); throw new Error('AI_LIMIT'); }
+      if (t === 'sign_in_required') { _aiNote('signin'); throw new Error('AI_SIGNIN'); }
+    }
+    return _aiUnmaskResponse(res, m.unmask);
+  }, () => { throw new Error('PROXY_FAIL'); });
 }
 
 // ── BADGE NOTIFICATION + FIREWORKS ───────────────────────────────
 let _badgeNotifTimer = null;
 
 
-function showLocalServerGuide() {
-  document.getElementById('localServerModal').style.display = 'flex';
-}
-function copyServerCmd() {
-  const cmd = document.getElementById('serverCmd').textContent;
-  navigator.clipboard.writeText(cmd).then(() => showToast('Command copied!'));
-}
-
-function showProxyGuide() {
-  // Pre-fill the proxy URL if already saved
-  const saved = getProxyUrl();
-  const input = document.getElementById('proxyUrlInput');
-  if (input && saved) input.value = saved;
-  document.getElementById('proxyModal').style.display = 'flex';
-}
-
-async function saveProxyUrl() {
-  const val = document.getElementById('proxyUrlInput').value.trim();
-  if (!val) { showToast('Please paste your Worker URL.'); return; }
-  if (!val.startsWith('http')) { showToast('URL should start with https://'); return; }
-  // Test the connection first
-  const btn = document.querySelector('#proxyModal .modal-btn.primary');
-  const origText = btn.textContent;
-  btn.textContent = 'Testing…'; btn.disabled = true;
-  try {
-    const testEndpoint = val.endsWith('/api/anthropic') ? val : val.replace(/\/+$/, '') + '/api/anthropic';
-    const res = await fetch(testEndpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-api-key': getApiKey() || 'test' },
-      body: JSON.stringify({ model: 'claude-sonnet-4-6', max_tokens: 5, messages: [{ role: 'user', content: 'Hi' }] })
-    });
-    const data = await res.json();
-    // If we get any response (even an auth error) the proxy is working
-    setProxyUrl(val);
-    document.getElementById('proxyModal').style.display = 'none';
-    if (data.error && data.error.type === 'authentication_error') {
-      showToast('Proxy connected! Check your API key is correct.');
-    } else {
-      showToast('✓ Proxy connected and working!');
-    }
-  } catch(e) {
-    btn.textContent = origText; btn.disabled = false;
-    showToast('Could not reach Worker URL — check it was deployed correctly.');
-  }
-}
+function showLocalServerGuide() { _aiNote('signin'); }   // v3.22.10: no own-key setup any more
+function showProxyGuide() { _aiNote('signin'); }
 
 // ══ v3.16.0 · JARGON CHECK ═════════════════════════════════════════════════
 // Words parents may not know. Review lists any in the comment with a plainer choice (which the teacher can edit).
@@ -16905,7 +16706,7 @@ Return ONLY a JSON array of lowercase strings (or []), no explanation, no markdo
     } else if (e.message === 'CORS_FILE' || e.message === 'CORS_HOSTED' || e.message === 'PROXY_FAIL') {
       list.innerHTML = '<div class="syn-none" style="cursor:pointer;color:var(--blue)" onclick="showProxyGuide()">AI setup needed — click for guide</div>';
     } else if (e.message.includes('401') || (!aiBuiltIn() && !getApiKey())) {
-      list.innerHTML = '<div class="syn-none">API key needed — set it via the API key button in the publish toolbar.</div>';
+      list.innerHTML = '<div class="syn-none">Sign in to cloud sync to use the AI.</div>';
     } else {
       list.innerHTML = '<div class="syn-none">Could not fetch synonyms.</div>';
     }
