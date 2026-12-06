@@ -110,6 +110,8 @@ const tail = fs.readFileSync(path.join(__dirname, 'demo-tail.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, 'demo.css'), 'utf8');
 html = html.replace(/\{\{S\}\} calculates areas of rectangles and applies the formula to find the area of triangles\./g, '(a bank sentence)');   // quoted in one code comment
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Complete Comments demo</title>');
+// the app page is hidden from search and AI crawlers (it holds the whole bank); the demo only asks AI tools not to train on it
+html = html.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noai, noimageai">');
 html = html.replace('</style>\n</head>', '</style>\n<style id="demoCss">\n' + css + '\n</style>\n</head>');
 if (!html.includes('id="demoCss"')) throw new Error('css marker');
 html = html.replace(/<script>\nconst PR = \{/, '<script>\n' + head + '\nconst PR = {');
