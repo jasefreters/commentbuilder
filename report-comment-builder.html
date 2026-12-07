@@ -249,6 +249,7 @@
   .save-indicator { font-size: 11px; color: var(--t2); font-family: var(--mono); white-space: nowrap; display: flex; align-items: center; gap: 4px; }
   .save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--t2); flex-shrink: 0; transition: background .3s; }
   .save-dot.saved { background: var(--green); }
+  .save-dot.error { background: var(--red); }
   .save-dot.saving { background: var(--amber); animation: pulse .6s infinite; }
   @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
   .progress-label { font-size: 12px; color: var(--t1); white-space: nowrap; font-family: var(--mono); }
@@ -738,6 +739,7 @@
   .save-indicator { font-family: var(--font); font-size: 13px; color: var(--t2); gap: 8px; }
   .save-dot { width: 8px; height: 8px; }
   .save-dot.saved { background: var(--done); }
+  .save-dot.error { background: var(--red); }
   .progress-wrap { gap: 10px; }
   .progress-track { width: 96px; height: 6px; border: 0; background: var(--bg-4); }
   .progress-fill { background: var(--subj-general-btn); }
@@ -1070,7 +1072,8 @@
     .settings-panel { position: fixed; top: 124px; left: 8px; right: 8px; width: auto; max-height: calc(100vh - 136px); overflow-y: auto; }
     .syn-dropdown, .fix-dropdown { left: 8px !important; right: 8px !important; width: auto !important; max-width: none; }
     .toast { white-space: normal; max-width: calc(100vw - 24px); text-align: center; border-radius: 14px; }
-    #syncBanner { bottom: 76px; }
+    #syncBanner { bottom: 76px; left: 12px; right: 12px; max-width: none; transform: translate(0, 24px); }   /* v3.22.16: full width, not squeezed into half the screen */
+    #syncBanner.show { transform: translate(0, 0); }
     #conflictBanner { bottom: 76px; }
 
     /* Build: students strip on top, then ONE of the sentence bank or the draft, switched by the bottom tabs */
@@ -14808,29 +14811,56 @@ document.addEventListener('click', e => {
   if (el && el.getAttribute('title')) showToast(el.getAttribute('title'));
 });
 
-function showSyncBanner() {
+// v3.22.16: one banner, two kinds. 'cloud': changes have not reached the cloud (Try again, Download backup, Dismiss).
+// 'device': this browser refused to save (Download backup, Dismiss). The device one wins, because it is the bigger risk.
+function _bannerEl() {
   let b = document.getElementById('syncBanner');
   if (!b) {
     b = document.createElement('div');
     b.id = 'syncBanner'; b.setAttribute('role', 'alert');
-    b.innerHTML = '<span class="sb-msg">Your changes have not reached the cloud for over 2 minutes. Download a backup so nothing is lost.</span>' +
+    b.innerHTML = '<span class="sb-msg"></span><button class="sb-btn sb-try" type="button">Try again</button>' +
       '<button class="sb-btn sb-go" type="button">Download backup</button><button class="sb-btn sb-no" type="button">Dismiss</button>';
-    b.querySelector('.sb-go').onclick = () => { exportSession(); hideSyncBanner(false); };
-    b.querySelector('.sb-no').onclick = () => hideSyncBanner(false);
+    b.querySelector('.sb-go').onclick = () => { exportSession(); _bannerHide(); };
+    b.querySelector('.sb-no').onclick = () => _bannerHide();
+    b.querySelector('.sb-try').onclick = () => syncTryAgain();
     document.body.appendChild(b);
   }
-  const m = b.querySelector('.sb-msg');
-  if (m) m.textContent = _lastExportAt > 0
+  return b;
+}
+function _bannerHide() { const b = document.getElementById('syncBanner'); if (b) b.classList.remove('show'); }
+function showSyncBanner() {
+  const b = _bannerEl();
+  if (b.classList.contains('show') && b.dataset.mode === 'device') return;   // the device warning stays until dismissed
+  b.dataset.mode = 'cloud';
+  const t = b.querySelector('.sb-try'); t.hidden = false; t.disabled = false; t.textContent = 'Try again';
+  b.querySelector('.sb-msg').textContent = _lastExportAt > 0
     ? 'You have made changes since your last backup, and they still have not reached the cloud. Download a fresh backup.'
     : 'Your changes have not reached the cloud for over 2 minutes. Download a backup so nothing is lost.';
   b.classList.add('show'); _lastBannerAt = Date.now();
 }
 function hideSyncBanner(recovered) {
   const b = document.getElementById('syncBanner');
-  if (b && b.classList.contains('show')) {
+  if (b && b.classList.contains('show') && b.dataset.mode !== 'device') {
     b.classList.remove('show');
     if (recovered) showToast('Back in sync with the cloud.');
   }
+}
+function showStoreBanner() {
+  if (_storeWarned) return;
+  _storeWarned = true;
+  const b = _bannerEl();
+  b.dataset.mode = 'device';
+  b.querySelector('.sb-try').hidden = true;
+  b.querySelector('.sb-msg').textContent = 'This browser isn’t letting the app save your work. It may be full, or a private window. Download a backup now so nothing is lost.' +
+    (getCloudToken() ? ' Your work is still saving to the cloud.' : '');
+  b.classList.add('show');
+}
+function hideStoreBanner() { const b = document.getElementById('syncBanner'); if (b && b.dataset.mode === 'device') b.classList.remove('show'); }
+async function syncTryAgain() {
+  const b = document.getElementById('syncBanner'), t = b && b.querySelector('.sb-try');
+  if (t) { t.disabled = true; t.textContent = 'Trying…'; }
+  try { await cloudSave(true); } catch (e) {}
+  if (t && _dirtySince !== null) { t.disabled = false; t.textContent = 'Try again'; }   // still not through: cloudSave has said why
 }
 // Every 30 seconds: while changes are unconfirmed, retry the cloud save, and after 2 minutes offer the backup. While the cloud is still
 // out of reach the offer repeats every 5 minutes, unless a backup was downloaded after the last change.
@@ -14854,7 +14884,7 @@ function scheduledCloudSave() {
 }
 
 function lsGet(k, def) { try { const v = localStorage.getItem(k); return v !== null ? JSON.parse(v) : def; } catch { return def; } }
-function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }   // v3.22.16: true when written
 
 // ── INDEXEDDB STORAGE ─────────────────────────────────────────────
 
@@ -14872,9 +14902,9 @@ function idbSet(key, value) {
   return openDB().then(db => new Promise((resolve, reject) => {
     const tx = db.transaction(STORE, 'readwrite');
     tx.objectStore(STORE).put(value, key);
-    tx.oncomplete = resolve;
+    tx.oncomplete = () => resolve(true);
     tx.onerror = () => reject(tx.error);
-  })).catch(() => lsSet(key, value)); // fall back to localStorage
+  })).catch(() => lsSet(key, value)); // fall back to localStorage. v3.22.16: resolves true or false (was it stored?), never rejects
 }
 
 function idbGet(key) {
@@ -14889,7 +14919,7 @@ function idbGet(key) {
 // ── SAVE INDICATOR ────────────────────────────────────────────────
 function srAnnounce(msg) { const el = document.getElementById('srStatus'); if (el) { el.textContent = ''; setTimeout(() => { el.textContent = msg; }, 60); } }   // v3.16.29: for screen readers
 function setSaveState(state, label) {
-  if (/^(Offline|Loaded from cloud|Saved \(local\))/.test(label || '')) srAnnounce(label);
+  if (/^(Offline|Loaded from cloud|Saved \(local\)|Not saved)/.test(label || '')) srAnnounce(label);
   const dot = document.getElementById('saveDot');
   const lbl = document.getElementById('saveLabel');
   if (dot) dot.className = 'save-dot' + (state ? ' ' + state : '');
@@ -15046,12 +15076,13 @@ function getActiveMergeRules() {
 }
 
 // v3.9.0 sync watch: when a signed-in teacher's changes have not reached the cloud for 2 minutes, offer a backup download
+let _storeFailed = false, _storeWarned = false;   // v3.22.16: the last save on this device failed; the banner has been shown
 let _dirtySince = null;       // time of the oldest change the cloud has not confirmed (null = in sync)
 let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.15';
+const APP_VERSION = 'v3.22.16';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15126,16 +15157,21 @@ function autoSave() {
   const session = buildSession();
   // Save to both IndexedDB (primary) and localStorage (fallback)
   idbSet(_yk('rcb_session'), session)
-    .then(() => lsSet(_yk('rcb_session'), session))
-    .then(() => {
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      setSaveState('saved', 'Saved ' + time);
-      if (_saveTimer) clearTimeout(_saveTimer);
-      _saveTimer = setTimeout(() => setSaveState('', ''), 8000);
-    })
-    .catch(() => {
-      lsSet(_yk('rcb_session'), session); // ensure localStorage backup always runs
-      setSaveState('saved', 'Saved (local)');
+    .then(ok => {
+      const lsOk = lsSet(_yk('rcb_session'), session);   // the second copy, as before
+      if (ok || lsOk) {
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        setSaveState('saved', 'Saved ' + time);
+        if (_saveTimer) clearTimeout(_saveTimer);
+        _saveTimer = setTimeout(() => setSaveState('', ''), 8000);
+        if (_storeFailed) { _storeFailed = false; hideStoreBanner(); showToast('Saving on this device again.'); }
+      } else {
+        // v3.22.16: the browser stored nothing (full, a private window, a locked-down laptop). Say so instead of "Saved".
+        _storeFailed = true;
+        if (_saveTimer) clearTimeout(_saveTimer);
+        setSaveState('error', 'Not saved on this device');
+        showStoreBanner();
+      }
     });
   // Schedule a cloud save (throttled to once per 15 seconds)
   scheduledCloudSave();
@@ -15867,16 +15903,35 @@ function _scrubForReport(t) {
   } catch (e) {}
   return s;
 }
+// v3.22.16: an error that came from this app (not the connection, a browser add-on or another page)
+function _errIsOurs(msg, src) {
+  msg = String(msg || '').trim();
+  if (!msg || /^Script error\.?$/i.test(msg) || /ResizeObserver loop/i.test(msg)) return false;
+  if (/Failed to fetch|NetworkError|Load failed|network connection|AbortError|aborted|Network request failed|QuotaExceeded/i.test(msg)) return false;   // the connection, not the app
+  src = String(src || '');
+  if (/^(chrome|moz|safari|edge)-extension:|^webkit-masked-url:|^about:|^blob:/i.test(src)) return false;   // browser add-ons
+  const here = location.href.split(/[?#]/)[0];
+  if (src && src.split(/[?#]/)[0] !== here) return false;   // only errors from this page
+  return true;
+}
+// v3.22.16: tell the teacher, at most once a minute (shown even when error reports are off; never in the demo)
+let _errNoticeAt = 0;
+function errNotice(msg, src) {
+  try {
+    if (typeof DEMO_MODE !== 'undefined' || !_errIsOurs(msg, src)) return;
+    const now = Date.now(); if (now - _errNoticeAt < 60000) return;
+    _errNoticeAt = now;
+    showToastAction(_storeFailed
+      ? 'Something went wrong with that. If it keeps happening, download a backup and reload the page.'
+      : 'Something went wrong with that. Your work is saved. If it keeps happening, reload the page.', 'Reload', () => location.reload(), 9000);
+  } catch (e) {}
+}
 function reportError(msg, src, line, col, stack) {
   try {
     if (typeof DEMO_MODE !== 'undefined' || !errReportsOn()) return;
-    msg = String(msg || '').trim();
-    if (!msg || /^Script error\.?$/i.test(msg) || /ResizeObserver loop/i.test(msg)) return;
-    if (/Failed to fetch|NetworkError|Load failed|network connection|AbortError|aborted|Network request failed|QuotaExceeded/i.test(msg)) return;   // the connection, not the app
-    src = String(src || '');
-    if (/^(chrome|moz|safari|edge)-extension:|^webkit-masked-url:|^about:|^blob:/i.test(src)) return;   // browser add-ons
+    if (!_errIsOurs(msg, src)) return;
+    msg = String(msg || '').trim(); src = String(src || '');
     const here = location.href.split(/[?#]/)[0];
-    if (src && src.split(/[?#]/)[0] !== here) return;   // only errors from this page
     const key = msg + '|' + line;
     if (_errSent.has(key) || _errCount >= 5) return;
     _errSent.add(key); _errCount++;
@@ -15887,12 +15942,13 @@ function reportError(msg, src, line, col, stack) {
     });
   } catch (e) {}
 }
-window.addEventListener('error', e => { if (e && e.message) reportError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); });
+window.addEventListener('error', e => { if (e && e.message) { reportError(e.message, e.filename, e.lineno, e.colno, e.error && e.error.stack); errNotice(e.message, e.filename); } });
 window.addEventListener('unhandledrejection', e => {
   const r = e && e.reason; if (!r) return;
   const msg = r && r.message ? (r.name && r.name !== 'Error' ? r.name + ': ' : '') + r.message : String(r);
   const m = /\((?:file|https?):\/\/[^\s)]*?:(\d+):(\d+)\)/.exec(String(r.stack || ''));
   reportError(msg, location.href, m ? +m[1] : 0, m ? +m[2] : 0, r.stack);
+  errNotice(msg, location.href);
 });
 
 // ── 2 · suggestions: a teacher sees their own, with the status and reply ──
@@ -16994,6 +17050,10 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.16', date: '7 December 2026', items: [
+    'If the browser won’t let the app save (full storage or a private window), the save light now turns red and offers a backup, instead of saying Saved.',
+    'If something goes wrong, a short message now says so, with a Reload button. The “not reached the cloud” message has a Try again button.'
+  ]},
   { v: 'v3.22.15', date: '7 December 2026', items: [
     'Screen readers now read the name of every word limit box, the Semester 1 similar-sentences menu and the error reports switch in Settings. The Final check panel is now readable in dark mode.'
   ]},
