@@ -680,7 +680,20 @@
   .quick-switch.on { background: var(--green-bg); color: var(--green); border-color: var(--green); }
   .swap-btn { position: fixed; z-index: 60; display: none; font-family: var(--font); font-size: 12px; padding: 3px 10px; border: 1px solid var(--border-h); border-radius: 999px; background: var(--bg, #fff); color: var(--t1, #333); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
   .swap-btn:hover { background: var(--green-bg); color: var(--green); border-color: var(--green); }
-  @media print { .swap-btn { display: none !important; } }
+  .swap-more { padding: 3px 8px; margin-left: 0; }
+  #fdPickMenu { position: fixed; z-index: 1200; display: none; width: min(420px, calc(100vw - 16px)); max-height: min(60vh, 520px); overflow: auto; padding: 6px; background: var(--bg-1); color: var(--t0); border: 1px solid var(--border-h); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-family: var(--font); font-size: 13px; }
+  #fdPickMenu.show { display: block; }
+  #fdPickMenu .fdp-head { padding: 6px 8px 8px; font-size: 12px; color: var(--t1); }
+  #fdPickMenu .fdp-strand { display: flex; width: 100%; align-items: center; gap: 8px; min-height: 32px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--t0); font: inherit; text-align: left; cursor: pointer; }
+  #fdPickMenu .fdp-strand:hover, #fdPickMenu .fdp-opt:hover { background: var(--bg-3); }
+  #fdPickMenu .fdp-grade { flex: none; min-width: 26px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border-h); font-size: 11px; font-weight: 600; text-align: center; }
+  #fdPickMenu .fdp-grade.g-E, #fdPickMenu .fdp-grade.g-D { border-color: var(--red); color: var(--red); }
+  #fdPickMenu .fdp-name { flex: 1; }
+  #fdPickMenu .fdp-list { padding: 0 0 4px 34px; }
+  #fdPickMenu .fdp-opt { display: block; width: 100%; min-height: 28px; padding: 5px 8px; border: 0; border-radius: 8px; background: none; color: var(--t0); font: inherit; text-align: left; cursor: pointer; }
+  #fdPickMenu .fdp-note { display: block; font-size: 11px; color: var(--t1); }
+  #fdPickMenu .fdp-none { padding: 4px 8px; font-size: 12px; color: var(--t1); }
+  @media print { .swap-btn, #fdPickMenu { display: none !important; } }
   .quick-panel { padding: 4px 0 8px; }
   .quick-prog { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--t2); font-weight: 500; margin-bottom: 6px; }
   .quick-q { font-size: 16px; font-weight: 500; margin: 0 0 4px; }
@@ -9347,24 +9360,49 @@ function _swapBtnEl() {
     // v3.17.35: reaching the button keeps it where it is (the pointer crosses the next sentence on the way)
     b.addEventListener('mouseenter', () => { clearTimeout(_swapHideT); clearTimeout(_swapMoveT); });
     b.addEventListener('mouseleave', () => { if (!_swapPinned) { clearTimeout(_swapHideT); _swapHideT = setTimeout(_swapHide, 500); } });
-    b.addEventListener('click', () => { if (_swapBuild != null) swapBuildSentence(_swapBuild); else if (_swapSpan && _swapSpan.isConnected) swapSentence(_swapSpan); });
+    b.addEventListener('click', () => {
+      if (typeof _swapBuild === 'string') swapBuildFD(+_swapBuild.slice(1));   // v3.22.17: 'f2' = the third future direction line
+      else if (_swapBuild != null) swapBuildSentence(_swapBuild);
+      else if (_swapSpan && _swapSpan.isConnected) { if (_swapSpan.classList.contains('fd-line')) swapFDLine(_swapSpan); else swapSentence(_swapSpan); }
+    });
     document.body.appendChild(b);
   }
   return b;
 }
-function _swapHide() { clearTimeout(_swapHideT); clearTimeout(_swapMoveT); _swapPinned = false; const b = document.getElementById('swapBtn'); if (b) b.style.display = 'none'; _swapSpan = null; _swapBuild = null; _swapId = null; }
+function _swapHide() { clearTimeout(_swapHideT); clearTimeout(_swapMoveT); _swapPinned = false; const b = document.getElementById('swapBtn'); if (b) b.style.display = 'none'; const mo = document.getElementById('swapMore'); if (mo) mo.style.display = 'none'; _swapSpan = null; _swapBuild = null; _swapId = null; }
 function _swapPlace(rect) {
   const b = _swapBtnEl(); b.style.display = 'block';
-  const w = b.offsetWidth || 70;
-  b.style.left = Math.max(4, Math.min(window.innerWidth - w - 8, rect.right + 6)) + 'px';
-  b.style.top = Math.max(4, rect.top + (rect.height - (b.offsetHeight || 24)) / 2) + 'px';
+  const fd = b.dataset.fd === '1', mo = fd ? _swapMoreEl() : document.getElementById('swapMore');
+  if (mo) mo.style.display = fd ? 'block' : 'none';
+  const w = (b.offsetWidth || 70) + (fd ? (mo.offsetWidth || 28) + 4 : 0);
+  const left = Math.max(4, Math.min(window.innerWidth - w - 8, rect.right + 6)), top = Math.max(4, rect.top + (rect.height - (b.offsetHeight || 24)) / 2);
+  b.style.left = left + 'px'; b.style.top = top + 'px';
+  if (fd) { mo.style.left = (left + (b.offsetWidth || 70) + 4) + 'px'; mo.style.top = top + 'px'; }
+}
+// v3.22.17: the ▾ beside Swap on a future direction line opens the pick-from-any-strand menu
+function _swapMoreEl() {
+  let m = document.getElementById('swapMore');
+  if (!m) {
+    m = document.createElement('button'); m.id = 'swapMore'; m.type = 'button'; m.className = 'swap-btn swap-more';
+    m.textContent = '\u25BE'; m.title = 'Choose a future direction from any strand'; m.setAttribute('aria-label', 'Choose a future direction from any strand');
+    m.addEventListener('mousedown', e => e.preventDefault());
+    m.addEventListener('mouseenter', () => { clearTimeout(_swapHideT); clearTimeout(_swapMoveT); });
+    m.addEventListener('mouseleave', () => { if (!_swapPinned) { clearTimeout(_swapHideT); _swapHideT = setTimeout(_swapHide, 500); } });
+    m.addEventListener('click', () => {
+      const tgt = typeof _swapBuild === 'string' ? { where: 'build', j: +_swapBuild.slice(1) } : (_swapSpan && _swapSpan.isConnected ? { where: 'review', span: _swapSpan } : null);
+      const r = m.getBoundingClientRect(); _swapHide(); if (tgt) openFDPicker(tgt, r);
+    });
+    document.body.appendChild(m);
+  }
+  return m;
 }
 function _swapShow(span) {
   if (currentView !== 'publish' || !flagOn('swapBtn')) return;
-  if (!span || span.closest('.fd-para')) return;
+  if (!span || (span.closest('.fd-para') && !_fdSwapOn(span))) return;
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   const rs = span.getClientRects(); if (!rs.length) return;
   _swapSpan = span; _swapBuild = null; _swapId = span;
+  _swapLabel(span.classList.contains('fd-line'));
   _swapPlace(rs[rs.length - 1]);
 }
 // v3.17.36: the same button for a sentence in the Build draft box. idx is the sentence's place in the draft text.
@@ -9372,6 +9410,7 @@ function _swapShowBuild(idx, rect) {
   if (currentView !== 'build' || !flagOn('swapBtn') || !rect) return;
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   _swapSpan = null; _swapBuild = idx; _swapId = 'b' + idx;
+  _swapLabel(typeof idx === 'string');
   _swapPlace(rect);
 }
 // show the button for a target at once when none is showing; otherwise move it only once the pointer rests on the new target
@@ -9381,14 +9420,22 @@ function _swapOffer(id, showFn) {
   if (!visible || id === _swapId) { showFn(); return; }
   clearTimeout(_swapMoveT); clearTimeout(_swapHideT); _swapMoveT = setTimeout(showFn, 300);
 }
-function _swapSpanAt(e) { const sp = e.target.closest && e.target.closest('#pubContent span[data-pi][data-si]'); return sp && !sp.closest('.fd-para') ? sp : null; }
+function _swapSpanAt(e) { const sp = e.target.closest && e.target.closest('#pubContent span[data-pi][data-si]'); return sp && (!sp.closest('.fd-para') || _fdSwapOn(sp)) ? sp : null; }
+// v3.22.17: future direction lines (English and Maths) can be swapped too, unless Future Directions is hidden
+function _fdSwapOn(span) { return !!span && span.classList.contains('fd-line') && currentSubject !== 'general' && catOn(currentSubject, 'Future Directions'); }
+function _swapLabel(fd) {
+  const b = _swapBtnEl();
+  b.dataset.fd = fd ? '1' : '';
+  b.title = fd ? 'Swap this future direction for another in the same strand' : 'Swap for another sentence about the same thing';
+  b.setAttribute('aria-label', fd ? 'Swap this future direction for another in the same strand' : 'Swap this sentence for another about the same thing');
+}
 document.addEventListener('mousemove', e => { const sp = _swapSpanAt(e); if (sp) _swapOffer(sp, () => _swapShow(sp)); });
 document.addEventListener('mouseout', e => { if (_swapPinned) return; if (e.target.closest && e.target.closest('#pubContent')) { clearTimeout(_swapMoveT); clearTimeout(_swapHideT); _swapHideT = setTimeout(_swapHide, 700); } });
 // a click or tap on a sentence keeps the button there until Swap, Escape, or a click elsewhere
 document.addEventListener('click', e => {
   const sp = _swapSpanAt(e);
   if (sp) { _swapShow(sp); if (_swapSpan === sp) _swapPinned = true; return; }
-  if (e.target.closest && (e.target.closest('#swapBtn') || e.target.closest('#outEditable'))) return;
+  if (e.target.closest && (e.target.closest('#swapBtn') || e.target.closest('#swapMore') || e.target.closest('#fdPickMenu') || e.target.closest('#outEditable'))) return;
   if (_swapPinned) _swapHide();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && _swapPinned) _swapHide(); });
@@ -9469,7 +9516,20 @@ function _buildCore(el) {
   const full = _paneText(el), core = currentSubject === 'general' ? full : (stripFDFromDraftText(full) || '');
   const sents = splitSentences(core), spans = []; let pos = 0;
   sents.forEach(x => { const i = full.indexOf(x, pos); if (i < 0) { spans.push(null); return; } spans.push([i, i + x.length]); pos = i + x.length; });
-  return { full, sents, spans };
+  // v3.22.17: the future direction lines ("* ...") after the comment, in order
+  const fdSpans = [];
+  if (currentSubject !== 'general') {
+    let at = 0;
+    full.split('\n').forEach(line => { const t = line.trim(); if (at >= (core || '').length && /^\*\s+\S/.test(t)) { const i = full.indexOf(t, at); fdSpans.push([i, i + t.length, t.replace(/^\*\s+/, '')]); } at += line.length + 1; });
+  }
+  return { full, sents, spans, fdSpans };
+}
+// v3.22.17: which sentence (a number) or future direction line ('f' + its place) holds text position 'at'; -1 for none
+function _buildHit(el, at) {
+  const { spans, fdSpans } = _buildCore(el);
+  const i = spans.findIndex(sp => sp && at >= sp[0] && at <= sp[1]); if (i >= 0) return i;
+  if (!catOn(currentSubject, 'Future Directions')) return -1;
+  const j = fdSpans.findIndex(sp => at >= sp[0] && at <= sp[1]); return j >= 0 ? 'f' + j : -1;
 }
 // the DOM points for text positions [s, e) of the box, counting a line break as one character as _paneText does
 function _paneRange(el, s, e) {
@@ -9494,12 +9554,11 @@ function _buildIdxAt(el, x, y) {
   if (!c || !el.contains(c.n)) return -1;
   const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(c.n, c.o);
   const tmp = document.createElement('div'); tmp.appendChild(pre.cloneContents());
-  const at = _paneText(tmp).length, { spans } = _buildCore(el);
-  return spans.findIndex(sp => sp && at >= sp[0] && at <= sp[1]);
+  return _buildHit(el, _paneText(tmp).length);
 }
 function _buildShow(idx) {
   const el = document.getElementById('outEditable'); if (!el || !_paneIsMine()) return;
-  const { spans } = _buildCore(el), sp = spans[idx]; if (!sp) return;
+  const { spans, fdSpans } = _buildCore(el), sp = typeof idx === 'string' ? fdSpans[+idx.slice(1)] : spans[idx]; if (!sp) return;
   const r = _paneRange(el, sp[0], sp[1]); if (!r) return;
   const rs = r.getClientRects(); if (!rs.length) return;
   _swapShowBuild(idx, rs[rs.length - 1]);
@@ -9532,7 +9591,7 @@ function _buildPointer(e) {
   if (_buildMoveRaf || _swapPinned) return; const x = e.clientX, y = e.clientY;
   _buildMoveRaf = requestAnimationFrame(() => { _buildMoveRaf = 0;
     const el = document.getElementById('outEditable'); if (!el || currentView !== 'build' || !flagOn('swapBtn') || !_paneIsMine()) return;
-    const idx = _buildIdxAt(el, x, y); if (idx < 0) return;
+    const idx = _buildIdxAt(el, x, y); if (idx === -1) return;
     _swapOffer('b' + idx, () => _buildShow(idx));
   });
 }
@@ -9541,8 +9600,8 @@ function _buildTap() {
   const sel = window.getSelection(); if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return;
   const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(sel.anchorNode, sel.anchorOffset);
   const tmp = document.createElement('div'); tmp.appendChild(pre.cloneContents());
-  const at = _paneText(tmp).length, idx = _buildCore(el).spans.findIndex(sp => sp && at >= sp[0] && at <= sp[1]);
-  if (idx < 0) { _swapHide(); return; }
+  const idx = _buildHit(el, _paneText(tmp).length);
+  if (idx === -1) { _swapHide(); return; }
   _buildShow(idx); if (_swapBuild === idx) _swapPinned = true;
 }
 (function () {
@@ -9553,6 +9612,128 @@ function _buildTap() {
     el.addEventListener('click', () => setTimeout(_buildTap, 0)); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
+// ── v3.22.17 · swapping a future direction ─────────────────────────────────────────────────────────
+// A future direction swaps to the next one for the same strand and stage that is not already in the comment and does not repeat a
+// skill the comment praises. Pressing again goes on round the list and back to the first. Only that one line changes.
+function _fdSwapChoose(stu, subj, text) {
+  const bank = subj === 'english' ? ENGLISH_FD : MATHS_FD, mine = (subj === 'english' ? stu.engFD : stu.mathFD) || [];
+  const look = FD_REWORDS[text] || text, pref = stu.fdStage || FD_DEFAULT_STAGE;
+  let strand = null, stage = null;
+  Object.keys(bank).forEach(st => Object.keys(bank[st]).forEach(sg => {
+    if ((bank[st][sg] || []).includes(look) && (!strand || sg === pref)) { strand = st; stage = sg; }
+  }));
+  if (!strand) return { msg: 'This future direction has been edited, so it cannot be swapped.' };
+  const list = bank[strand][stage], at = list.indexOf(look), praised = _skPraised(stu, subj);
+  for (let k = 1; k < list.length; k++) {
+    const c = list[(at + k) % list.length];
+    if (fdHas(mine, c) || _skClash(praised, strand, stage, c)) continue;
+    return { strand, stage, pick: c };
+  }
+  return { msg: 'No other future direction for this strand.' };
+}
+function _fdSwapSay(ch) { showToast('Swapped (' + ch.strand + '). Press Swap again for another.'); }
+function swapFDLine(span) {
+  _swapHide();
+  const stu = cur(), subj = currentSubject;
+  if (currentView !== 'publish' || !stu || !_fdSwapOn(span)) return;
+  const lines = Array.from(document.querySelectorAll('#pubContent p.fd-para .fd-line')), i = lines.indexOf(span); if (i < 0) return;
+  const ch = _fdSwapChoose(stu, subj, span.textContent.trim().replace(/^\*\s*/, ''));
+  if (ch.msg) { _fdSwapNone(ch.msg, { where: 'review', span }); return; }
+  _fdApplyReview(span, ch.pick);
+  _fdSwapSay(ch);
+}
+function _fdApplyReview(span, text) { span.textContent = '* ' + text; _afterReviewEdit(); }   // the same save path as typing into the line
+// "No other future direction for this strand." gets a way to choose from another strand
+function _fdSwapNone(msg, tgt) {
+  if (!/^No other/.test(msg)) { showToast(msg); return; }
+  showToastAction(msg, 'Choose from another strand', () => openFDPicker(tgt, null));
+}
+function swapBuildFD(j) {
+  _swapHide();
+  const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject;
+  if (!stu || !el || currentView !== 'build' || subj === 'general' || !_paneIsMine() || !catOn(subj, 'Future Directions')) return;
+  const { full, fdSpans } = _buildCore(el), sp = fdSpans[j], fk = subj === 'english' ? 'engFD' : 'mathFD', list = (stu[fk] || []).slice();
+  if (!sp || list[j] !== sp[2]) { showToast('This future direction has been edited, so it cannot be swapped.'); return; }
+  const ch = _fdSwapChoose(stu, subj, sp[2]);
+  if (ch.msg) { _fdSwapNone(ch.msg, { where: 'build', j }); return; }
+  _fdApplyBuild(j, ch.pick);
+  _fdSwapSay(ch);
+}
+function _fdApplyBuild(j, text) {
+  const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject, fk = subj === 'english' ? 'engFD' : 'mathFD';
+  if (!stu || !el || !_paneIsMine()) return false;
+  const { full, fdSpans } = _buildCore(el), sp = fdSpans[j], list = (stu[fk] || []).slice();
+  if (!sp || list[j] !== sp[2]) { showToast('This future direction has been edited, so it cannot be swapped.'); return false; }
+  list[j] = text; stu[fk] = list;
+  const newFull = full.slice(0, sp[0]) + '* ' + text + full.slice(sp[1]);
+  autoSave(); render();
+  if (document.activeElement === el) { el.innerText = newFull; _stampPane(); }
+  return true;
+}
+// ── v3.22.17 · choose a future direction from any strand ──────────────────────────────────────────
+// Every strand that is shown, with the student's mark (lowest first, so the one that needs most work is on top). Open a strand to see its
+// future directions at the student's stage. Ones already in the comment are left out; ones that repeat a praised skill carry a note.
+const _FD_GRADE_ORDER = { E: 0, D: 1, C: 2, B: 3, A: 4 };
+function _fdStrandGrade(stu, subj, strand) {
+  const map = FD_SECTION_STRAND[subj] || {}, grades = effGrades(stu, subj);
+  let low = null;
+  Object.keys(map).forEach(sec => { if (map[sec] !== strand) return; normaliseGradeVal(grades[sec]).forEach(g => { if (_FD_GRADE_ORDER[g] !== undefined && (low === null || _FD_GRADE_ORDER[g] < _FD_GRADE_ORDER[low])) low = g; }); });
+  return low;
+}
+function _fdStrandOn(subj, strand) { const map = FD_SECTION_STRAND[subj] || {}, secs = Object.keys(map).filter(sec => map[sec] === strand); return !secs.length || secs.some(sec => catOn(subj, sec)); }
+function fdPickerStrands(stu, subj) {
+  const bank = subj === 'english' ? ENGLISH_FD : MATHS_FD, stage = stu.fdStage || FD_DEFAULT_STAGE, mine = (subj === 'english' ? stu.engFD : stu.mathFD) || [], praised = _skPraised(stu, subj);
+  return Object.keys(bank).filter(st => _fdStrandOn(subj, st)).map((st, i) => {
+    const g = _fdStrandGrade(stu, subj, st);
+    const opts = ((bank[st] || {})[stage] || []).filter(t => !fdHas(mine, t)).map(t => ({ text: t, repeats: !!_skClash(praised, st, stage, t) }));
+    return { strand: st, grade: g, opts, i };
+  }).sort((a, b) => ((a.grade ? _FD_GRADE_ORDER[a.grade] : 9) - (b.grade ? _FD_GRADE_ORDER[b.grade] : 9)) || a.i - b.i);
+}
+let _fdPickTarget = null;
+function closeFDPicker() { const m = document.getElementById('fdPickMenu'); if (m) m.classList.remove('show'); _fdPickTarget = null; }
+function openFDPicker(tgt, rect) {
+  const stu = cur(), subj = currentSubject;
+  if (!stu || subj === 'general' || !catOn(subj, 'Future Directions')) return;
+  _fdPickTarget = tgt;
+  let m = document.getElementById('fdPickMenu');
+  if (!m) { m = document.createElement('div'); m.id = 'fdPickMenu'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-label', 'Choose a future direction'); document.body.appendChild(m); }
+  m.textContent = '';
+  const head = document.createElement('div'); head.className = 'fdp-head';
+  head.textContent = 'Choose a future direction (' + (stu.fdStage || FD_DEFAULT_STAGE) + '). Marks are ' + (cn(stu) || 'this student') + '\u2019s, lowest first.';
+  m.appendChild(head);
+  fdPickerStrands(stu, subj).forEach(row => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'fdp-strand'; b.setAttribute('aria-expanded', 'false');
+    const g = document.createElement('span'); g.className = 'fdp-grade' + (row.grade ? ' g-' + row.grade : ''); g.textContent = row.grade || '\u2013';
+    g.title = row.grade ? 'Mark ' + row.grade : 'No mark'; g.setAttribute('aria-label', row.grade ? 'mark ' + row.grade : 'no mark');
+    const n = document.createElement('span'); n.className = 'fdp-name'; n.textContent = row.strand;
+    b.append(g, n);
+    const list = document.createElement('div'); list.className = 'fdp-list'; list.hidden = true;
+    if (!row.opts.length) { const d = document.createElement('div'); d.className = 'fdp-none'; d.textContent = 'None left at this stage.'; list.appendChild(d); }
+    row.opts.forEach(o => {
+      const ob = document.createElement('button'); ob.type = 'button'; ob.className = 'fdp-opt'; ob.textContent = o.text;
+      if (o.repeats) { const note = document.createElement('span'); note.className = 'fdp-note'; note.textContent = 'Repeats a skill the comment already praises'; ob.appendChild(note); }
+      ob.addEventListener('click', () => pickFDFromMenu(o.text, row.strand));
+      list.appendChild(ob);
+    });
+    b.addEventListener('click', () => { list.hidden = !list.hidden; b.setAttribute('aria-expanded', list.hidden ? 'false' : 'true'); });
+    m.append(b, list);
+  });
+  m.classList.add('show');
+  const w = m.offsetWidth, vw = window.innerWidth, vh = window.innerHeight, h = Math.min(vh * 0.6, 520);   // room for its full height once a strand is open
+  const r = rect || (tgt.where === 'review' && tgt.span.isConnected ? tgt.span.getBoundingClientRect() : (document.getElementById('outEditable') || document.body).getBoundingClientRect());
+  m.style.left = Math.max(8, Math.min(vw - w - 8, r.left)) + 'px';
+  m.style.top = (r.bottom + 6 + h <= vh ? r.bottom + 6 : Math.max(8, r.top - h - 6)) + 'px';
+  const first = m.querySelector('.fdp-strand'); if (first) first.focus();
+}
+function pickFDFromMenu(text, strand) {
+  const tgt = _fdPickTarget; closeFDPicker();
+  if (!tgt) return;
+  if (tgt.where === 'review') { if (!tgt.span.isConnected || currentView !== 'publish') return; _fdApplyReview(tgt.span, text); }
+  else if (currentView !== 'build' || !_fdApplyBuild(tgt.j, text)) return;
+  showToast('Changed to a future direction from ' + strand + '.');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && _fdPickTarget) closeFDPicker(); });
+document.addEventListener('mousedown', e => { if (_fdPickTarget && !(e.target.closest && (e.target.closest('#fdPickMenu') || e.target.closest('#toast') || e.target.closest('#swapMore')))) closeFDPicker(); });
 function paintQuickBtn() {
   const b = document.getElementById('quickBtn'); if (!b) return;
   const on = quickOn();
@@ -12227,7 +12408,7 @@ function renderPublish() {
     if (para.trim().startsWith('*')) {
       const lines = para.split('\n').filter(l => l.trim());
       return `<p class="pub-para fd-para">${lines.map(l =>
-        `<span data-pi="${pi}" data-si="0" class="fd-line">${l.trim()}</span>`
+        `<span data-pi="${pi}" data-si="0" class="fd-line">${escHtml(l.trim())}</span>`
       ).join('<br>')}</p>`;
     }
     // v3.16.23: a line break typed with Enter inside a paragraph stays a line break here (one line gives exactly what it did before)
@@ -12486,7 +12667,7 @@ function acceptPolish() {
       if (para.trim().startsWith('*')) {
         const lines = para.split('\n').filter(l => l.trim());
         return `<p class="pub-para fd-para">${lines.map(l =>
-          `<span data-pi="${pi}" data-si="0" class="fd-line">${l.trim()}</span>`
+          `<span data-pi="${pi}" data-si="0" class="fd-line">${escHtml(l.trim())}</span>`
         ).join('<br>')}</p>`;
       }
       const sentences = para.match(/[^.!?]+[.!?]+\s*/g) || [para];
@@ -15082,7 +15263,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.16';
+const APP_VERSION = 'v3.22.17';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17050,6 +17231,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.17', date: '7 December 2026', items: [
+    'Future directions now have a Swap button too, in Review and the draft. It changes to another future direction for the same strand and stage that doesn’t repeat something the comment already praises. Press again for the next one.'
+  ]},
   { v: 'v3.22.16', date: '7 December 2026', items: [
     'If the browser won’t let the app save (full storage or a private window), the save light now turns red and offers a backup, instead of saying Saved.',
     'If something goes wrong, a short message now says so, with a Reload button. The “not reached the cloud” message has a Try again button.'
