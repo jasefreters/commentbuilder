@@ -9347,7 +9347,11 @@ function _swapBtnEl() {
     // v3.17.35: reaching the button keeps it where it is (the pointer crosses the next sentence on the way)
     b.addEventListener('mouseenter', () => { clearTimeout(_swapHideT); clearTimeout(_swapMoveT); });
     b.addEventListener('mouseleave', () => { if (!_swapPinned) { clearTimeout(_swapHideT); _swapHideT = setTimeout(_swapHide, 500); } });
-    b.addEventListener('click', () => { if (_swapBuild != null) swapBuildSentence(_swapBuild); else if (_swapSpan && _swapSpan.isConnected) swapSentence(_swapSpan); });
+    b.addEventListener('click', () => {
+      if (typeof _swapBuild === 'string') swapBuildFD(+_swapBuild.slice(1));   // v3.22.17: 'f2' = the third future direction line
+      else if (_swapBuild != null) swapBuildSentence(_swapBuild);
+      else if (_swapSpan && _swapSpan.isConnected) { if (_swapSpan.classList.contains('fd-line')) swapFDLine(_swapSpan); else swapSentence(_swapSpan); }
+    });
     document.body.appendChild(b);
   }
   return b;
@@ -9361,10 +9365,11 @@ function _swapPlace(rect) {
 }
 function _swapShow(span) {
   if (currentView !== 'publish' || !flagOn('swapBtn')) return;
-  if (!span || span.closest('.fd-para')) return;
+  if (!span || (span.closest('.fd-para') && !_fdSwapOn(span))) return;
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   const rs = span.getClientRects(); if (!rs.length) return;
   _swapSpan = span; _swapBuild = null; _swapId = span;
+  _swapLabel(span.classList.contains('fd-line'));
   _swapPlace(rs[rs.length - 1]);
 }
 // v3.17.36: the same button for a sentence in the Build draft box. idx is the sentence's place in the draft text.
@@ -9372,6 +9377,7 @@ function _swapShowBuild(idx, rect) {
   if (currentView !== 'build' || !flagOn('swapBtn') || !rect) return;
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   _swapSpan = null; _swapBuild = idx; _swapId = 'b' + idx;
+  _swapLabel(typeof idx === 'string');
   _swapPlace(rect);
 }
 // show the button for a target at once when none is showing; otherwise move it only once the pointer rests on the new target
@@ -9381,7 +9387,14 @@ function _swapOffer(id, showFn) {
   if (!visible || id === _swapId) { showFn(); return; }
   clearTimeout(_swapMoveT); clearTimeout(_swapHideT); _swapMoveT = setTimeout(showFn, 300);
 }
-function _swapSpanAt(e) { const sp = e.target.closest && e.target.closest('#pubContent span[data-pi][data-si]'); return sp && !sp.closest('.fd-para') ? sp : null; }
+function _swapSpanAt(e) { const sp = e.target.closest && e.target.closest('#pubContent span[data-pi][data-si]'); return sp && (!sp.closest('.fd-para') || _fdSwapOn(sp)) ? sp : null; }
+// v3.22.17: future direction lines (English and Maths) can be swapped too, unless Future Directions is hidden
+function _fdSwapOn(span) { return !!span && span.classList.contains('fd-line') && currentSubject !== 'general' && catOn(currentSubject, 'Future Directions'); }
+function _swapLabel(fd) {
+  const b = _swapBtnEl();
+  b.title = fd ? 'Swap this future direction for another in the same strand' : 'Swap for another sentence about the same thing';
+  b.setAttribute('aria-label', fd ? 'Swap this future direction for another in the same strand' : 'Swap this sentence for another about the same thing');
+}
 document.addEventListener('mousemove', e => { const sp = _swapSpanAt(e); if (sp) _swapOffer(sp, () => _swapShow(sp)); });
 document.addEventListener('mouseout', e => { if (_swapPinned) return; if (e.target.closest && e.target.closest('#pubContent')) { clearTimeout(_swapMoveT); clearTimeout(_swapHideT); _swapHideT = setTimeout(_swapHide, 700); } });
 // a click or tap on a sentence keeps the button there until Swap, Escape, or a click elsewhere
@@ -9469,7 +9482,20 @@ function _buildCore(el) {
   const full = _paneText(el), core = currentSubject === 'general' ? full : (stripFDFromDraftText(full) || '');
   const sents = splitSentences(core), spans = []; let pos = 0;
   sents.forEach(x => { const i = full.indexOf(x, pos); if (i < 0) { spans.push(null); return; } spans.push([i, i + x.length]); pos = i + x.length; });
-  return { full, sents, spans };
+  // v3.22.17: the future direction lines ("* ...") after the comment, in order
+  const fdSpans = [];
+  if (currentSubject !== 'general') {
+    let at = 0;
+    full.split('\n').forEach(line => { const t = line.trim(); if (at >= (core || '').length && /^\*\s+\S/.test(t)) { const i = full.indexOf(t, at); fdSpans.push([i, i + t.length, t.replace(/^\*\s+/, '')]); } at += line.length + 1; });
+  }
+  return { full, sents, spans, fdSpans };
+}
+// v3.22.17: which sentence (a number) or future direction line ('f' + its place) holds text position 'at'; -1 for none
+function _buildHit(el, at) {
+  const { spans, fdSpans } = _buildCore(el);
+  const i = spans.findIndex(sp => sp && at >= sp[0] && at <= sp[1]); if (i >= 0) return i;
+  if (!catOn(currentSubject, 'Future Directions')) return -1;
+  const j = fdSpans.findIndex(sp => at >= sp[0] && at <= sp[1]); return j >= 0 ? 'f' + j : -1;
 }
 // the DOM points for text positions [s, e) of the box, counting a line break as one character as _paneText does
 function _paneRange(el, s, e) {
@@ -9494,12 +9520,11 @@ function _buildIdxAt(el, x, y) {
   if (!c || !el.contains(c.n)) return -1;
   const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(c.n, c.o);
   const tmp = document.createElement('div'); tmp.appendChild(pre.cloneContents());
-  const at = _paneText(tmp).length, { spans } = _buildCore(el);
-  return spans.findIndex(sp => sp && at >= sp[0] && at <= sp[1]);
+  return _buildHit(el, _paneText(tmp).length);
 }
 function _buildShow(idx) {
   const el = document.getElementById('outEditable'); if (!el || !_paneIsMine()) return;
-  const { spans } = _buildCore(el), sp = spans[idx]; if (!sp) return;
+  const { spans, fdSpans } = _buildCore(el), sp = typeof idx === 'string' ? fdSpans[+idx.slice(1)] : spans[idx]; if (!sp) return;
   const r = _paneRange(el, sp[0], sp[1]); if (!r) return;
   const rs = r.getClientRects(); if (!rs.length) return;
   _swapShowBuild(idx, rs[rs.length - 1]);
@@ -9532,7 +9557,7 @@ function _buildPointer(e) {
   if (_buildMoveRaf || _swapPinned) return; const x = e.clientX, y = e.clientY;
   _buildMoveRaf = requestAnimationFrame(() => { _buildMoveRaf = 0;
     const el = document.getElementById('outEditable'); if (!el || currentView !== 'build' || !flagOn('swapBtn') || !_paneIsMine()) return;
-    const idx = _buildIdxAt(el, x, y); if (idx < 0) return;
+    const idx = _buildIdxAt(el, x, y); if (idx === -1) return;
     _swapOffer('b' + idx, () => _buildShow(idx));
   });
 }
@@ -9541,8 +9566,8 @@ function _buildTap() {
   const sel = window.getSelection(); if (!sel || !sel.rangeCount || !el.contains(sel.anchorNode)) return;
   const pre = document.createRange(); pre.selectNodeContents(el); pre.setEnd(sel.anchorNode, sel.anchorOffset);
   const tmp = document.createElement('div'); tmp.appendChild(pre.cloneContents());
-  const at = _paneText(tmp).length, idx = _buildCore(el).spans.findIndex(sp => sp && at >= sp[0] && at <= sp[1]);
-  if (idx < 0) { _swapHide(); return; }
+  const idx = _buildHit(el, _paneText(tmp).length);
+  if (idx === -1) { _swapHide(); return; }
   _buildShow(idx); if (_swapBuild === idx) _swapPinned = true;
 }
 (function () {
@@ -9553,6 +9578,51 @@ function _buildTap() {
     el.addEventListener('click', () => setTimeout(_buildTap, 0)); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
 })();
+// ── v3.22.17 · swapping a future direction ─────────────────────────────────────────────────────────
+// A future direction swaps to the next one for the same strand and stage that is not already in the comment and does not repeat a
+// skill the comment praises. Pressing again goes on round the list and back to the first. Only that one line changes.
+function _fdSwapChoose(stu, subj, text) {
+  const bank = subj === 'english' ? ENGLISH_FD : MATHS_FD, mine = (subj === 'english' ? stu.engFD : stu.mathFD) || [];
+  const look = FD_REWORDS[text] || text, pref = stu.fdStage || FD_DEFAULT_STAGE;
+  let strand = null, stage = null;
+  Object.keys(bank).forEach(st => Object.keys(bank[st]).forEach(sg => {
+    if ((bank[st][sg] || []).includes(look) && (!strand || sg === pref)) { strand = st; stage = sg; }
+  }));
+  if (!strand) return { msg: 'This future direction has been edited, so it cannot be swapped.' };
+  const list = bank[strand][stage], at = list.indexOf(look), praised = _skPraised(stu, subj);
+  for (let k = 1; k < list.length; k++) {
+    const c = list[(at + k) % list.length];
+    if (fdHas(mine, c) || _skClash(praised, strand, stage, c)) continue;
+    return { strand, stage, pick: c };
+  }
+  return { msg: 'No other future direction for this strand.' };
+}
+function _fdSwapSay(ch) { showToast('Swapped (' + ch.strand + '). Press Swap again for another.'); }
+function swapFDLine(span) {
+  _swapHide();
+  const stu = cur(), subj = currentSubject;
+  if (currentView !== 'publish' || !stu || !_fdSwapOn(span)) return;
+  const lines = Array.from(document.querySelectorAll('#pubContent p.fd-para .fd-line')), i = lines.indexOf(span); if (i < 0) return;
+  const ch = _fdSwapChoose(stu, subj, span.textContent.trim().replace(/^\*\s*/, ''));
+  if (ch.msg) { showToast(ch.msg); return; }
+  span.textContent = '* ' + ch.pick;
+  _afterReviewEdit();   // the same save path as typing into the line
+  _fdSwapSay(ch);
+}
+function swapBuildFD(j) {
+  _swapHide();
+  const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject;
+  if (!stu || !el || currentView !== 'build' || subj === 'general' || !_paneIsMine() || !catOn(subj, 'Future Directions')) return;
+  const { full, fdSpans } = _buildCore(el), sp = fdSpans[j], fk = subj === 'english' ? 'engFD' : 'mathFD', list = (stu[fk] || []).slice();
+  if (!sp || list[j] !== sp[2]) { showToast('This future direction has been edited, so it cannot be swapped.'); return; }
+  const ch = _fdSwapChoose(stu, subj, sp[2]);
+  if (ch.msg) { showToast(ch.msg); return; }
+  list[j] = ch.pick; stu[fk] = list;
+  const newFull = full.slice(0, sp[0]) + '* ' + ch.pick + full.slice(sp[1]);
+  autoSave(); render();
+  if (document.activeElement === el) { el.innerText = newFull; _stampPane(); }
+  _fdSwapSay(ch);
+}
 function paintQuickBtn() {
   const b = document.getElementById('quickBtn'); if (!b) return;
   const on = quickOn();
@@ -12227,7 +12297,7 @@ function renderPublish() {
     if (para.trim().startsWith('*')) {
       const lines = para.split('\n').filter(l => l.trim());
       return `<p class="pub-para fd-para">${lines.map(l =>
-        `<span data-pi="${pi}" data-si="0" class="fd-line">${l.trim()}</span>`
+        `<span data-pi="${pi}" data-si="0" class="fd-line">${escHtml(l.trim())}</span>`
       ).join('<br>')}</p>`;
     }
     // v3.16.23: a line break typed with Enter inside a paragraph stays a line break here (one line gives exactly what it did before)
@@ -12486,7 +12556,7 @@ function acceptPolish() {
       if (para.trim().startsWith('*')) {
         const lines = para.split('\n').filter(l => l.trim());
         return `<p class="pub-para fd-para">${lines.map(l =>
-          `<span data-pi="${pi}" data-si="0" class="fd-line">${l.trim()}</span>`
+          `<span data-pi="${pi}" data-si="0" class="fd-line">${escHtml(l.trim())}</span>`
         ).join('<br>')}</p>`;
       }
       const sentences = para.match(/[^.!?]+[.!?]+\s*/g) || [para];
@@ -15082,7 +15152,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.16';
+const APP_VERSION = 'v3.22.17';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17050,6 +17120,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.17', date: '7 December 2026', items: [
+    'Future directions now have a Swap button too, in Review and the draft. It changes to another future direction for the same strand and stage that doesn’t repeat something the comment already praises. Press again for the next one.'
+  ]},
   { v: 'v3.22.16', date: '7 December 2026', items: [
     'If the browser won’t let the app save (full storage or a private window), the save light now turns red and offers a backup, instead of saying Saved.',
     'If something goes wrong, a short message now says so, with a Reload button. The “not reached the cloud” message has a Try again button.'

@@ -101,7 +101,8 @@ test('pointing at a sentence in Build shows Swap, the pointer can reach it, and 
   await page.context().close();
 });
 
-test('with the setting off there is no Swap button in Build, and no button on a future direction line', async () => {
+// v3.22.17: future direction lines are swapped by their own path (tests/56-fd-swap); they are still never read as comment sentences
+test('with the setting off there is no Swap button in Build, and future direction lines are not comment sentences', async () => {
   const page = await ready(); await setup(page, 'english');
   await page.evaluate(() => { cur().engFD = ['Zed will practise adding fractions with different denominators.']; render(); setView('build'); }); await settle(page, 300);
   const idx = await page.evaluate(() => { const el = document.getElementById('outEditable'), full = _paneText(el), i = full.indexOf('* '); return { i: i, n: _buildCore(el).sents.length, full }; });

@@ -100,7 +100,8 @@ test('the Swap button sits outside the comment text, appears on pointing, swaps 
   await page.context().close();
 });
 
-test('the Swap button also shows in English Review, but never on a future direction line', async () => {
+// v3.22.17: future direction lines can now be swapped too (tests/56-fd-swap), so the button shows on them as well
+test('the Swap button also shows in English Review, including on a future direction line', async () => {
   const page = await ready();
   await page.evaluate(() => { switchStu(0); setSubject('english'); });
   const name = await page.evaluate(() => students[0].name);
@@ -109,7 +110,8 @@ test('the Swap button also shows in English Review, but never on a future direct
   await page.waitForSelector('#swapBtn', { state: 'visible' });
   if (await page.$('#pubContent .fd-line')) {
     await page.hover('#pubContent .fd-line'); await settle(page, 800);
-    assert.ok(!(await page.isVisible('#swapBtn')), 'no Swap button on a future direction');
+    assert.ok(await page.isVisible('#swapBtn'), 'a Swap button on a future direction');
+    assert.match(await page.getAttribute('#swapBtn', 'aria-label'), /future direction/);
   }
   await page.context().close();
 });
