@@ -942,7 +942,7 @@
   .board-head { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 24px; }
   .board-head h2 { font-size: 30px; line-height: 1.15; font-weight: 700; }
   .board-sub { font-size: 14px; color: var(--t2); margin-top: 6px; }
-  .fc-panel { background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+  .fc-panel { background: var(--bg-1, #fff); border: 1px solid var(--border, #ddd); border-radius: 12px; padding: 16px; margin: 0 0 16px; }
   .fc-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .fc-head h2 { margin: 0; font-size: 18px; }
   .fc-sum, .fc-msg { margin: 8px 0; font-size: 14px; }
@@ -1806,7 +1806,7 @@
         </div>
         <div id="fbMine"></div>
         <div class="sw-pane-title">Error reports</div>
-        <div class="settings-row"><span class="settings-row-label">Send error reports<span class="sw-help">When something goes wrong, the app tells the person who builds it what broke and where. Student names and comments are never sent.</span></span><input type="checkbox" id="errReportsChk" checked onchange="setErrReports(this.checked)" style="width:20px;height:20px"></div>
+        <div class="settings-row"><label class="settings-row-label" for="errReportsChk">Send error reports<span class="sw-help">When something goes wrong, the app tells the person who builds it what broke and where. Student names and comments are never sent.</span></label><input type="checkbox" id="errReportsChk" checked onchange="setErrReports(this.checked)" style="width:20px;height:20px"></div>
       </section>
 
       <section class="sw-pane" data-swpane="ai" role="tabpanel">
@@ -15051,7 +15051,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.14';
+const APP_VERSION = 'v3.22.15';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16994,6 +16994,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.15', date: '7 December 2026', items: [
+    'Screen readers now read the name of every word limit box, the Semester 1 similar-sentences menu and the error reports switch in Settings. The Final check panel is now readable in dark mode.'
+  ]},
   { v: 'v3.22.14', date: '7 December 2026', items: [
     'What I write now hides categories too. Untick a category you never use (for example EAL/D or Leadership) and it leaves the category list, Quick mode, Search, the grade screens and future direction suggestions. Sentences already in a comment stay.'
   ]},
@@ -19836,7 +19839,7 @@ function renderMoreSettings() {
   const m = getSimMode();
   box.innerHTML =
     '<div class="sw-pane-title">Semester 2 sentence lists</div>'
-    + `<div class="settings-row"><span class="settings-row-label">Sentences similar to Semester 1<span class="sw-help">Pink sentences, up to three, that are close in wording to the one used in Semester 1.</span></span><select class="settings-select" id="simModeSel" onchange="setSimMode(this.value)"><option value="top"${m === 'top' ? ' selected' : ''}>Top of the list</option><option value="mark"${m === 'mark' ? ' selected' : ''}>Marked where they are</option><option value="off"${m === 'off' ? ' selected' : ''}>Off</option></select></div>`
+    + `<div class="settings-row"><label class="settings-row-label" for="simModeSel">Sentences similar to Semester 1<span class="sw-help">Pink sentences, up to three, that are close in wording to the one used in Semester 1.</span></label><select class="settings-select" id="simModeSel" onchange="setSimMode(this.value)"><option value="top"${m === 'top' ? ' selected' : ''}>Top of the list</option><option value="mark"${m === 'mark' ? ' selected' : ''}>Marked where they are</option><option value="off"${m === 'off' ? ' selected' : ''}>Off</option></select></div>`
     + sw('s2LevelFirst', 'Same level as Semester 1 first', 'The other sentences start with the level used in Semester 1. Off keeps the usual order.')
     + sw('s2StartLevel', 'Start at the level used in Semester 1', 'Opens the Positive, Average or Developing filter at that level when no level is set for the student.')
     + '<div class="sw-pane-title">Done and Review</div>'
@@ -20280,10 +20283,10 @@ function renderToolSettings() {
   const box = document.getElementById('toolSettings'); if (!box) return;
   try { renderMoreSettings(); } catch (e) {}   // v3.16.13
   const cats = Object.keys(myBank);
-  let h = `<div class="settings-row"><span class="settings-row-label">General comment word limit</span><input class="settings-num" id="wordLimitInput" type="number" min="20" max="2000" value="${getWordLimit()}" onchange="setWordLimit(this.value)"></div>`;
-  h += `<div class="settings-row"><span class="settings-row-label">English comment word limit</span><input class="settings-num" id="wordLimitEng" type="number" min="20" max="2000" value="${getSubjWordLimit('english')}" onchange="setSubjWordLimit('english', this.value)"></div>`;
-  h += `<div class="settings-row"><span class="settings-row-label">Maths comment word limit</span><input class="settings-num" id="wordLimitMath" type="number" min="20" max="2000" value="${getSubjWordLimit('maths')}" onchange="setSubjWordLimit('maths', this.value)"></div>`;
-  h += `<div class="settings-row"><span class="settings-row-label">Flag sentences longer than (words)</span><input class="settings-num" id="longLimitInput" type="number" min="5" max="100" value="${getLongLimit()}" onchange="setLongLimit(this.value)"></div>`;
+  let h = `<div class="settings-row"><label class="settings-row-label" for="wordLimitInput">General comment word limit</label><input class="settings-num" id="wordLimitInput" type="number" min="20" max="2000" value="${getWordLimit()}" onchange="setWordLimit(this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitEng">English comment word limit</label><input class="settings-num" id="wordLimitEng" type="number" min="20" max="2000" value="${getSubjWordLimit('english')}" onchange="setSubjWordLimit('english', this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitMath">Maths comment word limit</label><input class="settings-num" id="wordLimitMath" type="number" min="20" max="2000" value="${getSubjWordLimit('maths')}" onchange="setSubjWordLimit('maths', this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="longLimitInput">Flag sentences longer than (words)</label><input class="settings-num" id="longLimitInput" type="number" min="5" max="100" value="${getLongLimit()}" onchange="setLongLimit(this.value)"></div>`;
   box.innerHTML = h;
   try { renderJgIgnoreSettings(); } catch (e) {}   // v3.16.9
   try { renderTplSettings(); } catch (e) {}   // v3.16.17
