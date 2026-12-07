@@ -1575,6 +1575,23 @@
   }
   html[data-contrast="high"] :focus-visible { outline: 3px solid #000 !important; outline-offset: 2px !important; }
   html[data-contrast="high"] .opt, html[data-contrast="high"] .rail-row.active, html[data-contrast="high"] .settings-action-btn { border-width: 2px; }
+
+  /* v3.22.12: What I write (hide subjects and categories) */
+  .wiw-subj { border-top: 1px solid var(--border); padding: 10px 0 6px; }
+  .wiw-subj-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .wiw-subj-name { font-weight: 700; color: var(--t0); }
+  .wiw-cats { margin: 6px 0 2px; }
+  .wiw-cats summary { cursor: pointer; font-size: 13px; color: var(--t1); padding: 4px 0; }
+  .wiw-cat-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 14px; padding: 6px 0 4px; }
+  .wiw-cat-list label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--t0); min-height: 24px; cursor: pointer; }
+  .wiw-cat-list input:disabled + span { color: var(--t2); }
+  .wiw-warn { font-size: 12px; color: var(--amber-fg); margin: 4px 0 0; }
+  .wiw-summary { font-size: 12.5px; color: var(--t1); margin: 8px 0 2px; }
+  .wiw-subj-head .wiw-sw .theme-toggle-track { background: var(--bg-3); border-color: var(--border-h); }
+  .wiw-subj-head .wiw-sw .theme-toggle-thumb { left: 3px; background: var(--t2); }
+  .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-track { background: var(--green-bg); border-color: var(--green-bd); }
+  .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-thumb { left: 19px; background: var(--green); }
+  .wiw-subj-head .theme-toggle:disabled { opacity: .55; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -1698,6 +1715,11 @@
           <span class="settings-row-label"><span id="defaultYearFillText"></span></span>
           <button class="settings-action-btn" onclick="fillMissingYears()">Set year</button>
         </div>
+        <!--WIW--><div id="whatIWrite">
+        <div class="sw-pane-title">What I write</div>
+        <div class="sw-note">Turn off subjects or categories you don't use. Hiding never deletes anything: sentences already in a comment stay, and turning something back on brings it all back as it was.</div>
+        <div id="wiwBody"></div>
+        </div><!--/WIW-->
       </section>
 
       <section class="sw-pane" data-swpane="mine" role="tabpanel">
@@ -5446,6 +5468,69 @@ function setSubject(subj) {
   updateProgress();
 }
 
+// v3.22.12: "What I write" (Settings > Comments). Subjects and categories a teacher has turned off. A view filter only:
+// nothing is deleted or rewritten. Saved with the other settings (the settings blob), so it follows the teacher.
+const WIW_SUBJECTS = ['general', 'english', 'maths'];
+const WIW_LABEL = { general: 'General', english: 'English', maths: 'Maths' };
+let _hideCache = null;
+function _hideClean(h) {
+  const out = { subjects: [], cats: { general: [], english: [], maths: [] }, at: 0 };
+  if (!h || typeof h !== 'object') return out;
+  if (Array.isArray(h.subjects)) out.subjects = WIW_SUBJECTS.filter(x => h.subjects.includes(x));
+  if (out.subjects.length >= WIW_SUBJECTS.length) out.subjects = out.subjects.slice(1);   // at least one subject stays on
+  WIW_SUBJECTS.forEach(sj => {
+    const all = _catList(sj), want = h.cats && Array.isArray(h.cats[sj]) ? h.cats[sj] : [];
+    let hid = all.filter(c => want.includes(c));
+    if (hid.length >= all.length) hid = hid.slice(1);   // at least one category stays on in each subject
+    out.cats[sj] = hid;
+  });
+  out.at = typeof h.at === 'number' ? h.at : 0;
+  return out;
+}
+function hideSettings() { if (!_hideCache) _hideCache = _hideClean(lsGet('rcb_hide', null)); return _hideCache; }
+function setHideSettings(h) { const c = _hideClean(Object.assign({}, h, { at: Date.now() })); lsSet('rcb_hide', c); _hideCache = c; return c; }
+function subjOn(subj) { return !hideSettings().subjects.includes(subj); }
+function visibleSubjects() { return WIW_SUBJECTS.filter(subjOn); }
+function catOn(subj, cat) { return !(hideSettings().cats[subj] || []).includes(cat); }
+function visibleCats(subj) { return _catList(subj).filter(c => catOn(subj, c)); }
+function setSubjOn(subj, on) {
+  const h = hideSettings(), list = h.subjects.filter(x => x !== subj);
+  if (!on) { if (visibleSubjects().length <= 1 && subjOn(subj)) return false; list.push(subj); }
+  setHideSettings({ subjects: list, cats: h.cats }); _wiwChanged(); return true;
+}
+function setCatOn(subj, cat, on) {
+  const h = hideSettings(), cats = Object.assign({}, h.cats), list = (cats[subj] || []).filter(x => x !== cat);
+  if (!on) { if (visibleCats(subj).length <= 1 && catOn(subj, cat)) return false; list.push(cat); }
+  cats[subj] = list; setHideSettings({ subjects: h.subjects, cats }); _wiwChanged(); return true;
+}
+function _wiwChanged() { try { renderWhatIWrite(); } catch (e) {} try { autoSave(); } catch (e) {} }
+function wiwSummary() {
+  const h = hideSettings(), bits = [];
+  if (h.subjects.length) bits.push(h.subjects.map(x => WIW_LABEL[x]).join(', '));
+  WIW_SUBJECTS.filter(subjOn).forEach(sj => { const n = h.cats[sj].length; if (n) bits.push(n + ' ' + WIW_LABEL[sj] + (n === 1 ? ' category' : ' categories')); });
+  return bits.length ? 'Hidden: ' + bits.join(' \u00b7 ') : 'Everything is shown.';
+}
+function renderWhatIWrite() {
+  const box = document.getElementById('wiwBody'); if (!box) return;
+  const lastSubj = visibleSubjects().length <= 1;
+  box.innerHTML = '<div class="wiw-summary" id="wiwSummary"></div>' + WIW_SUBJECTS.map(sj => {
+    const on = subjOn(sj), lock = on && lastSubj;
+    const cats = _catList(sj), lastCat = visibleCats(sj).length <= 1;
+    const list = cats.map(c => {
+      const cOn = catOn(sj, c), cLock = cOn && lastCat;
+      return '<label><input type="checkbox" data-wiw-cat="' + escHtml(c) + '" data-wiw-subj="' + sj + '"' + (cOn ? ' checked' : '') + (cLock ? ' disabled title="At least one category stays on"' : '') + '><span>' + escHtml(c) + '</span></label>';
+    }).join('');
+    const beHidden = !catOn(sj, 'Below Expectations') && cats.includes('Below Expectations');
+    return '<div class="wiw-subj"><div class="wiw-subj-head"><span class="wiw-subj-name">' + WIW_LABEL[sj] + '</span>' +
+      '<button type="button" class="theme-toggle wiw-sw" role="switch" data-wiw-subjsw="' + sj + '" aria-checked="' + on + '" aria-label="Show ' + WIW_LABEL[sj] + '"' + (lock ? ' disabled title="At least one subject stays on"' : '') + '>' +
+      '<span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span><span class="theme-toggle-label" aria-hidden="true">' + (on ? 'On' : 'Off') + '</span></button></div>' +
+      (on ? '<details class="wiw-cats"><summary>Categories (' + visibleCats(sj).length + ' of ' + cats.length + ' shown)</summary><div class="wiw-cat-list">' + list + '</div></details>' +
+        (beHidden ? '<div class="wiw-warn">Below Expectations is hidden, so students graded E won\u2019t be offered a Below Expectations sentence.</div>' : '') : '') + '</div>';
+  }).join('');
+  document.getElementById('wiwSummary').textContent = wiwSummary();
+  box.querySelectorAll('[data-wiw-subjsw]').forEach(b => b.addEventListener('click', () => setSubjOn(b.dataset.wiwSubjsw, b.getAttribute('aria-checked') !== 'true')));
+  box.querySelectorAll('[data-wiw-cat]').forEach(i => i.addEventListener('change', () => { if (!setCatOn(i.dataset.wiwSubj, i.dataset.wiwCat, i.checked)) i.checked = true; }));
+}
 function getCatList() {
   if (currentSubject === 'english') return ENGLISH_CATS;
   if (currentSubject === 'maths') return MATHS_CATS;
@@ -14920,7 +15005,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.11';
+const APP_VERSION = 'v3.22.12';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -14928,7 +15013,7 @@ function getSettingsBlob() {
   const fd = {};
   ['english', 'maths'].forEach(k => { try { fd[k] = JSON.parse(lsGet('rcb_customFD_' + k, '{}')) || {}; } catch (e) { fd[k] = {}; } });
   const jg = lsGet('rcb_jgignore', null);   // v3.16.9: words chosen with "Always ignore"
-  return { customFD: fd, longSent: getLongLimit(), wordLimit: getWordLimit(), wordLimitEng: getSubjWordLimit('english'), wordLimitMath: getSubjWordLimit('maths'), seenChanges: getSeenChanges() || undefined, jargonIgnore: (jg && Array.isArray(jg.list)) ? jg : undefined, tplExtra: tplExtraObj() || undefined, fbKeys: fbKeys(false).length ? fbKeys(false) : undefined };
+  return { customFD: fd, longSent: getLongLimit(), wordLimit: getWordLimit(), wordLimitEng: getSubjWordLimit('english'), wordLimitMath: getSubjWordLimit('maths'), hide: hideSettings().at ? hideSettings() : undefined, seenChanges: getSeenChanges() || undefined, jargonIgnore: (jg && Array.isArray(jg.list)) ? jg : undefined, tplExtra: tplExtraObj() || undefined, fbKeys: fbKeys(false).length ? fbKeys(false) : undefined };
 }
 // Custom Future Directions lines are merged (never replaced), so lines typed on this device are never lost.
 function applySettingsBlob(b) {
@@ -14957,6 +15042,9 @@ function applySettingsBlob(b) {
     if (b.wordLimit >= 20 && b.wordLimit <= 2000) lsSet('rcb_wordlimit', String(b.wordLimit));
     if (b.wordLimitEng >= 20 && b.wordLimitEng <= 2000) lsSet('rcb_wordlimit_eng', String(b.wordLimitEng));
     if (b.wordLimitMath >= 20 && b.wordLimitMath <= 2000) lsSet('rcb_wordlimit_math', String(b.wordLimitMath));
+    if (b.hide && typeof b.hide === 'object' && typeof b.hide.at === 'number' && b.hide.at > hideSettings().at) {   // v3.22.12: the newer choice wins
+      const c = _hideClean(b.hide); lsSet('rcb_hide', c); _hideCache = c;
+    }
     if (b.jargonIgnore && Array.isArray(b.jargonIgnore.list) && typeof b.jargonIgnore.at === 'number') {   // v3.16.9: the newer list wins (so a word listed again on one device stays listed)
       const have = lsGet('rcb_jgignore', null);
       if (!have || !(have.at >= b.jargonIgnore.at)) lsSet('rcb_jgignore', { list: b.jargonIgnore.list.filter(x => typeof x === 'string').slice(0, 200), at: b.jargonIgnore.at });
@@ -17277,7 +17365,7 @@ function setSettingsTab(tab) {
   if (onBtn) try { onBtn.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e) {}
   lsSet('rcb_settings_tab', tab);
   if (tab === 'account') renderLaunchPreview();   // v3.19.0
-  if (tab === 'comments') paintDefaultYear();   // v3.22.8
+  if (tab === 'comments') { paintDefaultYear(); renderWhatIWrite(); }   // v3.22.8, v3.22.12
   if (tab === 'suggest') { renderFbMine(); const er = document.getElementById('errReportsChk'); if (er) er.checked = errReportsOn(); }   // v3.22.0
 }
 function toggleSettings(tab) {
