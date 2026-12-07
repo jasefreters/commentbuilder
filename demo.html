@@ -977,7 +977,7 @@
   .board-find input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 14px; color: var(--t0); }
   .board-scroll { overflow-x: auto; }
   .board-inner { min-width: 820px; }
-  .board-grid { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(3, minmax(130px, 1fr)) 80px 140px; align-items: center; gap: 12px; padding: 8px 20px; }
+  .board-grid { display: grid; grid-template-columns: minmax(180px, 1.4fr) repeat(var(--board-subj-n, 3), minmax(130px, 1fr)) 80px 140px; align-items: center; gap: 12px; padding: 8px 20px; }
   .board-grid.head { padding: 12px 20px; background: var(--bg-2); border-bottom: 1px solid var(--bg-3); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t2); }
   .board-grid.row { min-height: 56px; border-bottom: 1px solid var(--bg-3); font-size: 14px; cursor: pointer; }
   .board-grid.row:hover { background: var(--bg-2); }
@@ -1592,6 +1592,8 @@
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-track { background: var(--green-bg); border-color: var(--green-bd); }
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-thumb { left: 19px; background: var(--green); }
   .wiw-subj-head .theme-toggle:disabled { opacity: .55; cursor: not-allowed; }
+  /* v3.22.13: hidden subjects (What I write) are really gone, whatever display the element normally has */
+  #stuSubjTabs[hidden], .stu-subj-tab[hidden], #pubSubj[hidden], #pubSubj button[hidden] { display: none !important; }
 </style>
 <style id="demoCss">
 /* demo mode (added by tools/build-demo.js) */
@@ -2056,7 +2058,7 @@
           </label>
         </div>
         <div class="board-scroll"><div class="board-inner">
-          <div class="board-grid head"><div>Student</div><div>General</div><div>English</div><div>Maths</div><div>Words</div><div></div></div>
+          <div class="board-grid head" id="boardHead"><div>Student</div><div>General</div><div>English</div><div>Maths</div><div>Words</div><div></div></div>
           <div id="boardRows"></div>
         </div></div>
         <div class="board-foot" id="boardFoot"></div>
@@ -5066,6 +5068,7 @@ function getPublishedTextRaw(stu) {
 let currentSubject = 'general'; // 'general' | 'english' | 'maths'
 
 function setSubject(subj) {
+  if (!subjOn(subj)) subj = visibleSubjects()[0];   // v3.22.13: a hidden subject can't be opened
   // Save publish edits for the CURRENT subject BEFORE changing currentSubject
   // (savePublishEdits/saveCur use currentSubject to determine which key to write to)
   if (currentView === 'publish') savePublishEdits();
@@ -5144,7 +5147,27 @@ function setCatOn(subj, cat, on) {
   if (!on) { if (visibleCats(subj).length <= 1 && catOn(subj, cat)) return false; list.push(cat); }
   cats[subj] = list; setHideSettings({ subjects: h.subjects, cats }); _wiwChanged(); return true;
 }
-function _wiwChanged() { try { renderWhatIWrite(); } catch (e) {} try { autoSave(); } catch (e) {} }
+// v3.22.13: after a subject is hidden or shown, everything that lists subjects is redrawn
+function applySubjVisibility() {
+  WIW_SUBJECTS.forEach(sj => {
+    const on = subjOn(sj);
+    const tab = document.getElementById({ general: 'tabGeneral', english: 'tabEnglish', maths: 'tabMaths' }[sj]);
+    if (tab) { tab.hidden = !on; tab.setAttribute('aria-hidden', on ? 'false' : 'true'); }
+    document.querySelectorAll('[data-pubsubj="' + sj + '"]').forEach(b => { b.hidden = !on; });
+  });
+  const one = visibleSubjects().length === 1;
+  const tabs = document.getElementById('stuSubjTabs'); if (tabs) tabs.hidden = one;
+  const pub = document.getElementById('pubSubj'); if (pub) pub.hidden = one;
+}
+function _ensureVisibleSubject() { if (!subjOn(currentSubject)) setSubject(visibleSubjects()[0]); }
+function _wiwChanged() {
+  try { renderWhatIWrite(); } catch (e) {}
+  try { applySubjVisibility(); _ensureVisibleSubject(); } catch (e) {}
+  try { if (currentView === 'stats') renderBoard(); else if (currentView === 'publish') renderPublish(); else render(); } catch (e) {}
+  try { renderClassRail(); } catch (e) {}
+  try { updateProgress(); } catch (e) {}
+  try { autoSave(); } catch (e) {}
+}
 function wiwSummary() {
   const h = hideSettings(), bits = [];
   if (h.subjects.length) bits.push(h.subjects.map(x => WIW_LABEL[x]).join(', '));
@@ -9404,7 +9427,7 @@ function renderClassRail() {
   const el = document.getElementById('classRail');
   if (!el) return;
   const rows = students.map((stu, i) => {
-    const dots = [['G', 'general'], ['E', 'english'], ['M', 'maths']].map(([l, s]) => {
+    const dots = [['G', 'general'], ['E', 'english'], ['M', 'maths']].filter(([l, s]) => subjOn(s)).map(([l, s]) => {
       const st = subjState(stu, s);
       const lbl = s.charAt(0).toUpperCase() + s.slice(1) + ': ' + STATE_LABEL[st];
       return `<span class="rdot ${st}" data-s="${s}" role="img" aria-label="${lbl}" title="${lbl}"></span>`;
@@ -9419,7 +9442,7 @@ function renderClassRail() {
   el.innerHTML =
     `<div class="rail-head"><div class="rail-title">Class · ${students.length} student${students.length === 1 ? '' : 's'}</div>` +
     `<button class="rail-add" onclick="addStuFromRail()">+ Add</button></div>` +
-    `<div class="rail-key" aria-hidden="true"><span><span class="rdot done" data-s="general"></span> General</span><span><span class="rdot done" data-s="english"></span> English</span><span><span class="rdot done" data-s="maths"></span> Maths</span><span><span class="rdot draft"></span> Draft</span></div>` +
+    `<div class="rail-key" aria-hidden="true">${visibleSubjects().map(sj => `<span><span class="rdot done" data-s="${sj}"></span> ${WIW_LABEL[sj]}</span>`).join('')}<span><span class="rdot draft"></span> Draft</span></div>` +
     `<div class="rail-list">${rows}</div>` +
     (toAdd > 0 ? `<div class="rail-more">${toAdd} more to add</div>` : '');
   if (_railLastIdx !== currentIdx) {
@@ -9525,6 +9548,7 @@ function updateSubjTabIndicators() {
     tab.innerHTML = label + `<span class="st-badge ${st}">${STATE_LABEL[st]}</span>`;
     tab.setAttribute('aria-selected', currentSubject === subj ? 'true' : 'false');
   });
+  applySubjVisibility();   // v3.22.13
 }
 
 // ── Sentence bank tools: tier filter, composer, search ───────────────────
@@ -10086,7 +10110,7 @@ function reviewAndPolish() { setView('publish'); runPolish(); }
 function countWords(t) { return (t || '').trim().split(/\s+/).filter(Boolean).length; }
 function boardWords(stu) {
   let n = 0;
-  ['general', 'english', 'maths'].forEach(s => { if (subjState(stu, s) !== 'none') n += countWords(commentText(stu, s)); });
+  visibleSubjects().forEach(s => { if (subjState(stu, s) !== 'none') n += countWords(commentText(stu, s)); });
   return n;
 }
 function setBoardFilter(f) { _boardFilter = f; renderBoard(); }
@@ -10101,7 +10125,7 @@ function copyAllFinished() {
   const out = [];
   students.forEach((stu, i) => {
     const parts = [];
-    [['general', 'General'], ['english', 'English'], ['maths', 'Maths']].forEach(([s, label]) => {
+    [['general', 'General'], ['english', 'English'], ['maths', 'Maths']].filter(([s]) => subjOn(s)).forEach(([s, label]) => {
       if (subjState(stu, s) !== 'done') return;
       const t = commentText(stu, s);
       if (t) parts.push((s === 'general' ? '' : label + '\n') + t);
@@ -10113,13 +10137,17 @@ function copyAllFinished() {
 }
 function renderBoard() {
   const N = students.length;
-  const subjects = [['general', 'General'], ['english', 'English'], ['maths', 'Maths']];
+  const subjects = visibleSubjects().map(sj => [sj, WIW_LABEL[sj]]);   // v3.22.13: only the subjects the teacher writes
   const counts = {};
   subjects.forEach(([s]) => { counts[s] = { done: 0, draft: 0 }; students.forEach(stu => { const st = subjState(stu, s); if (st !== 'none') counts[s][st]++; }); });
   const fullyDone = students.filter(stu => subjects.every(([s]) => subjState(stu, s) === 'done')).length;
   const sub = document.getElementById('boardSub');
   if (sub) sub.textContent = `Semester ${currentSemester} 2026 · ${students.length} student${students.length === 1 ? '' : 's'} added · class of ${N} · ${fullyDone} fully complete`;
   const cards = document.getElementById('boardCards');
+  if (cards) cards.style.gridTemplateColumns = window.matchMedia('(max-width: 900px)').matches ? '' : 'repeat(' + subjects.length + ', minmax(0, 1fr))';
+  const bgHead = document.getElementById('boardHead');
+  if (bgHead) bgHead.innerHTML = '<div>Student</div>' + subjects.map(([s, label]) => '<div>' + label + '</div>').join('') + '<div>Words</div><div></div>';
+  document.querySelectorAll('.board-grid').forEach(g => g.style.setProperty('--board-subj-n', subjects.length));
   if (cards) cards.innerHTML = subjects.map(([s, label]) => {
     const c = counts[s];
     const dPct = Math.min(100, (c.done / N) * 100), pPct = Math.min(100 - dPct, (c.draft / N) * 100);
@@ -10129,16 +10157,17 @@ function renderBoard() {
       `<div class="bc-key"><span><i style="background:var(--done)"></i>Done</span><span><i style="background:var(--amber-line)"></i>In progress ${c.draft}</span></div></section>`;
   }).join('');
   // filter
-  const gDone = students.filter(s => subjState(s, 'general') === 'done').length;
+  const fS = subjects[0][0], fL = subjects[0][1];   // v3.22.13: the filter follows the first subject shown
+  const gDone = students.filter(s => subjState(s, fS) === 'done').length;
   const toneN = students.filter(st => toneReport(st).issues.length).length;
-  const opts = [['all', 'All ' + students.length], ['todo', 'General to do ' + (students.length - gDone)], ['done', 'General done ' + gDone]];
+  const opts = [['all', 'All ' + students.length], ['todo', fL + ' to do ' + (students.length - gDone)], ['done', fL + ' done ' + gDone]];
   if (toneN || _boardFilter === 'tone') opts.push(['tone', 'Tone check ' + toneN]);
   const seg = document.getElementById('boardSeg');
   if (seg) seg.innerHTML = opts.map(([k, l]) => `<button class="${_boardFilter === k ? 'on' : ''}" onclick="setBoardFilter('${k}')">${l}</button>`).join('');
   const rowsEl = document.getElementById('boardRows');
   if (!rowsEl) return;
   const list = students.map((stu, i) => ({ stu, i })).filter(({ stu, i }) => {
-    const g = subjState(stu, 'general') === 'done';
+    const g = subjState(stu, fS) === 'done';
     if (_boardFilter === 'todo' && g) return false;
     if (_boardFilter === 'done' && !g) return false;
     if (_boardFilter === 'tone' && !toneReport(stu).issues.length) return false;
@@ -10150,7 +10179,7 @@ function renderBoard() {
     none: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' };
   rowsEl.innerHTML = list.length ? list.map(({ stu, i }) => {
     const cells = subjects.map(([s]) => { const st = subjState(stu, s); return `<div><span class="pill ${st}">${icon[st]}${STATE_LABEL[st]}</span></div>`; }).join('');
-    return `<div class="board-grid row${i === currentIdx ? ' current' : ''}" tabindex="0" onclick="openFromBoard(${i})">` +
+    return `<div class="board-grid row${i === currentIdx ? ' current' : ''}" style="--board-subj-n:${subjects.length}" tabindex="0" onclick="openFromBoard(${i})">` +
       `<div class="bg-name"><span class="rail-av">${escHtml(stuInitials(stu, i))}</span><span>${escHtml(stuLabelY(stu, i))}</span>${(() => { const ti = toneReport(stu).issues; return ti.length ? `<span class="tone-warn" title="${escHtml(ti.map(x => x.text).join(' '))}">⚠ Tone</span>` : ''; })()}</div>${cells}` +
       `<div>${boardWords(stu) || '–'}</div><div class="bg-acts"><button class="bg-open" onclick="event.stopPropagation(); openFromBoard(${i})">Open</button><button class="bg-open bg-hist" onclick="event.stopPropagation(); openHistory(${i})" title="Earlier versions of this student's comments">History</button></div></div>`;
   }).join('') : `<div class="board-empty">${students.length ? 'No students match.' : 'No students yet.'}</div>`;
@@ -12503,6 +12532,13 @@ function copyPublished() {
 }
 
 function _exportAllText() {
+  if (!subjOn('general')) {   // v3.22.13: General hidden, so export the subjects that are shown, each with its name
+    return students.map((stu, i) => {
+      const name = stu.name || `Student ${i+1}`;
+      const parts = visibleSubjects().map(sj => { const t = (commentText(stu, sj) || '').trim(); return t ? WIW_LABEL[sj] + '\n' + t : ''; }).filter(Boolean);
+      return `${name}\n${'─'.repeat(50)}\n${parts.join('\n\n') || '(No comment)'}`;
+    }).join('\n\n');
+  }
   return students.map((stu, i) => {
     const name = stu.name || `Student ${i+1}`;
     const text = commentText(stu, 'general') || stu.ordered.map(s => applyRaw(resolveKey(s, stu), name, PR[stu.pronoun])).join(' ') || '(No comment)';
@@ -13045,6 +13081,7 @@ async function cloudLoad(showPrompt = false, startup = false) {
         loadCur(); render(); updateProgress(); loadTheme(); loadScheme();
         const _subj0 = lsGet('rcb_subject', 'general');
         if (_subj0 !== 'general') setSubject(_subj0);
+        try { applySubjVisibility(); _ensureVisibleSubject(); } catch (e) {}   // v3.22.13
         _applySemesterAfterLoad(localSaved);
         _stateLoaded = true; _cloudUnverified = false;
         let lc = false;
@@ -13070,6 +13107,7 @@ async function cloudLoad(showPrompt = false, startup = false) {
     loadTheme(); loadScheme();
     const _savedSubj = lsGet('rcb_subject', 'general');
     if (_savedSubj !== 'general') setSubject(_savedSubj);
+    try { applySubjVisibility(); _ensureVisibleSubject(); } catch (e) {}   // v3.22.13
     _applySemesterAfterLoad(saved);
     _stateLoaded = true;
     _cloudUnverified = false;
@@ -13241,7 +13279,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.12';
+const APP_VERSION = 'v3.22.13';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -13418,6 +13456,7 @@ function loadFromLocal() {
       loadTheme(); loadScheme();
       const _savedSubj = lsGet('rcb_subject', 'general');
       if (_savedSubj !== 'general') setSubject(_savedSubj);
+      try { applySubjVisibility(); _ensureVisibleSubject(); } catch (e) {}   // v3.22.13
       _applySemesterAfterLoad(saved);
     }
   }).catch(() => {
@@ -13512,6 +13551,13 @@ const BADGE_DEFS = [
   { id: 'words5000', icon: '🖊️',  name: 'Prolific Writer',    desc: 'Write 5,000 words across all comments',          check: (n,t,s,stu,w) => w >= 5000 },
 ];
 
+// v3.22.13: badges for a subject the teacher has switched off (What I write) are left out
+function badgeInUse(b) {
+  if (/^eng/.test(b.id)) return subjOn('english');
+  if (/^math/.test(b.id)) return subjOn('maths');
+  if (b.id === 'tripleAll') return visibleSubjects().length === 3;
+  return true;
+}
 function getEarnedBadges() { return lsGet('rcb_badges', []); }
 function saveEarnedBadges(b) { lsSet('rcb_badges', b); }
 
@@ -13703,7 +13749,7 @@ function replaceInStudent(stu, subj, word, to) {
 // Who else still uses the word: [{ i, subj }], leaving out the comment on screen
 function jargonElsewhere(word) {
   const out = [], re = _jargonRe(word);
-  students.forEach((stu, i) => ['general', 'english', 'maths'].forEach(subj => {
+  students.forEach((stu, i) => visibleSubjects().forEach(subj => {
     if (i === currentIdx && subj === currentSubject) return;
     let t = ''; try { t = commentText(stu, subj) || ''; } catch (e) {}
     re.lastIndex = 0; if (re.test(t)) out.push({ i, subj });
@@ -15447,7 +15493,7 @@ function launchFireworks() {
 
 function getTotalWordsWritten() {
   return students.reduce((acc, stu) => {
-    return acc + ['general', 'english', 'maths'].map(k => commentText(stu, k) || '').join(' ').trim().split(/\s+/).filter(Boolean).length;
+    return acc + visibleSubjects().map(k => commentText(stu, k) || '').join(' ').trim().split(/\s+/).filter(Boolean).length;
   }, 0);
 }
 
@@ -15455,7 +15501,7 @@ function checkBadges(done, total, streak) {
   const earned = getEarnedBadges();
   const newlyEarned = [];
   const totalWords = getTotalWordsWritten();
-  BADGE_DEFS.forEach(b => {
+  BADGE_DEFS.filter(badgeInUse).forEach(b => {
     if (!earned.includes(b.id) && b.check(done, total, streak, students, totalWords)) {
       earned.push(b.id);
       newlyEarned.push(b);
@@ -15611,7 +15657,7 @@ function runFinalCheck() {
   const items = [];
   students.forEach((stu, i) => {
     const others = firsts.filter(n => !_fcNameTokens(stu).includes(n.toLowerCase()));
-    ['general', 'english', 'maths'].forEach(subj => {
+    visibleSubjects().forEach(subj => {
       if (subjState(stu, subj) === 'none') return;
       let t = ''; try { t = commentText(stu, subj); } catch (e) {}
       finalCheck(stu, subj, t, others).concat(fcOverlaps(subj, t), fcNoName(stu, subj, t)).forEach(it => items.push(Object.assign({ stuIdx: i, uid: stu.uid || stu.name, subj, key: i + '|' + subj + '|' + it.sentence }, it)));
@@ -15730,7 +15776,7 @@ function _aiBuildJobs() {
   const words = _aiNameWords(), jobs = [];
   students.forEach((stu, i) => {
     const parts = [];
-    ['general', 'english', 'maths'].forEach(subj => {
+    visibleSubjects().forEach(subj => {
       if (subjState(stu, subj) === 'none') return;
       let t = ''; try { t = commentText(stu, subj); } catch (e) {}
       if (t && t.trim()) parts.push({ subj, text: t, sentences: splitSentences(t) });
@@ -15850,7 +15896,7 @@ function renderStats() {
     <div class="stat-card">
       <div class="stat-card-val">${earned.length}</div>
       <div class="stat-card-label">Badges</div>
-      <div class="stat-card-sub">of ${BADGE_DEFS.length} available</div>
+      <div class="stat-card-sub">of ${BADGE_DEFS.filter(badgeInUse).length} available</div>
     </div>
     <div class="stat-card">
       <div class="stat-card-val green">${students.length}</div>
@@ -15886,6 +15932,7 @@ function renderStats() {
       grid.className = 'badges-grid';
       group.ids.forEach(id => {
         const b = BADGE_DEFS.find(x => x.id === id);
+        if (b && !badgeInUse(b)) return;   // v3.22.13
         if (!b) return;
         const isEarned = earned.includes(b.id);
         const el = document.createElement('div');
@@ -15914,7 +15961,8 @@ function updateProgress() {
     fill.className = 'progress-fill english' + (done >= students.length ? ' done' : '');
     label.innerHTML = `<b>${done}</b> of <span id="classTotal">${students.length}</span> English done`;
     label.className = done >= students.length ? 'progress-label done' : 'progress-label';
-    checkBadges(students.filter(s => s.published).length, students.length, getStreakData().count);
+    checkBadges(students.filter(s => subjState(s, visibleSubjects()[0]) === 'done').length, students.length, getStreakData().count);
+    if (!subjOn('general') && visibleSubjects()[0] === currentSubject && done >= students.length && !lsGet('rcb_finale_played', false)) { lsSet('rcb_finale_played', true); launchFinaleConfetti(); }   // v3.22.13
     return;
   }
   if (currentSubject === 'maths') {
@@ -15924,7 +15972,8 @@ function updateProgress() {
     fill.className = 'progress-fill maths' + (done >= students.length ? ' done' : '');
     label.innerHTML = `<b>${done}</b> of <span id="classTotal">${students.length}</span> Maths done`;
     label.className = done >= students.length ? 'progress-label done' : 'progress-label';
-    checkBadges(students.filter(s => s.published).length, students.length, getStreakData().count);
+    checkBadges(students.filter(s => subjState(s, visibleSubjects()[0]) === 'done').length, students.length, getStreakData().count);
+    if (!subjOn('general') && visibleSubjects()[0] === currentSubject && done >= students.length && !lsGet('rcb_finale_played', false)) { lsSet('rcb_finale_played', true); launchFinaleConfetti(); }   // v3.22.13
     return;
   }
 
@@ -17764,9 +17813,9 @@ function wordingBand(text) {
 }
 function toneReport(stu) {
   const out = { bands: {}, issues: [] };
-  ['general', 'english', 'maths'].forEach(s => { out.bands[s] = structuralBand(stu, s); });
+  visibleSubjects().forEach(s => { out.bands[s] = structuralBand(stu, s); });
   const name = (stu.name || '').trim() || 'This student';
-  const present = ['general', 'english', 'maths'].filter(s => out.bands[s]);
+  const present = visibleSubjects().filter(s => out.bands[s]);
   const L = { general: 'General', english: 'English', maths: 'Maths' };
   // v3.17.7: no amber warning when one subject reads more positive than another. The "Tone across subjects" line in Review still shows each subject's tone.
   present.forEach(s => {
@@ -17967,7 +18016,7 @@ function renderReviewInfo() {
   h += longN ? `<span class="rv-chip near" title="Sentences over ${getLongLimit()} words are underlined below. Change the limit in Settings.">${longN} long sentence${longN > 1 ? 's' : ''} (longest ${longest} words)</span>` : `<span class="rv-chip ok">Sentence length fine</span>`;
   h += '</div>';
   const t = toneReport(cur());
-  const shown = ['general', 'english', 'maths'].filter(s => t.bands[s]);
+  const shown = visibleSubjects().filter(s => t.bands[s]);
   if (shown.length >= 2) {
     const L = { general: 'General', english: 'English', maths: 'Maths' };
     h += `<div class="rv-tone">Tone across subjects: ${shown.map(s => `${L[s]} <b class="tb-${t.bands[s]}">${TONE_LABEL[t.bands[s]]}</b>`).join(' · ')}</div>`;
@@ -18177,7 +18226,7 @@ function exportRows(includeDrafts) {
   students.forEach((stu, i) => {
     const row = { stu, label: stuLabel(stu, i), year: stu.year || '', general: '', english: '', maths: '' };
     let any = false;
-    ['general', 'english', 'maths'].forEach(s => {
+    visibleSubjects().forEach(s => {
       const st = subjState(stu, s);
       if (st === 'done' || (includeDrafts && st === 'draft')) { const t = (commentText(stu, s) || '').trim(); if (t) { row[s] = t; any = true; } }
     });
@@ -18212,8 +18261,9 @@ function buildDocx(rows, semester) {
 }
 function csvCell(v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function buildCsv(rows, semester) {
-  const head = ['Student', 'Year', 'Semester', 'General', 'English', 'Maths'];
-  const lines = [head.map(csvCell).join(',')].concat(rows.map(r => [r.label, r.year, semester, r.general, r.english, r.maths].map(csvCell).join(',')));
+  const vis = visibleSubjects();   // v3.22.13: hidden subjects have no column
+  const head = ['Student', 'Year', 'Semester'].concat(vis.map(sj => WIW_LABEL[sj]));
+  const lines = [head.map(csvCell).join(',')].concat(rows.map(r => [r.label, r.year, semester].concat(vis.map(sj => r[sj])).map(csvCell).join(',')));
   return '﻿' + lines.join('\r\n') + '\r\n';
 }
 function _download(blob, filename) {
