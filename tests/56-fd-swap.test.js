@@ -148,3 +148,82 @@ test('no button when Future Directions is hidden or Swap is off; a typed future 
   assert.strictEqual(await page.evaluate(() => { const b = document.getElementById('swapBtn'); return b ? b.style.display : 'none'; }), 'none', 'Swap off: no button');
   await page.context().close();
 });
+
+// v3.22.17 (asked 7 Dec): when a strand has run out, or from the ▾ beside Swap, choose a future direction from any strand. Each strand
+// shows the student's mark, lowest first. Ones already in the comment are left out; ones that repeat a praised skill carry a note.
+for (const where of ['review', 'build']) {
+  test('choose from another strand (' + where + '): marks lowest first, picks replace only that line', async () => {
+    const page = await ready(); const name = await setup(page, 'english');
+    const info = await page.evaluate(() => {
+      const s = cur(), bank = ENGLISH_FD; s.fdStage = 'Stage 3';
+      // every Stage 3 option of one strand in the comment, so that strand has none left
+      const full = Object.keys(bank).find(st => (bank[st]['Stage 3'] || []).length >= 2 && (bank[st]['Stage 3'] || []).length <= 8);
+      s.engFD = bank[full]['Stage 3'].slice();
+      // marks: Spelling & Grammar E, Reading Comprehension A
+      s.engGrades = Object.assign(s.engGrades || {}, { 'Spelling & Grammar': ['E'], 'Reading Comprehension': ['A'] });
+      autoSave(); render();
+      return { full, n: s.engFD.length };
+    });
+    if (where === 'review') {
+      await openReview(page, name, 'english');
+      await page.evaluate(() => swapFDLine(document.querySelector('#pubContent .fd-line')));
+    } else {
+      await page.evaluate(() => setView('build')); await settle(page, 200);
+      await page.evaluate(() => swapBuildFD(0));
+    }
+    await settle(page, 150);
+    assert.match(await page.evaluate(() => document.getElementById('toast').textContent), /No other future direction for this strand\./);
+    await page.click('#toast .toast-btn'); await settle(page, 200);
+    const menu = await page.evaluate(() => {
+      const m = document.getElementById('fdPickMenu');
+      return { shown: m.classList.contains('show'), strands: [...m.querySelectorAll('.fdp-strand')].map(b => [b.querySelector('.fdp-grade').textContent, b.querySelector('.fdp-name').textContent]) };
+    });
+    assert.ok(menu.shown, 'the menu opens');
+    assert.deepStrictEqual(menu.strands[0], ['E', 'Spelling'], 'the lowest mark is first');
+    const aAt = menu.strands.findIndex(x => x[1] === 'Reading Comprehension'), lastMarked = menu.strands.map(x => x[0]).lastIndexOf('A');
+    assert.ok(aAt <= lastMarked && menu.strands.slice(aAt + 1).every(x => x[0] === '–' || x[0] === 'A'), 'unmarked strands come last');
+    // open Spelling and pick its first option
+    await page.click('#fdPickMenu .fdp-strand'); 
+    const pick = await page.evaluate(() => document.querySelector('#fdPickMenu .fdp-list:not([hidden]) .fdp-opt').firstChild.textContent);
+    await page.click('#fdPickMenu .fdp-list:not([hidden]) .fdp-opt'); await settle(page, 200);
+    const after = await page.evaluate(() => ({ fd: cur().engFD.slice(), open: document.getElementById('fdPickMenu').classList.contains('show') }));
+    assert.strictEqual(after.fd[0], pick, 'the first line is replaced');
+    assert.strictEqual(after.fd.length, info.n, 'no line added or lost');
+    assert.strictEqual(after.open, false, 'the menu closes');
+    assert.deepStrictEqual(page.errors, []);
+    await page.context().close();
+  });
+}
+
+test('the menu leaves out lines already in the comment, notes praised skills, skips hidden strands; Escape closes it', async () => {
+  const page = await ready(); await setup(page, 'english'); await withFD(page, 'english');
+  const r = await page.evaluate(() => {
+    const s = cur(), rows = fdPickerStrands(s, 'english');
+    const inComment = rows.some(row => row.opts.some(o => s.engFD.includes(o.text)));
+    const anyNote = rows.some(row => row.opts.some(o => o.repeats));
+    setCatOn('english', 'Spelling & Grammar', false);
+    const hidden = fdPickerStrands(s, 'english').some(row => row.strand === 'Spelling');
+    setCatOn('english', 'Spelling & Grammar', true);
+    openFDPicker({ where: 'build', j: 0 }, { left: 10, top: 10, bottom: 30, right: 50 });
+    const opened = document.getElementById('fdPickMenu').classList.contains('show');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    return { inComment, anyNote, hidden, opened, closed: !document.getElementById('fdPickMenu').classList.contains('show'), fd: s.engFD.slice() };
+  });
+  assert.strictEqual(r.inComment, false, 'nothing already in the comment is offered');
+  assert.strictEqual(r.anyNote, true, 'a praised skill is offered with a note');
+  assert.strictEqual(r.hidden, false, 'a hidden strand is not listed');
+  assert.deepStrictEqual([r.opened, r.closed], [true, true]);
+});
+
+test('the ▾ beside Swap opens the menu from a future direction line', async () => {
+  const page = await ready(); const name = await setup(page, 'english'); await withFD(page, 'english');
+  await openReview(page, name, 'english');
+  await page.hover('#pubContent .fd-line'); await page.waitForSelector('#swapMore', { state: 'visible' });
+  await page.click('#swapMore'); await settle(page, 200);
+  assert.ok(await page.evaluate(() => document.getElementById('fdPickMenu').classList.contains('show')));
+  await page.hover('#pubContent p.pub-para:not(.fd-para) span[data-si]'); await settle(page, 400);
+  await page.mouse.click(5, 5); await settle(page, 200);
+  assert.strictEqual(await page.evaluate(() => document.getElementById('fdPickMenu').classList.contains('show')), false, 'a click outside closes it');
+  await page.hover('#pubContent p.pub-para:not(.fd-para) span[data-si]'); await page.waitForSelector('#swapBtn', { state: 'visible' });
+  assert.strictEqual(await page.isVisible('#swapMore'), false, 'no ▾ on an ordinary sentence');
+});
