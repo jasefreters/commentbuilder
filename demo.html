@@ -5095,13 +5095,7 @@ function setSubject(subj) {
   document.getElementById('tabMaths').className = 'stu-subj-tab maths' + (subj === 'maths' ? ' active' : '');
 
   // Switch to first category for this subject
-  if (subj === 'english') {
-    currentTab = ENGLISH_CATS[0];
-  } else if (subj === 'maths') {
-    currentTab = MATHS_CATS[0];
-  } else {
-    currentTab = CATS[0];
-  }
+  currentTab = visibleCats(subj)[0];   // v3.22.14: the first category shown
   // Stay in whatever view we're in — if Publish, re-render for new subject
   if (currentView === 'publish') {
     renderPublish();
@@ -5159,7 +5153,10 @@ function applySubjVisibility() {
   const tabs = document.getElementById('stuSubjTabs'); if (tabs) tabs.hidden = one;
   const pub = document.getElementById('pubSubj'); if (pub) pub.hidden = one;
 }
-function _ensureVisibleSubject() { if (!subjOn(currentSubject)) setSubject(visibleSubjects()[0]); }
+function _ensureVisibleSubject() {
+  if (!subjOn(currentSubject)) setSubject(visibleSubjects()[0]);
+  else if (currentTab && !catOn(currentSubject, currentTab)) currentTab = visibleCats(currentSubject)[0];   // v3.22.14: the open category was hidden
+}
 function _wiwChanged() {
   try { renderWhatIWrite(); } catch (e) {}
   try { applySubjVisibility(); _ensureVisibleSubject(); } catch (e) {}
@@ -5196,6 +5193,7 @@ function renderWhatIWrite() {
   box.querySelectorAll('[data-wiw-cat]').forEach(i => i.addEventListener('change', () => { if (!setCatOn(i.dataset.wiwSubj, i.dataset.wiwCat, i.checked)) i.checked = true; }));
 }
 function getCatList() {
+  if (currentSubject === 'english' || currentSubject === 'maths' || currentSubject === 'general') return visibleCats(currentSubject);   // v3.22.14
   if (currentSubject === 'english') return ENGLISH_CATS;
   if (currentSubject === 'maths') return MATHS_CATS;
   return CATS;
@@ -5670,7 +5668,7 @@ function renderGradeEntryScreen(grid) {
   } else {
     // English — all cats except Future Directions and Below Expectations
     // BE is shown as a read-only status row after Introduction
-    ENGLISH_CATS.filter(c => c !== 'Future Directions' && c !== 'Below Expectations').forEach(cat => {
+    ENGLISH_CATS.filter(c => c !== 'Future Directions' && c !== 'Below Expectations' && catOn('english', c)).forEach(cat => {
       screen.appendChild(makeGradeRow(cat));
       if (cat === 'Introduction') {
         screen.appendChild(makeBEStatusRow(grades));
@@ -5960,6 +5958,7 @@ function fdRepeats(strand, stage, fdText) { return _skClash(_skPraised(cur(), cu
 
 // Auto-suggest 2 FDs based on lowest strand grades, skipping any that repeat a skill the comment already praises
 function autoSuggestFD() {
+  if (!catOn(currentSubject, 'Future Directions')) { const none = []; none.skipped = []; return none; }   // v3.22.14
   const fd = getFDBank();
   const grades = effGrades(cur(), currentSubject);   // v3.14.5
   const stage = getFDStage();
@@ -5975,7 +5974,10 @@ function autoSuggestFD() {
     Object.keys(map).forEach(sec => { if (map[sec] !== strand) return; normaliseGradeVal(grades[sec]).forEach(g => { if (gradeOrder[g] !== undefined && (low === null || gradeOrder[g] < gradeOrder[low])) low = g; }); });
     return low || 'C';
   };
-  const strandsByNeed = Object.keys(fd).sort((a, b) => gradeOrder[strandGrade(a)] - gradeOrder[strandGrade(b)]);
+  // v3.22.14: a strand whose every section is hidden (What I write) gets no future direction
+  const _secMap = FD_SECTION_STRAND[currentSubject] || {};
+  const _strandOn = strand => { const secs = Object.keys(_secMap).filter(sec => _secMap[sec] === strand); return !secs.length || secs.some(sec => catOn(currentSubject, sec)); };
+  const strandsByNeed = Object.keys(fd).filter(_strandOn).sort((a, b) => gradeOrder[strandGrade(a)] - gradeOrder[strandGrade(b)]);
 
   // Pick the first suitable FD from each of the 2 neediest strands
   const suggestions = [], skipped = [];
@@ -6092,6 +6094,7 @@ function toggleFD(text) {
 }
 
 function applyFDSuggestions() {
+  if (!catOn(currentSubject, 'Future Directions')) return;   // v3.22.14: hidden, so leave any picked ones alone
   const suggestions = autoSuggestFD();
   setCurFD(suggestions.map(s => s.text));
   renderOpts();
@@ -6324,7 +6327,7 @@ function rankForS2() {
 
   // Build per-category rank orders
   const rankOrder = {};
-  CATS.forEach(cat => {
+  CATS.filter(cat => catOn('general', cat)).forEach(cat => {   // v3.22.14
     const eligible = (RAW[cat] || [])
       .filter(s => inSemester(s))
       .map((s, i) => {
@@ -6366,7 +6369,7 @@ async function rankForS2AI() {
 
   const s1Keys = getS1UsedKeys(stu);
   const sentenceList = [];
-  CATS.forEach(cat => {
+  CATS.filter(cat => catOn('general', cat)).forEach(cat => {   // v3.22.14
     (RAW[cat] || []).forEach((s, i) => {
       if (!s1Keys.has(s) && inSemester(s)) {
         const applied = applyRaw(s, cn(stu) || 'Student', PR[stu.pronoun], stu.year || '');
@@ -7425,6 +7428,7 @@ const SKILL_TAGS = {
 // </skill-tags>
 
 function render() {
+  if (currentTab && !catOn(currentSubject, currentTab)) currentTab = visibleCats(currentSubject)[0];   // v3.22.14
   if (currentSemester === 2) seedS2Grades(cur());
   autoSave();
   document.body.dataset.subject = currentSubject;
@@ -7477,6 +7481,7 @@ function renderSidebar() {
     const sel = getSubjSelected();
 
     // Introduction
+    if (catOn('maths', 'Introduction')) {   // v3.22.14
     const introCount = (sel['Introduction'] || []).length;
     const introBtn = document.createElement('button');
     introBtn.className = 'cat-btn' + (currentTab === 'Introduction' ? ' active' : '') + (introCount ? ' has-sel' : '');
@@ -7484,8 +7489,10 @@ function renderSidebar() {
     introBtn.innerHTML = `<span class="cat-name">Introduction</span>${introGradeHtml}${introCount ? `<span class="cat-count">${introCount}</span>` : ''}`;
     introBtn.onclick = () => { currentTab = 'Introduction'; render(); };
     el.appendChild(introBtn);
+    }
 
     // Below Expectations
+    if (catOn('maths', 'Below Expectations')) {   // v3.22.14
     const beCount = (sel['Below Expectations'] || []).length;
     const beBtn = document.createElement('button');
     beBtn.className = 'cat-btn' + (currentTab === 'Below Expectations' ? ' active' : '') + (beCount ? ' has-sel' : '');
@@ -7494,16 +7501,18 @@ function renderSidebar() {
     beBtn.innerHTML = `<span class="cat-name">Below Expectations</span>${beGradeHtml}${beCount ? `<span class="cat-count">${beCount}</span>` : ''}`;
     beBtn.onclick = () => { currentTab = 'Below Expectations'; render(); };
     el.appendChild(beBtn);
+    }
 
     // Strand group headings + sub-strand buttons
     MATHS_STRAND_GROUPS.forEach(group => {
+      if (!group.cats.some(c => catOn('maths', c))) return;   // v3.22.14: a group with every strand hidden has no heading
       // Non-clickable heading
       const heading = document.createElement('div');
       heading.style.cssText = 'font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--t2);padding:8px 1rem 3px;margin-top:2px;';
       heading.textContent = group.heading;
       el.appendChild(heading);
 
-      group.cats.forEach(cat => {
+      group.cats.filter(cat => catOn('maths', cat)).forEach(cat => {
         const count = (sel[cat] || []).length;
         const gradeHtml = gradeDotsHtml(getCurGrade(cat));
         const btn = document.createElement('button');
@@ -7516,6 +7525,7 @@ function renderSidebar() {
     });
 
     // Future Directions
+    if (catOn('maths', 'Future Directions')) {   // v3.22.14
     const fdCount = (cur().mathFD || []).length;
     const d = document.createElement('div'); d.className = 'cat-div'; el.appendChild(d);
     const fdBtn = document.createElement('button');
@@ -7523,6 +7533,7 @@ function renderSidebar() {
     fdBtn.innerHTML = `<span class="cat-name">Future Directions</span>${fdCount ? `<span class="cat-count">${fdCount}</span>` : ''}`;
     fdBtn.onclick = () => { currentTab = 'Future Directions'; render(); };
     el.appendChild(fdBtn);
+    }
     appendSearchBtn(el);   // v3.17.26
     return;
   }
@@ -7602,7 +7613,7 @@ function _searchCollect(words) {
   if (subj === 'general') {
     const isS2 = currentSemester === 2, s1Keys = isS2 ? getS1UsedKeys(stu) : new Set();
     let synced = false;
-    CATS.forEach(cat => {
+    CATS.filter(cat => catOn('general', cat)).forEach(cat => {   // v3.22.14
       if (syncMyBank(stu, cat)) synced = true;
       const bounds = TIER_BOUNDARIES[cat] || { average: null, developing: null };
       const tierLabels = { strong: 'Positive', average: 'Average', developing: 'Developing' };
@@ -7660,6 +7671,7 @@ function _searchCollect(words) {
       });
     });
     // future directions of every stage (the picker still allows two)
+    if (catOn(currentSubject, 'Future Directions')) {   // v3.22.14
     const curFD = getCurFD(), cust = getCustomFD();
     Object.entries(getFDBank()).forEach(([strand, stages]) => FD_STAGES.forEach(stage => {
       [...(stages[stage] || []), ...(((cust[strand] || {})[stage]) || [])].forEach(t => {
@@ -7670,6 +7682,7 @@ function _searchCollect(words) {
         });
       });
     }));
+    }
     if (synced) autoSave();
   }
   return { groups, n };
@@ -7952,7 +7965,7 @@ function quickTap(cat, id) {
   if (!pick) { showToast('No sentence left for this one. Use Search or the full list.'); return; }
   genAddKey(cat, pick); render();
 }
-function _quickCatList() { return currentSubject === 'general' ? CATS.filter(c => GEN_TRAITS[c]) : getCatList().filter(c => SUBJ_TRAITS[currentSubject] && SUBJ_TRAITS[currentSubject][c]); }
+function _quickCatList() { return currentSubject === 'general' ? CATS.filter(c => GEN_TRAITS[c] && catOn('general', c)) : getCatList().filter(c => SUBJ_TRAITS[currentSubject] && SUBJ_TRAITS[currentSubject][c]); }
 function quickGo(delta) {
   _quickShowAll = false; _quickFull = false;
   const L = _quickCatList(), i = L.indexOf(currentTab) + delta;
@@ -11859,6 +11872,7 @@ function renderAllStrandsView(grid) {
   } else {
     cats = ENGLISH_CATS.filter(c => c !== 'Future Directions');
   }
+  cats = cats.filter(c => catOn(isMaths ? 'maths' : 'english', c));   // v3.22.14
 
   // Maths group headings map
   const mathsGroupMap = {
@@ -12363,7 +12377,7 @@ function fillMissingYears() {
   paintDefaultYear();
   showToast(n === 1 ? '1 student set to ' + (dy === 'K' ? 'Kindergarten' : 'Year ' + dy) : n + ' students set to ' + (dy === 'K' ? 'Kindergarten' : 'Year ' + dy));
 }
-function _addStuNow(newYear) { students.push({ uid:_newUid(), name:'', pronoun:'he', year:newYear, selected:{}, ordered:[], custom:{}, customTiers:{}, published:false, confettiShown:false, draftOverride:null, editedCat:null, orderedAfterEdit:[], orderedAtDone:[], s1Comment:null, s1Ordered:null, s1Selected:null, s2RankOrder:null, s2Ordered:[], s2Selected:{}, s2DraftOverride:null, s2EditedCat:null, s2OrderedAfterEdit:[], s2OrderedAtDone:[], engSelected:{}, engOrdered:[], engGrades:{}, engDraft:null, engPublished:false, mathSelected:{}, mathOrdered:[], mathGrades:{}, mathDraft:null, mathPublished:false, engFD:[], mathFD:[], fdStage:'Stage 3', pubEditGeneral:null, pubEditEnglish:null, pubEditMaths:null, engS2Selected:{}, engS2Ordered:[], engS2Grades:{}, engS2Draft:null, mathS2Selected:{}, mathS2Ordered:[], mathS2Grades:{}, mathS2Draft:null, engS2FD:[], mathS2FD:[] }); currentIdx = students.length-1; currentTab = CATS[0]; loadCur(); render(); updateProgress(); }
+function _addStuNow(newYear) { students.push({ uid:_newUid(), name:'', pronoun:'he', year:newYear, selected:{}, ordered:[], custom:{}, customTiers:{}, published:false, confettiShown:false, draftOverride:null, editedCat:null, orderedAfterEdit:[], orderedAtDone:[], s1Comment:null, s1Ordered:null, s1Selected:null, s2RankOrder:null, s2Ordered:[], s2Selected:{}, s2DraftOverride:null, s2EditedCat:null, s2OrderedAfterEdit:[], s2OrderedAtDone:[], engSelected:{}, engOrdered:[], engGrades:{}, engDraft:null, engPublished:false, mathSelected:{}, mathOrdered:[], mathGrades:{}, mathDraft:null, mathPublished:false, engFD:[], mathFD:[], fdStage:'Stage 3', pubEditGeneral:null, pubEditEnglish:null, pubEditMaths:null, engS2Selected:{}, engS2Ordered:[], engS2Grades:{}, engS2Draft:null, mathS2Selected:{}, mathS2Ordered:[], mathS2Grades:{}, mathS2Draft:null, engS2FD:[], mathS2FD:[] }); currentIdx = students.length-1; currentTab = visibleCats(currentSubject)[0]; loadCur(); render(); updateProgress(); }
 
 function pubNavStudent(dir) {
   _releasePane();
@@ -12374,9 +12388,7 @@ function pubNavStudent(dir) {
   currentIdx = newIdx;
   // Keep currentSubject so English/Maths publish view stays on the right tab
   // Set currentTab to match subject so Build view is in sync
-  if (currentSubject === 'english') currentTab = ENGLISH_CATS[0];
-  else if (currentSubject === 'maths') currentTab = MATHS_CATS[0];
-  else currentTab = CATS[0];
+  currentTab = visibleCats(currentSubject)[0];   // v3.22.14
   loadCur();
   renderPublish();
   renderStuBar();
@@ -12408,9 +12420,7 @@ function switchStu(i) {
   saveCur();
   currentIdx = i;
   // Reset currentTab to the first category of whichever subject is active
-  if (currentSubject === 'english') currentTab = ENGLISH_CATS[0];
-  else if (currentSubject === 'maths') currentTab = MATHS_CATS[0];
-  else currentTab = CATS[0];
+  currentTab = visibleCats(currentSubject)[0];   // v3.22.14
   loadCur();
   // (v3.5.5) every student's live fields already hold the current semester — nothing to swap here
   if (currentView === 'publish') renderPublish();
@@ -12424,9 +12434,7 @@ function removeStu(i) {
   students.splice(i, 1);
   if (i < currentIdx) currentIdx--;   // v3.17.5: removing someone above you left you on the next student down
   if (currentIdx >= students.length) currentIdx = students.length - 1;
-  if (currentSubject === 'english') currentTab = ENGLISH_CATS[0];
-  else if (currentSubject === 'maths') currentTab = MATHS_CATS[0];
-  else currentTab = CATS[0];
+  currentTab = visibleCats(currentSubject)[0];   // v3.22.14
   loadCur();
   render();
   updateProgress();   // v3.17.27: the done count's total follows the class
@@ -13279,7 +13287,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.13';
+const APP_VERSION = 'v3.22.14';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -18299,7 +18307,7 @@ const GR_COLS = [
 function grHsieLabel() { return currentSemester === 1 ? 'History' : 'Geography'; }
 function grCols() { return GR_COLS.map(c => c.k === 'hsie' ? Object.assign({}, c, { head: grHsieLabel(), short: grHsieLabel() }) : c); }
 const _GR_STRAND_SKIP = new Set(['Future Directions', 'Below Expectations']);
-function _grStrands(subj) { return (subj === 'english' ? ENGLISH_CATS : MATHS_CATS).filter(c => !_GR_STRAND_SKIP.has(c)); }
+function _grStrands(subj) { return (subj === 'english' ? ENGLISH_CATS : MATHS_CATS).filter(c => !_GR_STRAND_SKIP.has(c) && catOn(subj, c)); }
 function _grObj(stu, subj) {
   const k = subj === 'english' ? 'engGrades' : 'mathGrades';
   if (!stu[k] || typeof stu[k] !== 'object') stu[k] = {};
