@@ -17,6 +17,9 @@ async function reopen(ctx, at) {
 const state = page => page.evaluate(() => ({ year: classYear, menu: [...document.querySelectorAll('#yearSel option')].map(o => o.textContent), shown: document.getElementById('yearSel').value, names: students.map(s => s.name), bank: JSON.stringify(myBank) }));
 async function switchTo(page, ctx, y, at) {
   await page.evaluate(y => { window.location.reload = () => {}; return setClassYear(y); }, y);
+  // v3.22.20: setClassYear really reloads (location.reload can't be replaced), so let that load finish before closing;
+  // closing mid-load could hang the test (flaky in about 1 run in 4)
+  await page.waitForFunction(() => typeof _stateLoaded !== 'undefined' && _stateLoaded, null, { timeout: 15000 }).catch(() => {});
   await page.close();
   return reopen(ctx, at);
 }
@@ -56,6 +59,7 @@ test('2027 is a new class with the settings and My bank; 2026 is untouched; the 
   await page.evaluate(() => { students[0].name = 'Noah'; autoSave(); });
   await page.waitForTimeout(400);
   assert.strictEqual(await page.evaluate(() => localStorage.getItem('rcb_session')), before, '2026 is not touched by working in 2027');
+  await page.close();   // v3.22.20: two open copies of the app in one profile could hang the next close (flaky test)
   page = await reopen(ctx, '2026-11-25T09:00:00+11:00');
   r = await state(page); assert.strictEqual(r.year, 2027, 'stays on the year it was left on'); assert.strictEqual(r.names[0], 'Noah');
   page = await switchTo(page, ctx, 2026, '2026-11-25T09:05:00+11:00');
