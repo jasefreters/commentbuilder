@@ -126,9 +126,12 @@ test('the device warning wins: a cloud success does not hide it', async () => {
   const page = await openApp({ cloud });
   await seedClass(page);
   await page.evaluate(() => { setCloudUser('tester'); setCloudPin('abcd12'); });
+  // v3.22.18: a good save still in flight when storage fails must not hide the warning when it finishes
+  await page.evaluate(() => autoSave());
   await blockStorage(page);
   await page.evaluate(() => autoSave()); await settle(page, 300);
   let r = await label(page);
+  assert.ok(r.banner, 'the warning stays even when an older, good save finishes late');
   assert.strictEqual(r.banner.mode, 'device');
   assert.match(r.banner.msg, /still saving to the cloud/);
   await page.evaluate(async () => { await cloudSave(false); showSyncBanner(); });
