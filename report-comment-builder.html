@@ -11900,15 +11900,17 @@ function _flushUpgradeHist() {
   };
   try { if (typeof _histReady !== 'undefined' && _histReady && _histReady.then) _histReady.then(go, go); else go(); } catch (e) { go(); }
 }
-// Upgrade every student after a load. A whole-class safety copy is kept once, before the first change.
+// Upgrade every student after a load.
+// v3.22.19: the whole-class safety copy (rcb_pre_upgrade_v3) is no longer made, and an old one is removed to free browser space.
+try { localStorage.removeItem('rcb_pre_upgrade_v3'); } catch (e) {}
 function _upgradeAll(why) {
-  let any = false, safety = null;
+  let any = false;
   try {
     students.forEach(stu => {
       if (!stu) return;
       const r = _upgradeStudent(stu);
       if (!r.changed) return;
-      if (!safety && !lsGet('rcb_pre_upgrade_v3', null)) { safety = true; lsSet('rcb_pre_upgrade_v3', { at: Date.now(), why: why || 'load', students: students.map((x, i) => x === stu ? r.before : x) }); }
+      // v3.22.19: no whole-class safety copy any more (the one-store upgrade is proven); a comment whose stores disagreed still keeps its older words in History
       any = true;
       if (r.lost) {
         if (!stu.uid) _ensureUids();
@@ -11933,16 +11935,6 @@ function getFinalCommentText(stu, subj) {
   }
   return getBuiltCommentText(stu, s);
 }
-function copyComment() {
-  saveCur();
-  flushDraftPane();
-  learnFromCurrent();
-  const text = commentText(cur(), currentSubject);
-  if (!text) { showToast('Nothing to copy yet.'); return; }
-  navigator.clipboard.writeText(text).then(() => showToast('Comment copied'), () => showToast('Could not copy. Try again.'));
-}
-function reviewAndCheck() { setView('publish'); runCheck(); }
-function reviewAndPolish() { setView('publish'); runPolish(); }
 
 // ── Class board ─────────────────────────────────────────────────────────
 function countWords(t) { return (t || '').trim().split(/\s+/).filter(Boolean).length; }
@@ -12440,7 +12432,6 @@ function renderPublish() {
 // ── API KEY MANAGEMENT ───────────────────────────────────────────
 function getApiKey() { return ''; }   // v3.22.10: your own AI key is no longer used
 try { localStorage.removeItem('rcb_apikey'); localStorage.removeItem('rcb_proxy'); } catch (e) {}
-function storeApiKey(k) { lsSet('rcb_apikey', k); }
 
 
 function promptApiKey() { _aiNote('signin'); }   // v3.22.10
@@ -14323,29 +14314,7 @@ function savePublishEdits() {
   autoSave(); // persist to IndexedDB and cloud so edits survive navigation
 }
 
-function saveStudent() { saveCur(); showToast(`Saved ${cur().name||'student'}!`); render(); }
 
-function copyDraft() {
-  learnFromCurrent();
-  // Always try to read from the live publish pane first (captures all edits)
-  // Fall back to rebuilding from data only if pane is not rendered
-  const liveText = getPublishedPaneText();
-  if (liveText) {
-    navigator.clipboard.writeText(liveText).then(() => showToast('Copied!'));
-    return;
-  }
-  // Pane not rendered — rebuild from data
-  let text;
-  if (currentSubject !== 'general') {
-    text = getSubjectPublishText(cur());
-  } else {
-    text = cur().draftOverride !== null && cur().draftOverride !== undefined
-      ? cur().draftOverride
-      : cur().ordered.map(s => applyRaw(resolveKey(s), cur().name||'[Name]', PR[cur().pronoun])).join(' ');
-  }
-  if (!text) { showToast('Nothing to copy.'); return; }
-  navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
-}
 
 function getPublishedPaneText() { const el = document.getElementById('pubContent'); enforceAlternationDOM(el); return paneTextFromEl(el); }
 
@@ -15256,7 +15225,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.18';
+const APP_VERSION = 'v3.22.19';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15551,7 +15520,6 @@ function saveEarnedBadges(b) { lsSet('rcb_badges', b); }
 // When running from file://, browsers block direct calls to api.anthropic.com (CORS).
 // We detect this and route through a free CORS proxy automatically.
 // When running from a real URL (claude.ai, localhost, hosted), calls go direct.
-function getProxyUrl() { return CLOUD_WORKER; }
 // v3.17.20: the built-in AI is for signed-in accounts and has a monthly allowance. A teacher's own Worker and key still work as before.
 function aiBuiltIn() { return true; }   // v3.22.10: the app's own AI only
 function aiReady() { return aiBuiltIn() ? !!getCloudToken() : !!getApiKey(); }

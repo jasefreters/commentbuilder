@@ -35,14 +35,12 @@ test('after loading, no comment is stored the old way, and every finished commen
   await page.context().close();
 });
 
-test('the upgrade keeps a whole-class safety copy, and a comment whose stores disagreed keeps the older words in History', async () => {
+// v3.22.19 (Bundle K): the whole-class safety copy is no longer made, and an old one is removed; History still keeps older words
+test('the upgrade makes no whole-class safety copy, and a comment whose stores disagreed keeps the older words in History', async () => {
   const page = await loadSaved(sessionJson);
   await page.evaluate(() => _upgradeAll('test')); await settle(page, 200);
-  const r = await page.evaluate(async () => {
-    const mk = JSON.parse(localStorage.getItem('rcb_pre_upgrade_v3') || 'null');
-    return { safety: !!mk, n: mk && mk.students.length, pending: _pendingUpgradeHist.length };
-  });
-  // the safety copy is written on the first change; load already made it (the second call has nothing left to change)
+  const r = await page.evaluate(async () => ({ safety: localStorage.getItem('rcb_pre_upgrade_v3') }));
+  assert.strictEqual(r.safety, null, 'no safety copy');
   const hist = await page.evaluate(() => { const f = students.find(s => s.name === 'Faye'); return (_hist[f.uid] || []).map(h => h.why); });
   assert.ok(hist.includes('Before upgrade'), 'Faye (typed text, Done text and Review copy disagreed) has a "Before upgrade" version: ' + JSON.stringify(hist));
   await page.context().close();
