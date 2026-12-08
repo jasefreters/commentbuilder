@@ -13,5 +13,7 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Code check and file sizes (fast, no browser)
+        run: npm run lint
       - run: npx playwright install --with-deps chromium
       - run: npm test

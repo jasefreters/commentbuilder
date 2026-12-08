@@ -4,9 +4,12 @@
   "description": "Complete Comments: tooling and safety-net tests. The app itself is report-comment-builder.html.",
   "scripts": {
     "test": "node --test --test-concurrency=1 tests/*.test.js",
-    "build-demo": "node tools/build-demo.js"
+    "build-demo": "node tools/build-demo.js",
+    "lint": "node --test tests/58-lint.test.js"
   },
   "devDependencies": {
+    "acorn": "^8.19.0",
+    "acorn-walk": "^8.3.5",
     "axe-core": "^4.14.1",
     "playwright": "1.63.0"
   }
