@@ -1638,6 +1638,7 @@
 <body>
 
 <header>
+  <h1 class="sr-only">Complete Comments</h1>   <!-- v3.22.21: one heading for every screen (was inside Build only) -->
   <div class="logo"><svg class="logo-mark" viewBox="8 24 240 196" aria-hidden="true" focusable="false"><path fill="currentColor" d="M174.6 58.43A95 95 0 1 0 174.6 185.57A23 23 0 0 0 140.41 154.79A49 49 0 1 1 140.41 89.21A23 23 0 0 0 174.6 58.43Z"/><circle cx="219" cy="190" r="26" fill="#2E9E5B"/></svg>Complete Comments</div>
   <div class="sem-toggle" role="group" aria-label="School year and semester">
     <select class="sem-sel yr-sel" id="yearSel" aria-label="School year" title="Choose the school year. Each year is its own class." onchange="setClassYear(+this.value)"></select>
@@ -1876,7 +1877,6 @@
 
     <!-- Sentence bank -->
     <main class="centre">
-      <h1 class="sr-only">Complete Comments</h1>
       <div class="c-top">
         <button type="button" class="m-name-hint" id="mNameHint" onclick="goNameField()">Add the student’s name</button>
         <div class="c-student">
@@ -1982,7 +1982,7 @@
   </div>
 
   <!-- PUBLISH -->
-  <div class="pub-view" id="pubView">
+  <div class="pub-view" id="pubView" role="main" aria-label="Review">
     <div class="pub-scroll">
       <div class="pub-wrap">
         <div class="seg pub-subj" id="pubSubj" role="group" aria-label="Subject">
@@ -2039,7 +2039,7 @@
   </div>
 
   <!-- CLASS BOARD -->
-  <div class="stats-view" id="statsView">
+  <div class="stats-view" id="statsView" role="main" aria-label="Class board">
     <div class="stats-wrap board-wrap">
 
       <div class="board-head">
@@ -2130,7 +2130,7 @@
   </div>
   <button class="syn-dismiss" onclick="closeSynDropdown()">Dismiss</button>
 </div>
-<canvas id="confetti-canvas"></canvas>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
 
@@ -10921,6 +10921,59 @@ ${text}`
   }
 }
 
+// ── v3.22.21 · pop-up windows: focus in, Tab stays inside, focus back ─────────────────────────────────
+// Every pop-up is a role="dialog" aria-modal="true" box. When one appears, focus moves into it; Tab and Shift+Tab go round inside it
+// (not to the page behind); Escape closes Polish and Admin like the others; when it goes, focus returns to what opened it.
+const _DLG_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+const _dlgStack = [];   // { el, back }
+function _dlgVisible(el) { return !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden'; }
+function _dlgFocusables(el) { return [...el.querySelectorAll(_DLG_FOCUSABLE)].filter(x => x.getClientRects().length > 0); }
+function _dlgSync() {
+  // dialogs that closed: restore focus (newest first)
+  for (let i = _dlgStack.length - 1; i >= 0; i--) {
+    const d = _dlgStack[i];
+    if (_dlgVisible(d.el)) continue;
+    _dlgStack.splice(i, 1);
+    if (i === _dlgStack.length && d.back && d.back.isConnected && _dlgVisible(d.back) && !(document.activeElement && document.activeElement !== document.body && _dlgVisible(document.activeElement) && document.activeElement !== d.el)) {
+      try { d.back.focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+  // dialogs that opened: move focus in
+  document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach(el => {
+    if (!_dlgVisible(el) || _dlgStack.some(d => d.el === el)) return;
+    const back = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
+    _dlgStack.push({ el, back });
+    if (!el.contains(document.activeElement)) {
+      const first = el.querySelector('[autofocus]') || _dlgFocusables(el)[0];
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+      try { (first || el).focus({ preventScroll: true }); } catch (e) {}
+    }
+  });
+}
+let _dlgT = 0;
+// Watch only what can open or close a window: windows added to or removed from the page, and the three fixed ones being shown or hidden
+// (watching every change on the page would slow typing)
+{
+  const mo = new MutationObserver(() => { cancelAnimationFrame(_dlgT); _dlgT = requestAnimationFrame(_dlgSync); });
+  mo.observe(document.body, { childList: true });
+  const watch = () => ['settingsOverlay', 'polishModal', 'adminOverlay'].forEach(id => { const el = document.getElementById(id); if (el) mo.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] }); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watch); else watch();   // Polish and Admin come later in the page
+}
+document.addEventListener('keydown', e => {
+  if (!_dlgStack.length) return;
+  const top = _dlgStack[_dlgStack.length - 1].el; if (!_dlgVisible(top)) return;
+  if (e.key === 'Escape') {
+    if (top.closest('#polishModal')) { e.preventDefault(); closePolishModal(); }
+    else if (top.closest('#adminOverlay')) { e.preventDefault(); closeAdminPanel(); }
+    return;
+  }
+  if (e.key !== 'Tab') return;
+  const f = _dlgFocusables(top); if (!f.length) { e.preventDefault(); top.focus(); return; }
+  const a = document.activeElement, i = f.indexOf(a);
+  if (e.shiftKey && (i <= 0 || !top.contains(a))) { e.preventDefault(); f[f.length - 1].focus(); }
+  else if (!e.shiftKey && (i === f.length - 1 || !top.contains(a))) { e.preventDefault(); f[0].focus(); }
+}, true);
+
 function closePolishModal() {
   const modal = document.getElementById('polishModal');
   if (modal) modal.style.display = 'none';
@@ -13461,7 +13514,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.20';
+const APP_VERSION = 'v3.22.21';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -19052,10 +19105,10 @@ loadTheme(); loadScheme();
 </script>
 <!-- POLISH MODAL -->
 <div id="polishModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:9999;display:none;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
+  <div role="dialog" aria-modal="true" aria-labelledby="polishTitle" style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);width:100%;max-width:680px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden">
     <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
       <div>
-        <div style="font-size:15px;font-weight:600;color:var(--t0)">Polish comment</div>
+        <div id="polishTitle" style="font-size:15px;font-weight:600;color:var(--t0)">Polish comment</div>
         <div style="font-size:11px;color:var(--t2);margin-top:2px">AI suggestion — edit before accepting</div>
       </div>
       <button onclick="closePolishModal()" style="font-family:var(--font);font-size:18px;background:none;border:none;color:var(--t2);cursor:pointer;padding:4px 8px;line-height:1">✕</button>
@@ -19084,12 +19137,12 @@ loadTheme(); loadScheme();
 
 <!-- ADMIN PANEL -->
 <div id="adminOverlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:10000;align-items:center;justify-content:center;padding:20px">
-  <div style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);width:100%;max-width:1000px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden">
+  <div role="dialog" aria-modal="true" aria-labelledby="adminTitle" style="background:var(--bg-1);border:1px solid var(--border);border-radius:var(--r-lg);width:100%;max-width:1000px;max-height:92vh;display:flex;flex-direction:column;overflow:hidden">
 
     <!-- Header -->
     <div style="padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
       <div>
-        <div style="font-size:15px;font-weight:600;color:var(--t0)">Admin Panel</div>
+        <div id="adminTitle" style="font-size:15px;font-weight:600;color:var(--t0)">Admin Panel</div>
         <div style="font-size:11px;color:var(--t2);margin-top:2px">Complete Comments — Cloud Accounts</div>
       </div>
       <button onclick="closeAdminPanel()" style="font-family:var(--font);font-size:18px;background:none;border:none;color:var(--t2);cursor:pointer;padding:4px 8px">✕</button>
