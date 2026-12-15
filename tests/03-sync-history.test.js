@@ -126,11 +126,11 @@ test('restoring one student from History leaves every other student alone', asyn
   await edit(page, 'Ava', 'english', 'Later');
   await edit(page, 'Tom', 'maths', 'Later');
   const edited = await snapshot(page);
-  page.on('dialog', d => d.accept());
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
+    window.appConfirm = async () => true;   // v3.22.24: the app's own window, not the browser's
     const i = students.findIndex(s => s.name === 'Ava');
     const h = _hist[students[i].uid].find(x => x.why === 'Test point');
-    restoreHistory(i, h.at);
+    await restoreHistory(i, h.at);
   });
   await settle(page);
   const after = await snapshot(page);

@@ -158,7 +158,7 @@ test('Start from another student: name and pronouns change, picks come too, grad
   const page = await openApp();
   await seedClass(page);
   const r = await page.evaluate(async () => {
-    window.confirm = () => true;
+    window.appConfirm = async () => true;   /* v3.22.24 */
     switchStu(0); setSubject('general');   // Sam (he) starts from Ava (she)
     const avaBefore = commentText(students[1], 'general');
     const samBefore = commentText(students[0], 'general');
@@ -166,6 +166,7 @@ test('Start from another student: name and pronouns change, picks come too, grad
     openStartFrom();
     const listed = [...document.querySelectorAll('#sfOverlay .sf-row b')].map(x => x.textContent);
     document.querySelector('#sfOverlay [data-sf="1"]').click();
+    await new Promise(r => setTimeout(r, 50));   // v3.22.24: the "Are you sure?" answer is now awaited
     const samAfter = commentText(students[0], 'general');
     const marks = [...document.querySelectorAll('#outEditable .her-ask')].map(m => m.textContent);
     const histAfter = (_hist[students[0].uid] || []).length;
@@ -176,7 +177,7 @@ test('Start from another student: name and pronouns change, picks come too, grad
     setSubject('english');
     students[0].engGrades = { 'Reading Comprehension': ['A'] };
     students[3].engGrades = { 'Reading Comprehension': ['C'], 'Vocabulary': ['C'] };
-    startFromStudent(3);
+    await startFromStudent(3);
     return { listed, avaBefore, avaAfter: commentText(students[1], 'general'), samBefore, samAfter, marks, histBefore, histAfter, sameKeys, samUndone,
       eng: commentText(students[0], 'english'), grades: students[0].engGrades, pub: !!students[0].engPublished };
   });

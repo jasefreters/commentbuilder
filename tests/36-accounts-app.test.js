@@ -26,7 +26,7 @@ async function openWithWorker(w, init) {
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
   await page.goto(APP);
   await page.waitForFunction(() => typeof _stateLoaded !== 'undefined' && _stateLoaded && typeof _acctCfg !== 'undefined', null, { timeout: 15000 });
-  await page.evaluate(() => { _rcShownThisLoad = true; const o = document.getElementById('rcOverlay'); if (o) o.style.display = 'none'; window.confirm = () => true; });
+  await page.evaluate(() => { _rcShownThisLoad = true; const o = document.getElementById('rcOverlay'); if (o) o.style.display = 'none'; window.appConfirm = async () => true;   /* v3.22.24 */ });
   await page.waitForFunction(() => acctLive(), null, { timeout: 5000 }).catch(() => {});
   return page;
 }

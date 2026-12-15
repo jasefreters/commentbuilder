@@ -12,7 +12,7 @@ async function fakeWorker(page, routes) {
     window.__calls = [];
     window.__downloads = [];
     _download = (blob, name) => { window.__downloads.push(name); };
-    window.confirm = () => true;
+    window.appConfirm = async () => true;   /* v3.22.24 */
     window.fetch = async (url, init = {}) => {
       const path = String(url).replace(CLOUD_WORKER, '').split('?')[0];
       const method = (init.method || 'GET').toUpperCase();
