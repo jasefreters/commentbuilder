@@ -37,7 +37,7 @@ test('every English and Maths skill comment has exactly one group, with the bank
     return { problems, total: seenAll.length, hash: await hex(JSON.stringify([ENGLISH_BANK, MATHS_BANK])), cats: [Object.keys(SUBJ_TRAITS.english).length, Object.keys(SUBJ_TRAITS.maths).length] };
   });
   assert.deepStrictEqual(d.problems, []);
-  assert.strictEqual(d.total, 520);
+  assert.strictEqual(d.total, 525);   // v3.22.22: the five "none" sentences were given groups (Jason, 15 Dec)
   assert.deepStrictEqual(d.cats, [7, 10]);
   // SHA-256 of JSON.stringify([ENGLISH_BANK, MATHS_BANK]) on main when the groups were approved (15 Nov 2026), updated 16 Nov 2026 for the eight final-check rewordings (v3.17.39), and 24 Nov 2026 for the Below Expectations "beginning of Year [Y]" rewording (v3.18.2).
   assert.strictEqual(d.hash, 'aacc7050f5f02c1813288608f3b395762dcbf5531eb374874dbcc5d555187fa2', 'the English and Maths banks were changed; update this value and give the new sentence a group');
@@ -115,11 +115,12 @@ test('with no year it says so instead of offering skills', async () => {
   await page.context().close();
 });
 
-test('Introduction, Below Expectations and Future Directions keep their usual lists; the last strand ends at a screen with Future directions', async () => {
+// v3.22.22: Introduction now has a Quick screen (and Below Expectations for a D or E overall mark; tests/60). Future Directions keeps its usual list.
+test('Introduction has a Quick screen; Future Directions keeps its usual list; the last strand ends at a screen with Future directions', async () => {
   const page = await ready();
   await prep(page, 'english', 'Introduction', 'C'); await quickOn(page);
-  assert.strictEqual(await page.$('#quickPanel'), null);
-  assert.ok(await page.$('.quick-strip'));
+  assert.ok((await page.$('#quickPanel')) !== null, 'Introduction has a Quick screen');
+  assert.strictEqual(await page.evaluate(() => _quickCatList().includes('Below Expectations')), false, 'no Below Expectations screen for a C');
   await page.evaluate(() => { currentTab = 'Handwriting & Digital Transcription'; render(); });
   await page.evaluate(() => quickGo(1)); await settle(page, 100);
   assert.ok((await page.textContent('#quickPanel')).includes('Future directions'));
