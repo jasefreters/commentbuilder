@@ -3388,6 +3388,7 @@ const SENT_TRAIT = {};
 Object.keys(GEN_TRAITS).forEach(cat => GEN_TRAITS[cat].forEach(t => t.sentences.forEach(s => { SENT_TRAIT[s] = { cat, id: t.id }; })));
 // v3.17.30 · English and Maths characteristics for Quick mode and swapping. The 14 skill-tagged sections use the approved skill lists (tools/skill-tags);
 // Vocabulary, Understanding and Responding to Literature and Chance use the groups approved on 15 Nov 2026. A sentence tagged "none" has no group (the full list and Search still offer it).
+// v3.22.22: the five "none" sentences were given groups (Jason, 15 Dec 2026), so every English and Maths sentence is in one.
 // Nothing here changes a bank sentence: each string is a sentence of that section's "U" list.
 const SUBJ_TRAITS = {
  "english": {
@@ -3548,7 +3549,8 @@ const SUBJ_TRAITS = {
      "{{S}} monitors {{pos}} understanding and recognises when meaning breaks down.",
      "{{S}} self-corrects when {{pos}} fluency or meaning is interrupted.",
      "{{S}} has shown growth in recognising and re-reading when meaning has been interrupted.",
-     "{{S}} uses strategies to fix {{pos}} understanding when meaning breaks down."
+     "{{S}} uses strategies to fix {{pos}} understanding when meaning breaks down.",
+     "{{S}} uses teacher feedback to improve {{pos}} skills when reading texts."
     ]
    },
    {
@@ -3570,7 +3572,8 @@ const SUBJ_TRAITS = {
      "{{S}} identifies key ideas and supporting details when reading.",
      "{{S}} identifies main ideas and is beginning to recognise how language features help build meaning.",
      "{{S}} reads predictable texts with growing confidence and identifies key ideas to support comprehension.",
-     "{{S}} reads simple texts with support and is working towards identifying key information and following the main ideas."
+     "{{S}} reads simple texts with support and is working towards identifying key information and following the main ideas.",
+     "{{S}} understands simple, predictable texts."
     ]
    },
    {
@@ -3864,7 +3867,8 @@ const SUBJ_TRAITS = {
     "id": "checking-spelling",
     "label": "Checking and correcting spelling",
     "sentences": [
-     "{{S}} checks {{pos}} work for spelling mistakes and uses dictionaries to correct them."
+     "{{S}} checks {{pos}} work for spelling mistakes and uses dictionaries to correct them.",
+     "{{S}} automatically uses strategies in a range of contexts to spell unfamiliar words."
     ]
    },
    {
@@ -4361,7 +4365,8 @@ const SUBJ_TRAITS = {
     "label": "Comparing lengths",
     "sentences": [
      "{{S}} uses words such as 'bigger' and 'longer' to describe the length of an object.",
-     "{{S}} matches items of similar length and identifies if two lengths are the same or different."
+     "{{S}} matches items of similar length and identifies if two lengths are the same or different.",
+     "{{S}} experiments with making two equal parts by finding the middle."
     ]
    },
    {
@@ -4616,7 +4621,8 @@ const SUBJ_TRAITS = {
     "sentences": [
      "{{S}} calculates the length of time an event takes in minutes.",
      "{{S}} compares and orders the duration of events measured in minutes.",
-     "{{S}} uses start and finish times to work out how long an event lasts."
+     "{{S}} uses start and finish times to work out how long an event lasts.",
+     "{{S}} reads and draws graphs that show distance travelled over time."
     ]
    },
    {
@@ -9780,7 +9786,18 @@ function quickTap(cat, id) {
   if (!pick) { showToast('No sentence left for this one. Use Search or the full list.'); return; }
   genAddKey(cat, pick); render();
 }
-function _quickCatList() { return currentSubject === 'general' ? CATS.filter(c => GEN_TRAITS[c] && catOn('general', c)) : getCatList().filter(c => SUBJ_TRAITS[currentSubject] && SUBJ_TRAITS[currentSubject][c]); }
+function _quickCatList() { return currentSubject === 'general' ? CATS.filter(c => GEN_TRAITS[c] && catOn('general', c)) : getCatList().filter(c => _quickSubjTraits(c).length && (c !== 'Below Expectations' || _quickBEOn())); }
+// v3.22.22: Introduction and Below Expectations have no skill groups, so Quick mode gives each one chip holding the whole section. Below Expectations
+// only comes up when the overall (Introduction) mark is D or E, or a Below Expectations mark is set, as in the full list.
+const _QUICK_ONE = { 'Introduction': 'Opening sentence', 'Below Expectations': 'Below expectations sentence' };
+function _quickSubjTraits(cat) {
+  const t = (SUBJ_TRAITS[currentSubject] || {})[cat]; if (t) return t;
+  if (!_QUICK_ONE[cat]) return [];
+  const cs = getBank()[cat] || {}, seen = new Set(), all = [];
+  Object.keys(cs).forEach(k => (cs[k] || []).forEach(x => { if (typeof x === 'string' && !seen.has(x)) { seen.add(x); all.push(x); } }));
+  return all.length ? [{ id: 'one', label: _QUICK_ONE[cat], sentences: all }] : [];
+}
+function _quickBEOn() { const i = getCurGrade('Introduction'); return i.includes('D') || i.includes('E') || getCurGrade('Below Expectations').length > 0; }
 function quickGo(delta) {
   _quickShowAll = false; _quickFull = false;
   const L = _quickCatList(), i = L.indexOf(currentTab) + delta;
@@ -9833,7 +9850,7 @@ function quickSubjPick(stu, cat, t) {
   })).sort((a, b) => (a.use - b.use) || (a.rep - b.rep) || (a.ord - b.ord))[0].x;
 }
 function quickTapSubj(cat, id) {
-  const stu = cur(), t = ((SUBJ_TRAITS[currentSubject] || {})[cat] || []).find(x => x.id === id); if (!t) return;
+  const stu = cur(), t = _quickSubjTraits(cat).find(x => x.id === id); if (!t) return;
   const sel0 = getSubjSelected()[cat] || [], ticked = t.sentences.map(x => subjSelectedForm(sel0, x)).filter(x => x !== null);
   if (ticked.length) {
     const ed = editedKeySet(stu, currentSubject); let kept = 0;
@@ -9875,16 +9892,17 @@ function renderQuickSubj(grid) {
   }
   const grades = getCurGrade(cat), uid = (stu.uid || currentIdx) + '|' + currentSubject + '|' + cat;
   if (!grades.length && !_quickMarkAsked[uid]) {
-    box.insertAdjacentHTML('beforeend', '<p class="quick-q">Which mark for ' + escHtml(cat) + '?</p><p class="quick-sub">Comments are chosen to suit it. You can still choose any mark in the full list.</p>');
+    box.insertAdjacentHTML('beforeend', '<p class="quick-q">' + (cat === 'Introduction' ? 'Which overall mark for ' + escHtml(cn(stu) || 'this student') + '?' : 'Which mark for ' + escHtml(cat) + '?') + '</p><p class="quick-sub">Comments are chosen to suit it. You can still choose any mark in the full list.</p>');
     const row = document.createElement('div'); row.className = 'quick-chips';
     GRADE_ORDER.forEach(g => row.appendChild(_quickBtn(g + ' ' + GRADE_LABELS[g], 'quick-chip', () => { setCurGrade(cat, g); }, { 'data-grade': g })));
     row.appendChild(_quickBtn('Not sure, show all', 'quick-link', () => { _quickMarkAsked[uid] = true; render(); }));
     box.appendChild(row);
     nav.appendChild(back); nav.appendChild(fullBtn); nav.appendChild(_quickBtn('Skip', 'quick-go', () => quickGo(1))); box.appendChild(nav); grid.appendChild(box); return;
   }
-  const traits = (SUBJ_TRAITS[currentSubject] || {})[cat] || [], shown = [];
+  const traits = _quickSubjTraits(cat), shown = [];
   traits.forEach(t => { const ticked = quickSubjTicked(cat, t); if (ticked || quickSubjCandidates(stu, cat, t, true).length) shown.push({ t, ticked }); });
   box.appendChild(_quickMarkRow(cat));
+  if (cat === 'Below Expectations') box.appendChild(alignStripEl());   // v3.22.22: the year the work aligns with, as in the full list
   const sub = document.createElement('p'); sub.className = 'quick-sub' + (grades.length ? '' : ' quick-warn');
   sub.textContent = grades.length ? 'Tap what fits. Comments suit mark ' + grades.join(' and ') + ' (' + grades.map(g => GRADE_LABELS[g]).join(', ') + ').' : 'Choose a mark above so the comments suit it. With no mark, every mark is offered.';
   box.appendChild(sub);
@@ -15278,7 +15296,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.21';
+const APP_VERSION = 'v3.22.22';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17247,6 +17265,10 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.22', date: '15 December 2026', items: [
+    'Quick mode for English and Maths now starts with the Introduction: choose the overall mark and tap Opening sentence. For a D or E mark, a Below expectations screen follows, with the year the work aligns with.',
+    'Five English and Maths sentences that Quick mode and Swap could not offer are now in skill groups.'
+  ]},
   { v: 'v3.22.21', date: '15 December 2026', items: [
     'Keyboard and screen reader: pop-up windows now take the focus when they open, keep Tab inside them, close with Escape and return you to where you were. Review and the Class board are now marked as the main part of the page.'
   ]},
