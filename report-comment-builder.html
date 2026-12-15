@@ -10587,7 +10587,7 @@ function acceptMergeSuggestion(ruleIdx) {
     newPara.className = 'pub-para';
     const sentences = text.match(/[^.!?]+[.!?]+\s*/g) || [text];
     newPara.innerHTML = sentences.map((s, si) =>
-      `<span data-pi="merged" data-si="${si}">${s.trim()}</span>`
+      `<span data-pi="merged" data-si="${si}">${escHtml(s.trim())}</span>`   // v3.22.23: the words are text, never markup
     ).join(' ');
     pubContent.appendChild(newPara);
     saveCur(); // persist pubEdit
@@ -12677,11 +12677,14 @@ function acceptPolishSuggestion(idx) {
     if (parent) parent.removeChild(found2);
   } else {
     // Fallback: text replace in full content
-    const orig1 = sug.original1.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const orig2 = sug.original2.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    pubContent.innerHTML = pubContent.innerHTML
-      .replace(new RegExp(orig1 + '(\\s*)', 'i'), editedText + ' ')
-      .replace(new RegExp(orig2, 'i'), '');
+    // v3.22.23: change the words in the text itself, never in the HTML, so nothing the AI returns can become markup
+    const o1 = sug.original1.trim(), o2 = sug.original2.trim();
+    let done1 = false, done2 = false;
+    pubContent.querySelectorAll('span[data-si]').forEach(sp => {
+      const t = sp.textContent;
+      if (!done1 && t.toLowerCase().includes(o1.toLowerCase())) { const k = t.toLowerCase().indexOf(o1.toLowerCase()); sp.textContent = t.slice(0, k) + editedText + t.slice(k + o1.length); done1 = true; }
+      else if (!done2 && t.toLowerCase().includes(o2.toLowerCase())) { const k = t.toLowerCase().indexOf(o2.toLowerCase()); sp.textContent = (t.slice(0, k) + t.slice(k + o2.length)).trim(); done2 = true; if (!sp.textContent) sp.remove(); }
+    });
   }
 
   // Remove this suggestion card
@@ -12726,7 +12729,7 @@ function acceptPolish() {
       }
       const sentences = para.match(/[^.!?]+[.!?]+\s*/g) || [para];
       return `<p class="pub-para">${sentences.map((s, si) =>
-        `<span data-pi="${pi}" data-si="${si}">${s.trim()}</span>`
+        `<span data-pi="${pi}" data-si="${si}">${escHtml(s.trim())}</span>`   // v3.22.23: the AI's words are text, never markup
       ).join(' ')}</p>`;
     }).join('');
 
@@ -15296,7 +15299,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.22';
+const APP_VERSION = 'v3.22.23';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17265,6 +17268,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.23', date: '15 December 2026', items: [
+    'Polish and merge suggestions now go into Review as plain text, so nothing in an AI reply can change how the page looks or works.'
+  ]},
   { v: 'v3.22.22', date: '15 December 2026', items: [
     'Quick mode for English and Maths now starts with the Introduction: choose the overall mark and tap Opening sentence. For a D or E mark, a Below expectations screen follows, with the year the work aligns with.',
     'Five English and Maths sentences that Quick mode and Swap could not offer are now in skill groups.'
