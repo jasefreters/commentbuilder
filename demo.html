@@ -206,6 +206,28 @@
   .pub-view.active { display: flex; }
   .pub-scroll { flex: 1; overflow-y: auto; background: var(--bg-0); }
   .pub-wrap { max-width: 800px; margin: 0 auto; padding: 2.5rem 2rem; }
+  /* v3.22.25: Semester 2 Review, the Semester 1 comment side by side */
+  .pub-wrap.s1on { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); column-gap: 28px; align-content: start; }
+  .pub-wrap.s1on > * { grid-column: 1; }
+  .pub-wrap.s1on > #s1Side { grid-column: 2; grid-row: 1 / span 20; align-self: start; position: sticky; top: 12px; }
+  .s1-side { border: 1px solid var(--border-h); border-radius: var(--r-md, 10px); padding: 14px 16px; background: var(--bg-1); font-size: 14px; line-height: 1.6; color: var(--t1); }
+  .s1-side h2 { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: var(--t0); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+  .s1-side .s1-key { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; margin: 0 0 10px; color: var(--t1); }
+  .s1-side .s1-text p { margin: 0 0 8px; }
+  .s1-side .s1-none { margin: 0; color: var(--t1); }
+  .s1-side button.s1-hide { font: 600 12px var(--font); background: none; border: 0; color: var(--t1); cursor: pointer; text-decoration: underline; padding: 4px; min-height: 24px; }
+  .s1-show { font: 600 12px var(--font); margin: 0 0 8px; background: none; border: 1px dashed var(--border-h); border-radius: 999px; padding: 4px 12px; color: var(--t1); cursor: pointer; min-height: 28px; }
+  /* shading, not underlines, so they never clash with Review's own underlines (long sentence, tense, repeated word) */
+  [data-s1] { border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  [data-s1="same"] { background: rgba(219, 39, 119, 0.16); }
+  [data-s1="close"] { background: repeating-linear-gradient(135deg, rgba(219, 39, 119, 0.16) 0 4px, transparent 4px 8px); }
+  [data-s1="back"] { background: rgba(217, 119, 6, 0.2); }
+  .s1-key span::before { content: ''; display: inline-block; width: 18px; height: 10px; margin-right: 5px; vertical-align: middle; border-radius: 2px; }
+  .s1-key .k-same::before { background: rgba(219, 39, 119, 0.22); }
+  .s1-key .k-close::before { background: repeating-linear-gradient(135deg, rgba(219, 39, 119, 0.3) 0 3px, transparent 3px 6px); }
+  .s1-key .k-back::before { background: rgba(217, 119, 6, 0.3); }
+  .s1-pair { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
+  @media (max-width: 900px) { .pub-wrap.s1on { display: block; } .pub-wrap.s1on > #s1Side { position: static; margin-top: 18px; } }
   .pub-name { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--t2); margin-bottom: 1.75rem; }
   .pub-para { font-size: 15px; line-height: 2; color: var(--t0); margin-bottom: 1.5rem; }
   .pub-para:last-child { margin-bottom: 0; }
@@ -2002,6 +2024,7 @@
         <div class="pub-checks" id="pubChecks"></div>
         <div class="hl-key" id="hlKey" role="group" aria-label="Key to the highlights in this comment" hidden></div>
         <div id="pubContent"></div>
+        <aside id="s1Side" class="s1-side" aria-label="Semester 1 comment" hidden></aside>
       </div>
     </div>
     <div class="pub-bar">
@@ -10672,6 +10695,144 @@ function getFDTextForStu(stu, subj) {
   return fd.map(item => `* ${item}`).join('\n');
 }
 
+// ── v3.22.25 · Semester 1 check in Review (Semester 2 only; plan claude/s1-check-plan.md) ─────────────────────────
+// The Semester 1 comment beside the Semester 2 one, with sentences marked on both sides: the same sentence repeated, close in wording,
+// or the same skill at a lower level ("goes backwards"). Read only: the student is copied and the copy thrown away; marks are never saved.
+let _GEN_SENT_TRAIT = null;
+function _genSentTrait() {
+  if (_GEN_SENT_TRAIT) return _GEN_SENT_TRAIT;
+  _GEN_SENT_TRAIT = {};
+  Object.keys(GEN_TRAITS).forEach(cat => GEN_TRAITS[cat].forEach(t => t.sentences.forEach(x => { _GEN_SENT_TRAIT[x] = { cat, id: t.id }; })));
+  return _GEN_SENT_TRAIT;
+}
+function s1TextFor(stu, subj) {
+  if (currentSemester !== 2 || !stu) return '';
+  let t = '';
+  try { const c = JSON.parse(JSON.stringify(stu)); semLoad(c, 1); t = commentText(c, subj) || ''; } catch (e) { t = ''; }
+  if (!t.trim() && subj === 'general') t = stu.s1Comment || '';
+  return t;
+}
+function _s1Clone(stu) { const c = JSON.parse(JSON.stringify(stu)); semLoad(c, 1); return c; }
+const _S1_PRON = new Set(['she', 'her', 'hers', 'herself', 'him', 'his', 'himself', 'they', 'them', 'their', 'theirs', 'themselves', 'themself']);
+function _s1Toks(text, stu) {
+  const names = new Set(String(stu.name || '').toLowerCase().split(/\s+/).concat(String(cn(stu) || '').toLowerCase().split(/\s+/)).filter(Boolean));
+  const t = String(text || '').toLowerCase().match(/[a-z]{3,}/g) || [];
+  return new Set(t.filter(w => !names.has(w) && !_S1_PRON.has(w) && !RANK_STOPWORDS.has(w) && !_SIM_STOP.has(w))
+    .map(w => w.replace(/(ingly|edly|ing|ed|ly|es|s)$/, '').replace(/(.)\1$/, '$1')).filter(w => w.length > 2));
+}
+function _s1Norm(text, stu) {   // names and pronouns evened out, so "Ava … She" and "Ava … Ava" read the same
+  let t = ' ' + String(text || '').toLowerCase().replace(/[^a-z' ]+/g, ' ') + ' ';
+  String(stu.name || '').toLowerCase().split(/\s+/).concat(String(cn(stu) || '').toLowerCase().split(/\s+/)).filter(Boolean).forEach(n => { t = t.split(' ' + n + "'s ").join(' X ').split(' ' + n + ' ').join(' X '); });
+  _S1_PRON.forEach(p => { t = t.split(' ' + p + ' ').join(' X '); });
+  return t.replace(/\s+/g, ' ').trim();
+}
+// sentence index -> bank key, for sentences still as the bank wrote them
+function _s1Keys(stu, subj, text) {
+  const keys = subj === 'english' ? (stu.engOrdered || []) : subj === 'maths' ? (stu.mathOrdered || []) : (stu.ordered || []);
+  const out = new Map();
+  try { _draftMatches(stu, subj, keys, text).forEach((v, k) => { if (v.status === 'same' && v.to - v.from === 1) out.set(v.from, k); }); } catch (e) {}
+  return out;
+}
+function _s1Level(subj, key) {   // { group, rank }: a higher rank is a stronger sentence
+  if (!key) return null;
+  if (subj === 'general') {
+    const g = _genSentTrait()[key]; if (!g) return null;
+    return { group: g.cat + '|' + g.id, rank: { strong: 3, average: 2, developing: 1 }[_tierOfRaw(g.cat, key)] || 0 };
+  }
+  const t = (SUBJ_SENT_TRAIT[subj] || {})[key]; if (!t) return null;
+  const cs = (subj === 'english' ? ENGLISH_BANK : MATHS_BANK)[t.cat] || {};
+  const g = ['A', 'B', 'C', 'D', 'E'].find(x => (cs[x] || []).includes(key)); if (!g) return null;
+  return { group: t.cat + '|' + t.id, rank: 5 - 'ABCDE'.indexOf(g) };
+}
+function s1Matches(stu, subj) {
+  const s1Raw = s1TextFor(stu, subj), s2Raw = commentText(stu, subj) || '';
+  const body = t => subj === 'general' ? t : (stripFDFromDraftText(t) || '');
+  const s1Text = body(s1Raw), s2Text = body(s2Raw);
+  const s1 = splitSentences(s1Text), s2 = splitSentences(s2Text);
+  const out = { s1Text: s1Raw, s1, s2, marks: [], s1Marks: {}, counts: { same: 0, close: 0, back: 0 } };
+  if (!s1.length || !s2.length) return out;
+  const c1 = _s1Clone(stu), k1 = _s1Keys(c1, subj, s1Text), k2 = _s1Keys(stu, subj, s2Text);
+  const al = k => S1_SENTENCE_ALIASES[k] || k;
+  const n1 = s1.map(x => _s1Norm(x, stu)), t1 = s1.map(x => _s1Toks(x, stu));
+  s2.forEach((x, i) => {
+    const key2 = k2.get(i), n2 = _s1Norm(x, stu);
+    let j = s1.findIndex((y, jj) => (key2 && k1.get(jj) && al(k1.get(jj)) === al(key2)) || n1[jj] === n2), kind = j >= 0 ? 'same' : '';
+    if (!kind && key2) {
+      const l2 = _s1Level(subj, key2);
+      if (l2) j = s1.findIndex((y, jj) => { const l1 = _s1Level(subj, k1.get(jj)); return l1 && l1.group === l2.group && l2.rank < l1.rank; });
+      if (j >= 0) kind = 'back';
+    }
+    if (!kind) {
+      const t2 = _s1Toks(x, stu); let best = 0;
+      t1.forEach((a, jj) => { if (!a.size || !t2.size) return; let hit = 0; t2.forEach(w => { if (a.has(w)) hit++; }); const sc = hit / Math.max(a.size, t2.size); if (sc > best) { best = sc; j = jj; } });
+      if (best >= 0.6) kind = 'close'; else j = -1;
+    }
+    if (kind) { out.marks.push({ i, j, kind, text: x }); out.counts[kind]++; if (!out.s1Marks[j] || kind === 'same') out.s1Marks[j] = kind; }
+  });
+  return out;
+}
+const _S1_WORD = { same: 'Repeated from Semester 1', close: 'Close in wording to Semester 1', back: 'Goes backwards from Semester 1' };
+function s1SideOn() { return lsGet('rcb_s1side', true) !== false; }
+function setS1Side(on) { lsSet('rcb_s1side', !!on); paintS1(); }
+function paintS1() {
+  const side = document.getElementById('s1Side'), wrap = side && side.parentElement, pub = document.getElementById('pubContent');
+  if (!side || !pub) return;
+  pub.querySelectorAll('[data-s1], [data-s1j]').forEach(el => { el.removeAttribute('data-s1'); el.removeAttribute('data-s1j'); if (/^Semester 1: /.test(el.title || '')) el.removeAttribute('title'); });
+  const stu = cur();
+  const off = () => { side.hidden = true; side.textContent = ''; wrap.classList.remove('s1on'); const b = document.getElementById('s1ShowBtn'); if (b) b.remove(); };
+  if (currentView !== 'publish' || currentSemester !== 2 || !stu) { off(); return; }
+  const m = s1Matches(stu, currentSubject), subjName = { general: 'General', english: 'English', maths: 'Maths' }[currentSubject];
+  // marks on the Semester 2 sentences (each span is one sentence)
+  const want = new Map(m.marks.map(x => [_fcNorm(x.text), x]));
+  pub.querySelectorAll('p.pub-para:not(.fd-para) span[data-si]').forEach(sp => {
+    const x = want.get(_fcNorm(sp.textContent)); if (!x) return;
+    sp.setAttribute('data-s1', x.kind); sp.dataset.s1j = x.j; sp.title = 'Semester 1: ' + _S1_WORD[x.kind].replace(' from Semester 1', '').replace(' to Semester 1', '') + ' · “' + m.s1[x.j] + '”';
+  });
+  if (!s1SideOn()) {
+    off();
+    const b = document.createElement('button'); b.id = 's1ShowBtn'; b.type = 'button'; b.className = 's1-show';
+    b.textContent = 'Show Semester 1' + (m.marks.length ? ' (' + m.marks.length + ' to check)' : ''); b.onclick = () => setS1Side(true);
+    pub.parentElement.insertBefore(b, pub);
+    return;
+  }
+  const b = document.getElementById('s1ShowBtn'); if (b) b.remove();
+  side.hidden = false; wrap.classList.add('s1on'); side.textContent = '';
+  const h = document.createElement('h2'); const ht = document.createElement('span'); ht.textContent = 'Semester 1 · ' + subjName;
+  const hide = document.createElement('button'); hide.type = 'button'; hide.className = 's1-hide'; hide.textContent = 'Hide'; hide.onclick = () => setS1Side(false);
+  h.append(ht, hide); side.appendChild(h);
+  if (!m.s1.length) { const p = document.createElement('p'); p.className = 's1-none'; p.textContent = 'No Semester 1 comment for ' + subjName + '.'; side.appendChild(p); return; }
+  const key = document.createElement('div'); key.className = 's1-key';
+  [['same', 'Repeated'], ['close', 'Close in wording'], ['back', 'Goes backwards']].forEach(([k, w]) => { const s = document.createElement('span'); s.className = 'k-' + k; s.textContent = w + ' ' + m.counts[k]; key.appendChild(s); });
+  side.appendChild(key);
+  const txt = document.createElement('div'); txt.className = 's1-text';
+  const para = document.createElement('p'); txt.appendChild(para);
+  m.s1.forEach((x, j) => {
+    const sp = document.createElement('span'); sp.dataset.s1i = j; sp.textContent = x;
+    if (m.s1Marks[j]) sp.setAttribute('data-s1', m.s1Marks[j]);
+    para.appendChild(sp); para.appendChild(document.createTextNode(' '));
+  });
+  side.appendChild(txt);
+}
+// hover or tap a marked sentence on either side: its partner is outlined
+document.addEventListener('mouseover', e => {
+  const t = e.target.closest && e.target.closest('#pubContent [data-s1], #s1Side [data-s1]');
+  document.querySelectorAll('.s1-pair').forEach(x => x.classList.remove('s1-pair'));
+  if (!t) return;
+  if (t.closest('#pubContent')) { const p = document.querySelector('#s1Side [data-s1i="' + t.dataset.s1j + '"]'); if (p) p.classList.add('s1-pair'); }
+  else document.querySelectorAll('#pubContent [data-s1]').forEach(x => { if (x.dataset.s1j === t.dataset.s1i) x.classList.add('s1-pair'); });
+});
+// Final check: one line per comment with any matches (flag only)
+function fcS1(stu, subj) {
+  if (currentSemester !== 2) return [];
+  let m; try { m = s1Matches(stu, subj); } catch (e) { return []; }
+  if (!m.marks.length) return [];
+  const parts = [];
+  if (m.counts.same) parts.push(m.counts.same + ' sentence' + (m.counts.same === 1 ? ' repeats' : 's repeat') + ' Semester 1');
+  if (m.counts.close) parts.push(m.counts.close + ' close in wording');
+  if (m.counts.back) parts.push(m.counts.back + ' go' + (m.counts.back === 1 ? 'es' : '') + ' backwards');
+  return [{ kinds: ['s1'], sentence: m.marks[0].text, fixed: null, partial: true, note: parts.join(' · ') + '. Open Review to see them beside Semester 1; Swap changes one.' }];
+}
+
 function renderPublish() {
   try { _swapHide(); } catch (e) {}
   if (_synOpenSpan && !_synOpenSpan.isConnected) closeSynDropdown();   // v3.17.15: a different comment is on screen now
@@ -13571,7 +13732,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.24';
+const APP_VERSION = 'v3.22.25';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15978,7 +16139,7 @@ function runFinalCheck() {
     visibleSubjects().forEach(subj => {
       if (subjState(stu, subj) === 'none') return;
       let t = ''; try { t = commentText(stu, subj); } catch (e) {}
-      finalCheck(stu, subj, t, others).concat(fcOverlaps(subj, t), fcNoName(stu, subj, t)).forEach(it => items.push(Object.assign({ stuIdx: i, uid: stu.uid || stu.name, subj, key: i + '|' + subj + '|' + it.sentence }, it)));
+      finalCheck(stu, subj, t, others).concat(fcOverlaps(subj, t), fcNoName(stu, subj, t), fcS1(stu, subj)).forEach(it => items.push(Object.assign({ stuIdx: i, uid: stu.uid || stu.name, subj, key: i + '|' + subj + '|' + it.sentence }, it)));
     });
   });
   _fc = { ran: true, items, ignored: _fc.ignored, msg: '' };
@@ -15991,7 +16152,7 @@ function renderFinalCheck() {
   const live = (_fc.ran ? _fc.items : []).concat(_ai.items).filter(x => !_fc.ignored.has(x.key));
   const nPron = live.filter(x => !x.ai && x.kinds.includes('pronoun') && x.fixed && !x.partial).length;
   const nSp = live.filter(x => !x.ai && x.kinds.length === 1 && x.kinds[0] === 'spacing' && x.fixed).length;
-  const label = { pronoun: 'Pronoun', name: 'Name', othername: 'Other student', spacing: 'Spacing', verb: 'Verb', doubled: 'Repeated word', ending: 'Full stop', overlap: 'Same idea twice', noname: 'Name missing', ai: 'AI suggestion' };
+  const label = { pronoun: 'Pronoun', name: 'Name', othername: 'Other student', spacing: 'Spacing', verb: 'Verb', doubled: 'Repeated word', ending: 'Full stop', overlap: 'Same idea twice', s1: 'Semester 1', noname: 'Name missing', ai: 'AI suggestion' };
   const subjName = { general: 'General', english: 'English', maths: 'Maths' };
   const rows = live.map(x => {
     const s = students[x.stuIdx]; if (!s) return '';
@@ -16738,6 +16899,7 @@ function detectSentenceTense(sentence) {
 }
 
 function highlightTenseIssues() {
+  try { paintS1(); } catch (e) { console.warn('s1 check', e); }   // v3.22.25
   _highlightTenseCore();
   highlightStyleSuggestions();
   renderReviewInfo();   // v3.8.0: length, long sentences, tone   // v3.7.0: runs after the repeat and tense passes, every time they run
@@ -18286,7 +18448,7 @@ function _pubHtmlClean(pubEl) {
   let html;
   if (pubEl.querySelector('mark.jg-mark')) { const c = pubEl.cloneNode(true); c.querySelectorAll('mark.jg-mark').forEach(m => m.replaceWith(...m.childNodes)); html = c.innerHTML; }
   else html = pubEl.innerHTML;
-  return html.replace(/ data-th="[^"]*"/g, '');
+  return html.replace(/ data-th="[^"]*"/g, '').replace(/ data-s1j?="[^"]*"/g, '').replace(/ title="Semester 1: [^"]*"/g, '');   // v3.22.25: Semester 1 marks are never saved
 }
 function jgFind(k) {
   const x = _jgHits[k], pub = document.getElementById('pubContent'); if (!x || !pub) return;
