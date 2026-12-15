@@ -681,6 +681,14 @@
   .swap-btn { position: fixed; z-index: 60; display: none; font-family: var(--font); font-size: 12px; padding: 3px 10px; border: 1px solid var(--border-h); border-radius: 999px; background: var(--bg, #fff); color: var(--t1, #333); cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.18); }
   .swap-btn:hover { background: var(--green-bg); color: var(--green); border-color: var(--green); }
   .swap-more { padding: 3px 8px; margin-left: 0; }
+  .app-confirm { z-index: 10050; }
+  .app-confirm .modal-box { max-width: 440px; padding: 20px 22px 16px; }
+  .app-confirm .ac-msg { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--t0); white-space: pre-line; }
+  .app-confirm .ac-row { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .app-confirm .ac-btn { min-height: 36px; padding: 6px 16px; border-radius: var(--r-sm); border: 1px solid var(--border-h); background: var(--bg-1); color: var(--t0); font: 600 13px var(--font); cursor: pointer; }
+  .app-confirm .ac-yes { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .app-confirm .ac-danger { background: var(--red); border-color: var(--red); color: #fff; }
+  html.dark:not([data-contrast="high"]) .app-confirm .ac-yes { color: #14121d; }   /* the dark theme's blue and red are light, so dark text */
   #fdPickMenu { position: fixed; z-index: 1200; display: none; width: min(420px, calc(100vw - 16px)); max-height: min(60vh, 520px); overflow: auto; padding: 6px; background: var(--bg-1); color: var(--t0); border: 1px solid var(--border-h); border-radius: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.22); font-family: var(--font); font-size: 13px; }
   #fdPickMenu.show { display: block; }
   #fdPickMenu .fdp-head { padding: 6px 8px 8px; font-size: 12px; color: var(--t1); }
@@ -6601,8 +6609,8 @@ function paintYearLock() {
   sel.disabled = has; sel.title = has ? 'Year level (tap the pencil to change)' : 'Choose this student\'s year level';
   if (eb) eb.style.display = has ? '' : 'none';
 }
-function unlockYear() {
-  if (!confirm('Change this student\'s year level? Their grade tabs may change.')) return;
+async function unlockYear() {
+  if (!(await appConfirm('Change this student\'s year level? Their grade tabs may change.'))) return;
   const sel = document.getElementById('yearSet'); if (sel) { sel.disabled = false; sel.focus(); }
   const eb = document.getElementById('yearEditBtn'); if (eb) eb.style.display = 'none';
 }
@@ -10939,6 +10947,34 @@ ${text}`
   }
 }
 
+// ── v3.22.24 · the app's own "Are you sure?" window (was the browser's confirm()) ───────────────────────
+// Resolves true or false. The button says what it does ("Delete", "Sign out" …). For anything that deletes or can't be undone the safe
+// button (Cancel) has the focus first. Escape, Cancel or a click outside the box answer no. Keyboard rules come from the helper below.
+function appConfirm(message, okLabel) {
+  return new Promise(resolve => {
+    const msg = String(message || '');
+    const verb = (msg.match(/^(Sign out|Delete|Remove|Restore|Replace|Change|Pause|Clear|Fix|Forget|Set|Email|Show)\b/) || [])[1];
+    const ok = okLabel || (verb === 'Email' ? 'Send' : verb === 'Show' ? 'Show it' : verb || 'OK');
+    const danger = /cannot be undone|^(Delete|Remove|Forget|Clear)\b/.test(msg);
+    const ov = document.createElement('div'); ov.className = 'modal-overlay app-confirm'; ov.style.display = 'flex';
+    const box = document.createElement('div'); box.className = 'modal-box'; box.setAttribute('role', 'alertdialog'); box.setAttribute('aria-modal', 'true');
+    const id = 'acMsg' + Date.now(); box.setAttribute('aria-labelledby', id);
+    const p = document.createElement('p'); p.id = id; p.className = 'ac-msg'; p.textContent = msg;
+    const row = document.createElement('div'); row.className = 'ac-row';
+    const no = document.createElement('button'); no.type = 'button'; no.className = 'ac-btn'; no.textContent = 'Cancel';
+    const yes = document.createElement('button'); yes.type = 'button'; yes.className = 'ac-btn ac-yes' + (danger ? ' ac-danger' : ''); yes.textContent = ok;
+    (danger ? no : yes).setAttribute('autofocus', '');
+    row.append(no, yes); box.append(p, row); ov.appendChild(box);
+    let done = false;
+    const finish = v => { if (done) return; done = true; document.removeEventListener('keydown', onKey, true); ov.remove(); resolve(v); };
+    const onKey = e => { if (e.key === 'Escape' && document.body.contains(ov)) { e.preventDefault(); e.stopPropagation(); finish(false); } };
+    no.onclick = () => finish(false); yes.onclick = () => finish(true);
+    ov.addEventListener('mousedown', e => { if (e.target === ov) finish(false); });
+    document.addEventListener('keydown', onKey, true);
+    document.body.appendChild(ov);
+  });
+}
+
 // ── v3.22.21 · pop-up windows: focus in, Tab stays inside, focus back ─────────────────────────────────
 // Every pop-up is a role="dialog" aria-modal="true" box. When one appears, focus moves into it; Tab and Shift+Tab go round inside it
 // (not to the page behind); Escape closes Polish and Admin like the others; when it goes, focus returns to what opened it.
@@ -10957,7 +10993,7 @@ function _dlgSync() {
     }
   }
   // dialogs that opened: move focus in
-  document.querySelectorAll('[role="dialog"][aria-modal="true"]').forEach(el => {
+  document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]').forEach(el => {
     if (!_dlgVisible(el) || _dlgStack.some(d => d.el === el)) return;
     const back = document.activeElement && document.activeElement !== document.body ? document.activeElement : null;
     _dlgStack.push({ el, back });
@@ -12356,9 +12392,9 @@ function renderSubjOpts(grid) {
       del.title = isMineSentence(_mk, s) ? 'Remove from my bank (every student)' : 'Remove this custom sentence';
       del.onmouseenter = () => del.style.color = 'var(--red)';
       del.onmouseleave = () => del.style.color = '';
-      del.onclick = () => {
+      del.onclick = async () => {
         const _m = (myBank[_mk] || []).find(x => x.text === s);
-        if (_m && !confirm('Remove this saved sentence from your bank for every student?')) return;
+        if (_m && !(await appConfirm('Remove this saved sentence from your bank for every student?'))) return;
         if ((sel[currentTab] || []).includes(s)) toggleSubjOpt(currentTab, s);   // takes it out of the draft and Review too
         if (_m) removeFromMyBank(_mk, _m.id);
         const _arr = cur()[customKey][currentTab], _i = _arr ? _arr.indexOf(s) : -1;
@@ -12507,11 +12543,11 @@ function toggleCustomOpt(cat, idx) {
   render();
 }
 
-function deleteCustomSentence(cat, idx) {
+async function deleteCustomSentence(cat, idx) {
   const key = '__custom__' + cat + '__' + idx;
   if (!cur().custom || !cur().custom[cat]) return;
   { const _t = cur().custom[cat][idx], _m = (myBank[cat] || []).find(x => x.text === _t);
-    if (_m) { if (!confirm('Remove this saved sentence from your bank for every student?')) return; removeFromMyBank(cat, _m.id); if (!cur().custom[cat] || cur().custom[cat][idx] !== _t) { render(); return; } } }
+    if (_m) { if (!(await appConfirm('Remove this saved sentence from your bank for every student?'))) return; removeFromMyBank(cat, _m.id); if (!cur().custom[cat] || cur().custom[cat][idx] !== _t) { render(); return; } } }
 
   // Remove from selected and ordered (and orderedAfterEdit), and out of a hand-edited draft
   if (cur().ordered.indexOf(key) !== -1) genRemoveKey(cat, key); else genInvalidate();
@@ -12667,9 +12703,9 @@ function switchStu(i) {
   if (currentView === 'publish') renderPublish();
   else render();
 }
-function removeStu(i) {
+async function removeStu(i) {
   const name = students[i].name || ('Student ' + (i + 1));
-  if (!confirm('Delete ' + name + '? This cannot be undone.')) return;
+  if (!(await appConfirm('Delete ' + name + '? This cannot be undone.'))) return;
   _releasePane();
   saveCur(); // ensure current student is saved before removing another
   students.splice(i, 1);
@@ -13006,7 +13042,7 @@ async function adminRefresh() {
 // because deleting it also removes the account itself.
 async function adminDeleteTeacher(t) {
   const list = t.classes.map(c => c.year + ': ' + c.students + ' student' + (c.students === 1 ? '' : 's')).join(', ');
-  if (!confirm('Delete "' + t.user + '" and every class they have saved (' + list + ')? This cannot be undone.')) return;
+  if (!(await appConfirm('Delete "' + t.user + '" and every class they have saved (' + list + ')? This cannot be undone.'))) return;
   let ok = true;
   for (const c of t.classes.slice().sort((a, b) => b.year - a.year)) {
     try {
@@ -13019,7 +13055,7 @@ async function adminDeleteTeacher(t) {
 }
 
 async function adminDeleteAccount(key, username) {
-  if (!confirm('Delete account "' + username + '"? This cannot be undone. Their session data will be permanently removed.')) return;
+  if (!(await appConfirm('Delete account "' + username + '"? This cannot be undone. Their session data will be permanently removed.'))) return;
   try {
     const res = await fetch(CLOUD_WORKER + '/admin/accounts/' + encodeURIComponent(key), {
       method: 'DELETE',
@@ -13203,9 +13239,9 @@ async function cloudCreateAccount() {
   }
 }
 
-function cloudSignOut() {
+async function cloudSignOut() {
   if (acctToken()) { acctSignOut(); return; }   // v3.20.0
-  if (!confirm('Sign out? Your session data stays safely in the cloud and will reload next time you sign in.')) return;
+  if (!(await appConfirm('Sign out? Your session data stays safely in the cloud and will reload next time you sign in.'))) return;
   setCloudUser('');
   setCloudPin('');
   _setSyncBase(null);   // v3.10.1: the next account starts clean
@@ -13535,7 +13571,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.23';
+const APP_VERSION = 'v3.22.24';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -14197,11 +14233,11 @@ function _isSubjKey(subj, k) {
   if (subj === 'maths') return /^math/.test(k) || k.indexOf('pubEditMaths') === 0;
   return _GENERAL_KEYS.has(k) || k.indexOf('pubEditGeneral') === 0;
 }
-function restoreHistorySubject(i, at, subj) {
+async function restoreHistorySubject(i, at, subj) {
   const stu = students[i]; if (!stu) return;
   const h = (_hist[stu.uid] || []).find(x => x.at === at); if (!h || !h.data) return;
   const L = { general: 'General', english: 'English', maths: 'Maths' }[subj]; if (!L) return;
-  if (!confirm('Restore only ' + stuLabel(stu, i) + '\u2019s ' + L + ' comment to ' + _histWhen(at) + '? Their other comments stay as they are. What you have now is kept in History first.')) return;
+  if (!(await appConfirm('Restore only ' + stuLabel(stu, i) + '\u2019s ' + L + ' comment to ' + _histWhen(at) + '? Their other comments stay as they are. What you have now is kept in History first.'))) return;
   saveCur();
   snapshotStudent(stu, 'Before restoring ' + L, true);
   Object.keys(stu).forEach(k => { if (_isSubjKey(subj, k)) delete stu[k]; });
@@ -14212,10 +14248,10 @@ function restoreHistorySubject(i, at, subj) {
   if (currentView === 'stats') renderStats();
   showToast('Restored ' + stuLabel(stu, i) + '\u2019s ' + L + ' comment to ' + _histWhen(at) + '.');
 }
-function restoreHistory(i, at) {
+async function restoreHistory(i, at) {
   const stu = students[i]; if (!stu) return;
   const h = (_hist[stu.uid] || []).find(x => x.at === at); if (!h) return;
-  if (!confirm('Restore ' + stuLabel(stu, i) + '\u2019s comments to ' + _histWhen(at) + '? What you have now is kept in History first.')) return;
+  if (!(await appConfirm('Restore ' + stuLabel(stu, i) + '\u2019s comments to ' + _histWhen(at) + '? What you have now is kept in History first.'))) return;
   saveCur();
   snapshotStudent(stu, 'Before restoring', true);
   const uid = stu.uid, keep = { name: stu.name, pronoun: stu.pronoun, year: stu.year, surname: stu.surname, rollClass: stu.rollClass, notes: stu.notes };
@@ -14301,7 +14337,7 @@ async function adminShowSuggestions(stay) {
   } catch (e) { wrap.innerHTML = '<div style="color:var(--red)">Could not load suggestions. Try again.</div>'; }
 }
 async function adminDeleteSuggestion(id) {
-  if (!confirm('Delete this suggestion?')) return;
+  if (!(await appConfirm('Delete this suggestion?'))) return;
   try { await fetch(CLOUD_WORKER + '/admin/feedback/' + id, { method: 'DELETE', headers: { 'X-Admin-Key': _adminKey } }); } catch (e) {}
   const wrap = document.getElementById('adminFbWrap'); wrap.style.display = 'none'; adminShowSuggestions();
 }
@@ -14551,13 +14587,13 @@ function openStartFrom() {
 }
 function closeStartFrom() { const ov = document.getElementById('sfOverlay'); if (ov) ov.remove(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('sfOverlay')) closeStartFrom(); });
-function startFromStudent(srcIdx) {
+async function startFromStudent(srcIdx) {
   const src = students[srcIdx], dst = cur(), subj = currentSubject;
   if (!src || !dst || src === dst) return;
   saveCur();
   const text = String(commentText(src, subj) || '');
   if (!text.trim()) { showToast('That comment is empty.'); return; }
-  if (subjState(dst, subj) !== 'none' && !confirm('Replace ' + stuLabel(dst, currentIdx) + '’s ' + { general: 'General', english: 'English', maths: 'Maths' }[subj] + ' comment with ' + stuLabel(src, srcIdx) + '’s? What is there now is kept in History.')) return;
+  if (subjState(dst, subj) !== 'none' && !(await appConfirm('Replace ' + stuLabel(dst, currentIdx) + '’s ' + { general: 'General', english: 'English', maths: 'Maths' }[subj] + ' comment with ' + stuLabel(src, srcIdx) + '’s? What is there now is kept in History.'))) return;
   snapshotStudent(dst, 'Before starting from ' + stuLabel(src, srcIdx), true);
   const undo = _cmtClone(dst);
   const conv = convertFromStudent(text, src, dst);
@@ -14741,7 +14777,7 @@ function adminPinForm(t, box) {
   box.querySelector('#admPinGo').onclick = async () => {
     const pin = box.querySelector('#admPin').value.trim().toLowerCase();
     if (pin.length < 4 || pin.length > 20 || /[:\s]/.test(pin)) { _admMsg('A PIN needs 4 to 20 letters or numbers, with no spaces.', 'err'); return; }
-    if (!confirm('Change ' + t.user + '’s PIN to ' + pin + '?')) return;
+    if (!(await appConfirm('Change ' + t.user + '’s PIN to ' + pin + '?'))) return;
     const r = await _adminCall('POST', '/admin/accounts/pin', { acct: t.acct, pin });
     if (r.status === 200) {
       await adminRefresh();
@@ -14750,7 +14786,7 @@ function adminPinForm(t, box) {
   };
 }
 async function adminSetPaused(path, body, who, paused) {
-  if (paused && !confirm('Pause ' + who + '? They can’t sync or use the AI features until you resume. Their work stays on their device.')) return;
+  if (paused && !(await appConfirm('Pause ' + who + '? They can’t sync or use the AI features until you resume. Their work stays on their device.'))) return;
   const r = await _adminCall('POST', path, Object.assign({}, body, { paused }));
   if (r.status === 200) {
     if (path.indexOf('/admin/users/') === 0) acctRenderUsers(); else await adminRefresh();
@@ -14775,7 +14811,7 @@ function adminRestoreClass(path, who, year) {
       let d = null; try { d = JSON.parse(text); } catch (e) {}
       if (!d || !Array.isArray(d.students)) { _admMsg('That file isn’t a class or a backup from Complete Comments.', 'err'); return; }
       const when = d.savedAt || d.exportedAt;
-      if (!confirm(`Replace ${who}’s ${year} class in the cloud with this file (${d.students.length} student${d.students.length === 1 ? '' : 's'}${when ? ', saved ' + new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''})?\n\nTheir devices take it in on their next sync. The class in the cloud now is kept for 30 days.`)) return;
+      if (!(await appConfirm(`Replace ${who}’s ${year} class in the cloud with this file (${d.students.length} student${d.students.length === 1 ? '' : 's'}${when ? ', saved ' + new Date(when).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }) : ''})?\n\nTheir devices take it in on their next sync. The class in the cloud now is kept for 30 days.`))) return;
       const r = await _adminCall('PUT', path, d);
       if (r.status === 200) { if (path.indexOf('/admin/users/') === 0) acctRenderUsers(); else await adminRefresh(); _admMsg(`Restored ${escHtml(who)}’s ${year} class (${r.json.students} students).`, 'ok'); }
       else _admMsg(escHtml(_admErr(r, 'The class couldn’t be restored.')), 'err');
@@ -14811,7 +14847,7 @@ async function renderAdminErrors(msg) {
       <div><button class="style-clear" data-err-del="${escHtml(x.fp)}">Clear</button></div></div>`).join('') : '<div class="lp-msg">No errors reported. \u{1F44D}</div>'}`;
   w.querySelectorAll('[data-err-del]').forEach(x => x.onclick = async () => { await _adminCall('DELETE', '/admin/errors/' + x.dataset.errDel); renderAdminErrors('Cleared.'); });
   const all = w.querySelector('[data-err-all]');
-  if (all) all.onclick = async () => { if (!confirm('Clear every error report?')) return; await _adminCall('DELETE', '/admin/errors'); renderAdminErrors('Cleared.'); };
+  if (all) all.onclick = async () => { if (!(await appConfirm('Clear every error report?'))) return; await _adminCall('DELETE', '/admin/errors'); renderAdminErrors('Cleared.'); };
 }
 async function renderAdminNotice(msg, kind) {
   const w = document.getElementById('admNotice'); if (!w) return;
@@ -14834,7 +14870,7 @@ async function renderAdminNotice(msg, kind) {
   w.querySelector('[data-nt-go]').onclick = async () => {
     const v = val();
     if (!v.text) { renderAdminNotice('Write the message first.', 'err'); return; }
-    if (!confirm('Show this to every teacher?\n\n' + v.text)) return;
+    if (!(await appConfirm('Show this to every teacher?\n\n' + v.text))) return;
     const x = await _adminCall('PUT', '/admin/notice', v);
     renderAdminNotice(x.status === 200 ? 'Published.' : (x.json.error || 'Couldn’t publish it.'), x.status === 200 ? 'ok' : 'err');
   };
@@ -15403,7 +15439,7 @@ async function acctSignedIn(token, email, opts) {
 }
 // Signing out saves first, then clears the class from this computer (D5). If the save fails, nothing is cleared.
 async function acctSignOut() {
-  if (!confirm('Sign out? Your class is saved to your account, then removed from this computer.')) return;
+  if (!(await appConfirm('Sign out? Your class is saved to your account, then removed from this computer.'))) return;
   try { saveCur(); } catch (e) {}
   if (_stateLoaded) { try { await cloudSave(false); } catch (e) {} }
   if (_dirtySince !== null) { _lpSay('Your latest changes haven’t reached your account yet, so you’re still signed in. Check your internet connection and try again.', 'err'); toggleSettings('account'); return; }
@@ -15485,13 +15521,13 @@ async function acctRenderUsers(msg, kind) {
   w.querySelectorAll('[data-acrs]').forEach(b => b.onclick = () => { const [id, y] = b.dataset.acrs.split('|'); const u = users.find(x => x.id === id); adminRestoreClass('/admin/users/' + id + '/class/' + y, u.email, y); });
   w.querySelectorAll('[data-acreset]').forEach(b => b.onclick = async () => {
     const u = users.find(x => x.id === b.dataset.acreset);
-    if (!confirm('Email ' + u.email + ' a link to set a new password? You never see or set their password.')) return;
+    if (!(await appConfirm('Email ' + u.email + ' a link to set a new password? You never see or set their password.'))) return;
     const x = await _adminCall('POST', '/admin/users/' + u.id + '/reset');
     acctRenderUsers(x.status === 200 ? 'Reset link sent to ' + u.email + '.' : (x.json.error || 'Couldn’t send it.'), x.status === 200 ? 'ok' : 'err');
   });
   w.querySelectorAll('[data-acdel]').forEach(b => b.onclick = async () => {
     const u = users.find(x => x.id === b.dataset.acdel);
-    if (!confirm('Delete ' + u.email + ' and every class they have saved? This cannot be undone.')) return;
+    if (!(await appConfirm('Delete ' + u.email + ' and every class they have saved? This cannot be undone.'))) return;
     const x = await _adminCall('DELETE', '/admin/users/' + u.id);
     acctRenderUsers(x.status === 200 ? u.email + ' deleted.' : (x.json.error || 'Couldn’t delete it.'), x.status === 200 ? 'ok' : 'err');
   });
@@ -16019,7 +16055,7 @@ function _fcApply(list) {
   _fc.msg = n ? `Fixed ${n} sentence${n === 1 ? '' : 's'}.` + (miss ? ` ${miss} could not be found, so open ${miss === 1 ? 'it' : 'them'} instead.` : '') : 'Nothing could be fixed automatically. Use Open instead.';
   renderFinalCheck();
 }
-function fcClick(ev) {
+async function fcClick(ev) {
   const b = ev.target.closest('[data-fc]'); if (!b) return;
   const act = b.dataset.fc, k = b.dataset.k;
   const it = k ? _fc.items.concat(_ai.items).find(x => x.key === k) : null;
@@ -16031,8 +16067,8 @@ function fcClick(ev) {
   if (act === 'ignore' && it) { _fc.ignored.add(k); renderFinalCheck(); return; }
   if (act === 'open' && it) { openFromBoard(it.stuIdx); if (currentSubject !== it.subj) setSubject(it.subj); setView('publish'); return; }
   if (act === 'fix' && it && it.fixed && !it.ai) { _fcApply([it]); return; }
-  if (act === 'allpron') { if (confirm('Fix every pronoun listed? Each change keeps the rest of the sentence as it is.')) _fcApply(_fc.items.filter(x => !_fc.ignored.has(x.key) && x.kinds.includes('pronoun') && x.fixed && !x.partial)); return; }
-  if (act === 'allsp') { if (confirm('Fix all the spacing listed?')) _fcApply(_fc.items.filter(x => !_fc.ignored.has(x.key) && x.kinds.length === 1 && x.kinds[0] === 'spacing' && x.fixed)); return; }
+  if (act === 'allpron') { if ((await appConfirm('Fix every pronoun listed? Each change keeps the rest of the sentence as it is.'))) _fcApply(_fc.items.filter(x => !_fc.ignored.has(x.key) && x.kinds.includes('pronoun') && x.fixed && !x.partial)); return; }
+  if (act === 'allsp') { if ((await appConfirm('Fix all the spacing listed?'))) _fcApply(_fc.items.filter(x => !_fc.ignored.has(x.key) && x.kinds.length === 1 && x.kinds[0] === 'spacing' && x.fixed)); return; }
 }
 
 
@@ -17630,8 +17666,8 @@ function renderStyleSettings() {
   }
   box.innerHTML = h;
 }
-function clearStyleMemory() {
-  if (!confirm('Forget all the word swaps learned so far?')) return;
+async function clearStyleMemory() {
+  if (!(await appConfirm('Forget all the word swaps learned so far?'))) return;
   styleMemory = { v: 1, pairs: {}, blocked: {} };
   styleMemoryChanged();
   renderStyleSettings();
@@ -18695,7 +18731,7 @@ function onGradeYear(i, v) {
   autoSave(); try { renderClassRail(); } catch (e) {}
 }
 // v3.14.1: one choice for every student; a student who already had something different is changed too, after a check
-function fillClassGrade(k, sel) {
+async function fillClassGrade(k, sel) {
   const v = sel.value; sel.value = '';
   if (!v) return;
   const val = v === '-' ? '' : v;
@@ -18703,7 +18739,7 @@ function fillClassGrade(k, sel) {
   const now = s => k === 'general' ? (s.generalLevel || '') : k === 'year' ? String(s.year || '') : getStuGrade(s, k);
   const differ = students.filter(s => now(s) && now(s) !== val).length;
   const what = val ? (k === 'general' ? GEN_LEVEL_LABEL[val] : k === 'year' ? (val === 'K' ? 'Kindergarten' : 'Year ' + val) : val) : 'blank';
-  if (differ && !confirm(`Set ${name} to ${what} for all ${students.length} students? ${differ} already ${differ === 1 ? 'has' : 'have'} something different, and will change too.`)) return;
+  if (differ && !(await appConfirm(`Set ${name} to ${what} for all ${students.length} students? ${differ} already ${differ === 1 ? 'has' : 'have'} something different, and will change too.`))) return;
   saveCur();
   students.forEach(s => {
     if (k === 'general') { if (val) s.generalLevel = val; else delete s.generalLevel; }

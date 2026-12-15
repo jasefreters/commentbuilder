@@ -23,7 +23,7 @@ test('one row per teacher; same username with a different PIN stays a separate t
       if (init && init.method === 'DELETE') { deleted.push(url.split('/').pop()); return new Response('{"ok":true}', { status: 200 }); }
       return new Response(JSON.stringify(LIST), { status: 200 });
     };
-    window.confirm = () => true;
+    window.appConfirm = async () => true;   /* v3.22.24 */
     _adminAuthed = true; _adminKey = 'k';
     document.getElementById('adminOverlay').style.display = 'flex';
     await adminRefresh();
@@ -54,7 +54,7 @@ test('deleting a teacher removes later years first, the 2026 class last; one yea
       if (init && init.method === 'DELETE') { deleted.push(url.split('/').pop()); return new Response('{"ok":true}', { status: 200 }); }
       return new Response(JSON.stringify(LIST), { status: 200 });
     };
-    window.confirm = () => true;
+    window.appConfirm = async () => true;   /* v3.22.24 */
     localStorage.setItem('rcb_cloud_user', 'nobody');
     _adminAuthed = true; _adminKey = 'k';
     await adminRefresh();
