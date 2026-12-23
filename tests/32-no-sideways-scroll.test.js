@@ -9,7 +9,7 @@ after(closeBrowser);
 const WIDTHS = [701, 768, 820, 1024, 1180, 1280, 1366, 1440];
 const PHONE = [320, 360, 390, 430];   // the landing page works on phones too (v3.21.0: the longer name)
 
-for (const [file, widths] of [['report-comment-builder.html', WIDTHS], ['demo.html', WIDTHS], ['index.html', PHONE.concat(WIDTHS)]]) {
+for (const [file, widths] of [['report-comment-builder.html', WIDTHS], ['demo.html', WIDTHS], ['index.html', PHONE.concat(WIDTHS)], ['privacy.html', PHONE.concat(WIDTHS)]]) {
   test(file + ' has no sideways scroll at tablet and desktop widths', async () => {
     const ctx = await (await browser()).newContext();
     await ctx.route(/^https?:\/\//, r => r.abort());

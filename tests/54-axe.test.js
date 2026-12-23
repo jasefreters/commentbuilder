@@ -56,7 +56,7 @@ test('every Settings tab', async () => {
 
 test('the landing page and the demo', async () => {
   const b = await browser(), found = {};
-  for (const f of ['index.html', 'demo.html']) {
+  for (const f of ['index.html', 'privacy.html', 'demo.html']) {
     for (const dark of [false, true]) {
       const ctx = await b.newContext({ colorScheme: dark ? 'dark' : 'light' });
       await ctx.route(/^https?:\/\//, r => r.abort());

@@ -10,7 +10,7 @@ const robotsMeta = html => (/<meta name="robots" content="([^"]*)">/.exec(html) 
 test('app is noindex, landing and demo say noai', () => {
   const app = robotsMeta(read('report-comment-builder.html'));
   for (const w of ['noindex', 'nofollow', 'noai']) assert.ok(app.includes(w), 'app robots meta lacks ' + w);
-  for (const f of ['index.html', 'demo.html']) {
+  for (const f of ['index.html', 'privacy.html', 'demo.html']) {
     const m = robotsMeta(read(f));
     assert.ok(m.includes('noai'), f + ' lacks noai');
     assert.ok(!m.includes('noindex'), f + ' should stay findable in search');
