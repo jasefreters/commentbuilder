@@ -26,10 +26,11 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
-// Version 2026-12-27 (app v3.22.29): account clean-up (D9). Teachers can download everything and delete their own account.
+// Version 2026-12-29 (app v3.22.31): account clean-up (D9). Teachers can download everything and delete their own account.
 // Unused accounts: a reminder email after 12 months, deletion at 18 (only after a reminder was sent at least 30 days
 // earlier). Runs from a Cron Trigger (Cloudflare → Worker → Settings → Triggers, e.g. weekly) only when CLEANUP = "on";
 // /admin/housekeeping shows what it would do. Lifetime and paid accounts are never deleted by it.
+// Version 2026-12-28: a full refund in Stripe ends the pass it bought (webhook event charge.refunded).
 // Version 2026-12-26 (app v3.22.28): Stripe Checkout for semester and year passes, off until every STRIPE_ setting is in.
 // Version 2026-12-25 (app v3.22.27): PRICES setting. Off = free launch: no trial clock, no prices; a teacher who joins
 // during it gets the 7-day trial from the first time they come back after PRICES goes on.
@@ -272,7 +273,7 @@ function nextMonthStart() {
 //   STRIPE_SECRET_KEY      (secret) sk_test_… or sk_live_…   ┐ payments are on only when PRICES is on and all four
 //   STRIPE_WEBHOOK_SECRET  (secret) whsec_… from the webhook  │ are set. Until then "Choose a pass" offers codes only.
 //   STRIPE_PRICE_SEMESTER  price_… for the A$29 Semester pass │ Webhook: https://<this worker>/pay/webhook,
-//   STRIPE_PRICE_YEAR      price_… for the A$49 Year pass     ┘ event checkout.session.completed
+//   STRIPE_PRICE_YEAR      price_… for the A$49 Year pass     ┘ events checkout.session.completed and charge.refunded
 
 // Password scrambling rounds. Kept low so sign-in fits the free plan's 10 ms of computer time a request.
 // Raise this (to 100,000, the most Workers allows) once on Workers Paid: each password records its own rounds,
@@ -377,6 +378,7 @@ async function stripeWebhook(request, env, reply) {
   if (!(await stripeSigned(env.STRIPE_WEBHOOK_SECRET, request.headers.get('Stripe-Signature'), raw, Math.floor(Date.now() / 1000)))) return reply({ error: 'Bad signature' }, 400);
   let ev; try { ev = JSON.parse(raw); } catch { return reply({ error: 'Invalid JSON' }, 400); }
   const o = ev && ev.data && ev.data.object;
+  if (ev.type === 'charge.refunded' && o) return stripeRefund(KV, o, reply);
   if (ev.type !== 'checkout.session.completed' || !o || o.payment_status !== 'paid') return reply({ received: true });
   const doneKey = 'paid:' + o.id;
   if (await KV.get(doneKey)) return reply({ received: true, repeat: true });   // Stripe can send the same event twice
@@ -395,8 +397,30 @@ async function stripeWebhook(request, env, reply) {
     return reply({ received: true });
   }
   await putUser(KV, g.user);
-  await KV.put(doneKey, JSON.stringify({ ...rec, until: g.user.until }));
+  // how much time this payment added, so a full refund can take exactly that away (even after a later purchase)
+  const added = g.user.until && g.user.until > Math.max(user.until || 0, Date.now()) ? g.user.until - Math.max(user.until || 0, Date.now()) : 0;
+  await KV.put(doneKey, JSON.stringify({ ...rec, until: g.user.until, added, prevPlan: user.plan || null }));
+  if (o.payment_intent) await KV.put('pi:' + o.payment_intent, o.id);
   await audit(KV, 'pass paid', user.email, kind + ' ' + ((o.amount_total || 0) / 100).toFixed(2) + ' ' + String(o.currency || '').toUpperCase());
+  return reply({ received: true });
+}
+
+// A full refund (Jason refunds in the Stripe dashboard) ends the pass that payment bought: the time it added is taken off.
+// Partial refunds change nothing. Each payment is refunded once.
+async function stripeRefund(KV, ch, reply) {
+  if (!ch.refunded || !ch.payment_intent) return reply({ received: true });
+  const sid = await KV.get('pi:' + ch.payment_intent);
+  const rec = sid && await KV.get('paid:' + sid, 'json');
+  if (!rec || rec.refunded) return reply({ received: true, repeat: !!(rec && rec.refunded) });
+  const user = await getUser(KV, rec.uid);
+  if (user && user.plan !== 'lifetime' && rec.added) {
+    user.until = Math.max(0, (user.until || 0) - rec.added);
+    // nothing bought since: back to the plan it was before (the trial's own end date, or an earlier pass)
+    if (user.until <= rec.until - rec.added && rec.prevPlan && ['trial', 'semester', 'year'].includes(rec.prevPlan)) user.plan = rec.prevPlan;
+    await putUser(KV, user);
+  }
+  await KV.put('paid:' + sid, JSON.stringify({ ...rec, refunded: Date.now() }));
+  await audit(KV, 'pass refunded', user ? user.email : rec.uid, rec.kind);
   return reply({ received: true });
 }
 
