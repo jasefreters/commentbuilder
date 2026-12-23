@@ -1500,7 +1500,7 @@
   "strand": "Literacy",
   "subStrand": "LY-P",
   "subKey": "LY-P",
-  "text": "Use short and common long vowels, consonant blends and digraphs to write and blend words; read consonant clusters and silent letters in words of one or more syllables, including compound words"
+  "text": "Read and write words of one or more syllables using consonant clusters and silent letters, including compound words"
  },
  {
   "id": "AC9E3LY09",
@@ -1699,5 +1699,221 @@
   "subStrand": "LY-P",
   "subKey": "LY-P",
   "text": "Recognise and use grammatical morphemes to create word families"
+ },
+ {
+  "id": "AC9E7LA01",
+  "code": "AC9E7LA01",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for interacting with others",
+  "subKey": "LA-I",
+  "text": "Understand how language expresses and creates personal and social identities"
+ },
+ {
+  "id": "AC9E7LA02",
+  "code": "AC9E7LA02",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for interacting with others",
+  "subKey": "LA-I",
+  "text": "Recognise language used to evaluate texts and support evaluations with evidence from the text"
+ },
+ {
+  "id": "AC9E7LA03",
+  "code": "AC9E7LA03",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Text structure and organisation",
+  "subKey": "LA-T",
+  "text": "Describe how text structures and language features vary with purpose, including in multimodal texts"
+ },
+ {
+  "id": "AC9E7LA04",
+  "code": "AC9E7LA04",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Text structure and organisation",
+  "subKey": "LA-T",
+  "text": "Use overviews and opening and closing paragraphs as signposts that make texts cohesive"
+ },
+ {
+  "id": "AC9E7LA05",
+  "code": "AC9E7LA05",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for expressing and developing ideas",
+  "subKey": "LA-E",
+  "text": "Use complex and compound-complex sentences to elaborate, extend and explain ideas"
+ },
+ {
+  "id": "AC9E7LA06",
+  "code": "AC9E7LA06",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for expressing and developing ideas",
+  "subKey": "LA-E",
+  "text": "Keep verb tense consistent so sentences are clear"
+ },
+ {
+  "id": "AC9E7LA07",
+  "code": "AC9E7LA07",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for expressing and developing ideas",
+  "subKey": "LA-IM",
+  "text": "Understand how vectors, angle and social distance create perspective in images"
+ },
+ {
+  "id": "AC9E7LA08",
+  "code": "AC9E7LA08",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for expressing and developing ideas",
+  "subKey": "LA-V",
+  "text": "Build specialist knowledge through vocabulary, including words with everyday and technical meanings"
+ },
+ {
+  "id": "AC9E7LA09",
+  "code": "AC9E7LA09",
+  "year": 7,
+  "strand": "Language",
+  "subStrand": "Language for expressing and developing ideas",
+  "subKey": "LA-P",
+  "text": "Use colons and brackets to support meaning"
+ },
+ {
+  "id": "AC9E7LE01",
+  "code": "AC9E7LE01",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-C",
+  "subKey": "LE-C",
+  "text": "Explore ideas, viewpoints, characters, events and issues in texts from different historical and cultural contexts"
+ },
+ {
+  "id": "AC9E7LE02",
+  "code": "AC9E7LE02",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-R",
+  "subKey": "LE-R",
+  "text": "Form and justify opinions about characters, settings and events, and compare them with others' views"
+ },
+ {
+  "id": "AC9E7LE03",
+  "code": "AC9E7LE03",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-R",
+  "subKey": "LE-R",
+  "text": "Explain how devices such as dialogue and images build character and shape emotions and opinions"
+ },
+ {
+  "id": "AC9E7LE04",
+  "code": "AC9E7LE04",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-R",
+  "subKey": "LE-R",
+  "text": "Discuss the aesthetic and social value of literary texts using suitable terms"
+ },
+ {
+  "id": "AC9E7LE05",
+  "code": "AC9E7LE05",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-X",
+  "subKey": "LE-X",
+  "text": "Explain how characters, settings and events work together to create meaning in narratives"
+ },
+ {
+  "id": "AC9E7LE06",
+  "code": "AC9E7LE06",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-X",
+  "subKey": "LE-X",
+  "text": "Explain how literary devices create layers of meaning, including in poetry"
+ },
+ {
+  "id": "AC9E7LE07",
+  "code": "AC9E7LE07",
+  "year": 7,
+  "strand": "Literature",
+  "subStrand": "LE-CR",
+  "subKey": "LE-CR",
+  "text": "Create and edit literary texts that experiment with language features and literary devices"
+ },
+ {
+  "id": "AC9E7LY01",
+  "code": "AC9E7LY01",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-T",
+  "subKey": "LY-T",
+  "text": "Explain how technology affects the way texts, including media texts, are read, created and responded to"
+ },
+ {
+  "id": "AC9E7LY02",
+  "code": "AC9E7LY02",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-I",
+  "subKey": "LY-I",
+  "text": "Use interaction skills to discuss and present ideas, and evaluate features of spoken texts"
+ },
+ {
+  "id": "AC9E7LY03",
+  "code": "AC9E7LY03",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-A",
+  "subKey": "LY-A",
+  "text": "Analyse how language features shape meaning and vary with audience and purpose"
+ },
+ {
+  "id": "AC9E7LY04",
+  "code": "AC9E7LY04",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-A",
+  "subKey": "LY-A",
+  "text": "Explain ways of structuring ideas, such as taxonomies, cause and effect, extended metaphors and chronology"
+ },
+ {
+  "id": "AC9E7LY05",
+  "code": "AC9E7LY05",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-A",
+  "subKey": "LY-A",
+  "text": "Use comprehension strategies to analyse and summarise information and ideas"
+ },
+ {
+  "id": "AC9E7LY06",
+  "code": "AC9E7LY06",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-C",
+  "subKey": "LY-C",
+  "text": "Plan, create, edit and publish written and multimodal texts for a range of purposes"
+ },
+ {
+  "id": "AC9E7LY07",
+  "code": "AC9E7LY07",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-C",
+  "subKey": "LY-C",
+  "text": "Plan, rehearse and deliver presentations, using voice features such as volume, tone, pitch and pace"
+ },
+ {
+  "id": "AC9E7LY08",
+  "code": "AC9E7LY08",
+  "year": 7,
+  "strand": "Literacy",
+  "subStrand": "LY-P",
+  "subKey": "LY-P",
+  "text": "Use spelling rules and word origins, such as Greek and Latin roots, prefixes and suffixes, to learn new words"
  }
 ]

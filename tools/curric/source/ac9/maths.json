@@ -1110,5 +1110,245 @@
   "strand": "Probability",
   "subStrand": "Probability",
   "text": "Run repeated experiments and simulations with increasing trials using digital tools; compare with expected results and discuss how more trials affect variation"
+ },
+ {
+  "id": "AC9M7N01",
+  "code": "AC9M7N01",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Relate perfect squares to square roots and use them to solve problems"
+ },
+ {
+  "id": "AC9M7N02",
+  "code": "AC9M7N02",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Write natural numbers as products of prime powers using exponent notation"
+ },
+ {
+  "id": "AC9M7N03",
+  "code": "AC9M7N03",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Write natural numbers in expanded form using place value and powers of 10"
+ },
+ {
+  "id": "AC9M7N04",
+  "code": "AC9M7N04",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Find equivalent forms of rational numbers and represent them on a number line"
+ },
+ {
+  "id": "AC9M7N05",
+  "code": "AC9M7N05",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Round decimals to a suitable accuracy and use estimation to check answers"
+ },
+ {
+  "id": "AC9M7N06",
+  "code": "AC9M7N06",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Use the four operations with positive fractions, decimals and percentages efficiently"
+ },
+ {
+  "id": "AC9M7N07",
+  "code": "AC9M7N07",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Compare and order integers, and solve problems adding and subtracting them"
+ },
+ {
+  "id": "AC9M7N08",
+  "code": "AC9M7N08",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Recognise, represent and solve problems involving ratios"
+ },
+ {
+  "id": "AC9M7N09",
+  "code": "AC9M7N09",
+  "year": 7,
+  "strand": "Number",
+  "subStrand": "Number",
+  "text": "Model practical problems with rational numbers and percentages, including financial contexts"
+ },
+ {
+  "id": "AC9M7A01",
+  "code": "AC9M7A01",
+  "year": 7,
+  "strand": "Algebra",
+  "subStrand": "Algebra",
+  "text": "Use variables to write everyday formulas and substitute values to find unknowns"
+ },
+ {
+  "id": "AC9M7A02",
+  "code": "AC9M7A02",
+  "year": 7,
+  "strand": "Algebra",
+  "subStrand": "Algebra",
+  "text": "Create algebraic expressions from constants, variables, operations and brackets"
+ },
+ {
+  "id": "AC9M7A03",
+  "code": "AC9M7A03",
+  "year": 7,
+  "strand": "Algebra",
+  "subStrand": "Algebra",
+  "text": "Solve one-variable linear equations with natural number solutions and check them"
+ },
+ {
+  "id": "AC9M7A04",
+  "code": "AC9M7A04",
+  "year": 7,
+  "strand": "Algebra",
+  "subStrand": "Algebra",
+  "text": "Describe relationships between variables shown in graphs of functions from data"
+ },
+ {
+  "id": "AC9M7A05",
+  "code": "AC9M7A05",
+  "year": 7,
+  "strand": "Algebra",
+  "subStrand": "Algebra",
+  "text": "Make tables of values from growing patterns or rules and plot them on a Cartesian plane"
+ },
+ {
+  "id": "AC9M7A06",
+  "code": "AC9M7A06",
+  "year": 7,
+  "strand": "Algebra",
+  "subStrand": "Algebra",
+  "text": "Rearrange formulas with several variables using digital tools and explore the effect of changing values"
+ },
+ {
+  "id": "AC9M7M01",
+  "code": "AC9M7M01",
+  "year": 7,
+  "strand": "Measurement",
+  "subStrand": "Measurement",
+  "text": "Solve problems about the area of triangles and parallelograms using formulas and suitable units"
+ },
+ {
+  "id": "AC9M7M02",
+  "code": "AC9M7M02",
+  "year": 7,
+  "strand": "Measurement",
+  "subStrand": "Measurement",
+  "text": "Solve problems about the volume of right prisms, such as rectangular and triangular prisms"
+ },
+ {
+  "id": "AC9M7M03",
+  "code": "AC9M7M03",
+  "year": 7,
+  "strand": "Measurement",
+  "subStrand": "Measurement",
+  "text": "Describe how pi relates to the circumference, radius and diameter of a circle"
+ },
+ {
+  "id": "AC9M7M04",
+  "code": "AC9M7M04",
+  "year": 7,
+  "strand": "Measurement",
+  "subStrand": "Measurement",
+  "text": "Identify and use angle relationships formed when parallel lines are cut by a transversal"
+ },
+ {
+  "id": "AC9M7M05",
+  "code": "AC9M7M05",
+  "year": 7,
+  "strand": "Measurement",
+  "subStrand": "Measurement",
+  "text": "Show that the angles in a triangle add to 180 degrees and apply this to other shapes"
+ },
+ {
+  "id": "AC9M7M06",
+  "code": "AC9M7M06",
+  "year": 7,
+  "strand": "Measurement",
+  "subStrand": "Measurement",
+  "text": "Model practical problems involving ratios and justify the representations chosen"
+ },
+ {
+  "id": "AC9M7SP01",
+  "code": "AC9M7SP01",
+  "year": 7,
+  "strand": "Space",
+  "subStrand": "Space",
+  "text": "Represent three-dimensional objects in two dimensions in different ways and reason about each way"
+ },
+ {
+  "id": "AC9M7SP02",
+  "code": "AC9M7SP02",
+  "year": 7,
+  "strand": "Space",
+  "subStrand": "Space",
+  "text": "Classify triangles, quadrilaterals and other polygons by their side and angle properties"
+ },
+ {
+  "id": "AC9M7SP03",
+  "code": "AC9M7SP03",
+  "year": 7,
+  "strand": "Space",
+  "subStrand": "Space",
+  "text": "Describe translations, reflections and rotations of points on the Cartesian plane"
+ },
+ {
+  "id": "AC9M7SP04",
+  "code": "AC9M7SP04",
+  "year": 7,
+  "strand": "Space",
+  "subStrand": "Space",
+  "text": "Design algorithms with steps and decisions that sort shapes by their attributes"
+ },
+ {
+  "id": "AC9M7ST01",
+  "code": "AC9M7ST01",
+  "year": 7,
+  "strand": "Statistics",
+  "subStrand": "Statistics",
+  "text": "Find the range, median, mean and mode of numerical data and choose the most suitable measure"
+ },
+ {
+  "id": "AC9M7ST02",
+  "code": "AC9M7ST02",
+  "year": 7,
+  "strand": "Statistics",
+  "subStrand": "Statistics",
+  "text": "Create displays of numerical data, such as stem-and-leaf plots, and describe their distributions"
+ },
+ {
+  "id": "AC9M7ST03",
+  "code": "AC9M7ST03",
+  "year": 7,
+  "strand": "Statistics",
+  "subStrand": "Statistics",
+  "text": "Plan and carry out statistical investigations of discrete and continuous numerical data"
+ },
+ {
+  "id": "AC9M7P01",
+  "code": "AC9M7P01",
+  "year": 7,
+  "strand": "Probability",
+  "subStrand": "Probability",
+  "text": "List the sample space of single-stage events, assign probabilities and predict relative frequencies"
+ },
+ {
+  "id": "AC9M7P02",
+  "code": "AC9M7P02",
+  "year": 7,
+  "strand": "Probability",
+  "subStrand": "Probability",
+  "text": "Run chance experiments and simulations with digital tools, comparing predictions with results"
  }
 ]
