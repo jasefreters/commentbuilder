@@ -717,6 +717,13 @@
   .app-confirm .modal-box { max-width: 440px; padding: 20px 22px 16px; }
   .app-confirm .ac-msg { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--t0); white-space: pre-line; }
   .app-confirm .ac-row { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .class-paste .modal-box { max-width: 520px; width: calc(100vw - 32px); box-sizing: border-box; max-height: 90vh; overflow-y: auto; gap: 10px; }
+  .cp-title { margin: 0; font: 700 17px var(--font); color: var(--t0); }
+  .cp-help, .cp-note { margin: 0; font-size: 13px; color: var(--t1); line-height: 1.5; }
+  .cp-text { width: 100%; box-sizing: border-box; font: 15px/1.5 var(--font); padding: 8px 10px; border: 1px solid var(--border-h); border-radius: var(--r-sm); background: var(--bg-2); color: var(--t0); resize: vertical; }
+  .cp-fallback { font-size: 13px; color: var(--t1); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .cp-list { margin: 0; padding-left: 18px; font-size: 13px; color: var(--t0); max-height: 180px; overflow-y: auto; }
+  .cp-preview:empty { display: none; }
   .app-confirm .ac-btn { min-height: 36px; padding: 6px 16px; border-radius: var(--r-sm); border: 1px solid var(--border-h); background: var(--bg-1); color: var(--t0); font: 600 13px var(--font); cursor: pointer; }
   .app-confirm .ac-yes { background: var(--blue); border-color: var(--blue); color: #fff; }
   .app-confirm .ac-danger { background: var(--red); border-color: var(--red); color: #fff; }
@@ -1553,6 +1560,8 @@
   .lp-btn { font-family: var(--font); font-size: 13px; font-weight: 600; padding: 8px 14px; min-height: 36px; border-radius: var(--r-sm); border: 1px solid var(--border); background: var(--bg-3); color: var(--t0); cursor: pointer; }
   .lp-btn:hover { border-color: var(--border-h); }
   .lp-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .lp-btn.danger { border-color: var(--red); color: var(--red); }
+  .lp-danger { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--red); border-radius: 10px; display: flex; flex-direction: column; gap: 8px; }
   .lp-btn.google { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--bg-1); }
   .lp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .lp-row { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -1799,6 +1808,10 @@
           <select id="defaultYearSel" class="pron-sel" onchange="setDefaultYear(this.value)">
             <option value="">None (ask each time)</option><option value="K">Kindergarten</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option>
           </select>
+        </div>
+        <div class="settings-row">
+          <span class="settings-row-label">Paste a class list<span class="sw-help">Add a whole class at once: one student per line, with a pronoun and year if you like.</span></span>
+          <button class="settings-action-btn" onclick="openClassPaste()">Paste a list</button>
         </div>
         <div class="settings-row" id="defaultYearFillRow" style="display:none">
           <span class="settings-row-label"><span id="defaultYearFillText"></span></span>
@@ -12812,6 +12825,96 @@ function addStu(done) {
   if (dy) { _addStuNow(dy); if (done) done(); return; }
   openYearPicker(y => { _addStuNow(y); if (done) done(); });
 }
+// v3.22.30 · Paste a class list: one student per line, e.g. "Ava, she, 5" or "Sam	he	Year 4" (tabs from a spreadsheet work).
+// Words that are a pronoun or a year are read as such; everything else on the line is the name. Names already in the class
+// are skipped. A class with only one empty, untouched student has that student filled in with the first name.
+function _cpPronoun(t) {
+  t = t.toLowerCase().replace(/[.\s]/g, '');
+  if (/^(he|him|his|he\/him|boy|male|m)$/.test(t)) return 'he';
+  if (/^(she|her|hers|she\/her|girl|female|f)$/.test(t)) return 'she';
+  if (/^(they|them|their|they\/them)$/.test(t)) return 'they';
+  return null;
+}
+function _cpYear(t) {
+  t = t.toLowerCase().replace(/[.\s]/g, '');
+  if (/^(k|kindy|kinder|kindergarten|kindergarden|year0|yr0|y0)$/.test(t)) return 'K';
+  const m = /^(?:year|yr|y)?([1-6])$/.exec(t);
+  return m ? m[1] : null;
+}
+function parseClassList(text) {
+  const rows = [];
+  String(text || '').split(/\r?\n/).forEach(line => {
+    const parts = line.split(/\t|,|;/).map(x => x.trim()).filter(Boolean);
+    if (!parts.length) return;
+    let pronoun = null, year = null; const nameBits = [];
+    parts.forEach((p, i) => {
+      const pr = i ? _cpPronoun(p) : null, yr = i ? _cpYear(p) : null;
+      if (pr && !pronoun) pronoun = pr; else if (yr && !year) year = yr; else nameBits.push(p);
+    });
+    const name = nameBits.join(' ').replace(/\s+/g, ' ').slice(0, 60);
+    if (name) rows.push({ name, pronoun, year });
+  });
+  return rows;
+}
+function _cpPlan(text, fallbackPronoun) {
+  const have = new Set(students.map(st => (st.name || '').trim().toLowerCase()).filter(Boolean));
+  const seen = new Set(), add = [], skipped = [];
+  parseClassList(text).forEach(r => {
+    const k = r.name.toLowerCase();
+    if (have.has(k) || seen.has(k)) { skipped.push(r.name); return; }
+    seen.add(k); add.push({ ...r, pronoun: r.pronoun || fallbackPronoun, year: r.year || getDefaultYear() || '', guessed: !r.pronoun });
+  });
+  return { add: add.slice(0, 60), skipped, tooMany: add.length > 60 };
+}
+function openClassPaste() {
+  const ov = document.createElement('div'); ov.className = 'modal-overlay app-confirm class-paste'; ov.style.display = 'flex';
+  ov.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
+    <h2 id="cpTitle" class="cp-title">Paste a class list</h2>
+    <p class="cp-help">One student per line. Add a pronoun (he, she or they) and a year (K or 1 to 6) after the name if you like, separated by commas or copied straight from a spreadsheet. First names are enough.</p>
+    <textarea id="cpText" class="cp-text" rows="8" spellcheck="false" aria-label="Class list, one student per line" placeholder="Ava, she, 5\nSam, he, 5\nRiley, they, 4"></textarea>
+    <label class="cp-fallback">Students with no pronoun: <select id="cpPron" class="pron-sel"><option value="they">They / Their</option><option value="he">He / Him</option><option value="she">She / Her</option></select></label>
+    <div id="cpPreview" class="cp-preview" aria-live="polite"></div>
+    <div class="ac-row"><button type="button" class="ac-btn" id="cpNo">Cancel</button><button type="button" class="ac-btn ac-yes" id="cpYes" disabled>Add students</button></div>
+  </div>`;
+  const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+  const onKey = e => { if (e.key === 'Escape' && document.body.contains(ov)) { e.preventDefault(); e.stopPropagation(); close(); } };
+  const ta = ov.querySelector('#cpText'), pr = ov.querySelector('#cpPron'), pv = ov.querySelector('#cpPreview'), yes = ov.querySelector('#cpYes');
+  const yName = y => y === 'K' ? 'Kindergarten' : y ? 'Year ' + y : 'no year';
+  const paint = () => {
+    const plan = _cpPlan(ta.value, pr.value);
+    yes.disabled = !plan.add.length;
+    yes.textContent = plan.add.length === 1 ? 'Add 1 student' : 'Add ' + plan.add.length + ' students';
+    pv.innerHTML = (plan.add.length ? '<ul class="cp-list">' + plan.add.map(r => '<li><strong>' + escHtml(r.name) + '</strong> · ' + escHtml(r.pronoun) + (r.guessed ? ' <span class="cp-note">(not given)</span>' : '') + ' · ' + escHtml(yName(r.year)) + '</li>').join('') + '</ul>' : '')
+      + (plan.skipped.length ? '<p class="cp-note">Already in your class, so left out: ' + escHtml(plan.skipped.join(', ')) + '</p>' : '')
+      + (plan.tooMany ? '<p class="cp-note">Only the first 60 are added at once.</p>' : '');
+  };
+  ta.addEventListener('input', paint); pr.addEventListener('change', paint);
+  ov.querySelector('#cpNo').onclick = close;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  yes.onclick = () => { addClassList(_cpPlan(ta.value, pr.value).add); close(); };
+  document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(ov);
+  ta.focus();
+}
+function addClassList(rows) {
+  if (!rows || !rows.length) return 0;
+  saveCur();
+  const blank = students.length === 1 && !(students[0].name || '').trim() && !Object.keys(students[0].selected || {}).length && !(students[0].ordered || []).length;
+  const first = blank ? 0 : students.length;
+  rows.forEach((r, i) => {
+    if (i === 0 && blank) { const st = students[0]; if (!st.uid) st.uid = _newUid(); st.year = r.year || ''; st.name = r.name; st.pronoun = r.pronoun || 'they'; return; }   // fill the empty starter student
+    _addStuNow(r.year || '');
+    const st = students[students.length - 1];
+    st.name = r.name; st.pronoun = r.pronoun || 'they';
+  });
+  totalStudents = students.length;
+  currentIdx = first;
+  loadCur(); render(); updateProgress(); autoSave();
+  try { renderClassRail(); } catch (e) {}
+  try { paintDefaultYear(); } catch (e) {}
+  showToast(rows.length === 1 ? '1 student added' : rows.length + ' students added');
+  return rows.length;
+}
 // v3.22.8: "Year for new students", kept per class year on this device
 function getDefaultYear() { const v = lsGet(_yk('rcb_default_year'), ''); return /^(K|[1-6])$/.test(v) ? v : ''; }
 function setDefaultYear(v) { lsSet(_yk('rcb_default_year'), /^(K|[1-6])$/.test(v) ? v : ''); paintDefaultYear(); }
@@ -13751,7 +13854,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.31';
+const APP_VERSION = 'v3.22.32';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15210,7 +15313,13 @@ function renderLaunchPreview() {
         <div class="lp-row"><input id="lpCode" class="lp-input" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. RR7KQ2MX" onkeydown="if(event.key==='Enter')lpApplyCode()"><button type="button" class="lp-btn" style="flex:0 0 auto" onclick="lpApplyCode()">Apply</button></div>
         ${msg}
       </div>
-      ${live ? '' : `<div class="lp-tools"><button type="button" class="lp-link" onclick="lpEndTrialNow()">Preview: end the trial now</button><button type="button" class="lp-link" onclick="lpReset()">Preview: start again</button></div>`}`;
+      ${live ? `<div class="lp-form lp-data">
+        <div class="lp-lbl">Your data</div>
+        <div class="lp-row"><button type="button" class="lp-btn" onclick="acctExport()">Download everything</button><button type="button" class="lp-btn" onclick="_lpDeleting=!_lpDeleting;renderLaunchPreview()">Delete my account…</button></div>
+        ${_lpDeleting ? `<div class="lp-danger"><p class="lp-msg">This deletes your account and every class saved to it, for good. Download everything first if you might need it. To confirm, type your email address.</p>
+          <input id="lpDelEmail" class="lp-input" type="email" autocomplete="off" aria-label="Your email address, to confirm" placeholder="Your email address">
+          <div class="lp-row"><button type="button" class="lp-btn danger" onclick="acctDeleteAccount()">Delete my account</button><button type="button" class="lp-link" onclick="_lpDeleting=false;renderLaunchPreview()">Cancel</button></div></div>` : ''}
+      </div>` : `<div class="lp-tools"><button type="button" class="lp-link" onclick="lpEndTrialNow()">Preview: end the trial now</button><button type="button" class="lp-link" onclick="lpReset()">Preview: start again</button></div>`}`;
   } else if (_lpView === 'verify' && _lpPending) {
     h += `<div class="lp-form">
         <div class="lp-msg">We’ve sent a 6-digit code to <strong>${escHtml(_lpPending.email)}</strong>. Type it in to finish making your account.</div>
@@ -15713,6 +15822,25 @@ async function acctClearDevice() {
     await new Promise(res => { const tx = db.transaction(STORE, 'readwrite'); tx.objectStore(STORE).clear(); tx.oncomplete = res; tx.onerror = res; });
   } catch (e) {}
   _setSyncBase(null);
+}
+// v3.22.29 (D9): download everything saved to the account, or delete the account
+let _lpDeleting = false;
+async function acctExport() {
+  _lpSay('Getting your data…');
+  const r = await _acctCall('GET', '/account/export');
+  if (r.status !== 200) { _lpSay(r.json.error || 'Your data couldn’t be downloaded. Check your internet and try again.', 'err'); return; }
+  _download(new Blob([JSON.stringify(r.json, null, 2)], { type: 'application/json' }), 'complete-comments-my-data-' + new Date().toISOString().slice(0, 10) + '.json');
+  _lpSay('Downloaded: your account details and every saved class.', 'ok');
+}
+async function acctDeleteAccount() {
+  const email = ((document.getElementById('lpDelEmail') || {}).value || '').trim();
+  const mine = String((_acctMe && _acctMe.email) || acctEmail() || '').toLowerCase();
+  if (!email || email.toLowerCase() !== mine) { _lpSay('Type the email address on your account to confirm.', 'err'); return; }
+  const r = await _acctCall('POST', '/account/delete', { email });
+  if (r.status !== 200) { _lpSay(r.json.error || 'Your account couldn’t be deleted. Check your internet and try again.', 'err'); return; }
+  _lpDeleting = false;
+  await acctClearDevice();
+  window.location.replace('https://jasefreters.github.io/commentbuilder/index.html?deleted=1');
 }
 async function acctForgot() {
   const email = ((document.getElementById('lpForgotEmail') || {}).value || '').trim().toLowerCase();
