@@ -185,10 +185,12 @@ test('free launch: a PIN teacher is told their PIN still works, with the PIN end
   const t = await page.textContent('#lpAccount');
   assert.match(t, /Your PIN still works/); assert.match(t, /30 June 2027/);
   assert.ok(!/Add your email and a password/.test(t));
-  await page.reload();
-  await page.waitForFunction(() => typeof _stateLoaded !== 'undefined' && _stateLoaded && acctLive(), null, { timeout: 15000 });
-  await new Promise(r => setTimeout(r, 500));
-  assert.ok(!/sign in with Google\. Your PIN still works/.test(await page.evaluate(() => document.getElementById('toast').textContent)), 'not again the same week');
+  // The app checks again (as on the next visit; a reload isn't used because file:// pages may lose saved settings)
+  await page.evaluate(async () => { document.getElementById('toast').textContent = ''; await acctLoadConfig(); });
+  await new Promise(r => setTimeout(r, 300));
+  assert.strictEqual(await page.evaluate(() => document.getElementById('toast').textContent), '', 'not again the same week');
+  await page.evaluate(async () => { localStorage.setItem('rcb_google_note', String(Date.now() - 8 * 86400000)); await acctLoadConfig(); });
+  await until(page, () => /sign in with Google\. Your PIN still works/.test(document.getElementById('toast').textContent));   // a week later it comes back
   assert.deepStrictEqual(page.errors, []);
   await page.context().close();
 });
