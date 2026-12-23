@@ -316,7 +316,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes whole numbers as products of prime factors, using powers such as 2³.",
+   "newText": "{{S}} breaks numbers down into prime numbers multiplied together, such as 12 = 2 × 2 × 3.",
    "year": [
     "7"
    ],
@@ -328,7 +328,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes large numbers in expanded form using place value and powers of 10.",
+   "newText": "{{S}} writes large numbers in expanded form using place value.",
    "year": [
     "7"
    ],
@@ -352,7 +352,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} rounds decimals sensibly and uses estimates to check {{pos}} answers.",
+   "newText": "{{S}} rounds decimals sensibly and uses estimation to check {{pos}} answers.",
    "year": [
     "7"
    ],
@@ -364,7 +364,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how one value changes as another changes when reading graphs made from data.",
+   "newText": "{{S}} describes what a graph shows about how one thing changes as another changes.",
    "year": [
     "7"
    ],
@@ -376,7 +376,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses digital tools to rearrange formulas and sees what happens when values change.",
+   "newText": "{{S}} uses a spreadsheet to see how changing one number in a formula changes the answer.",
    "year": [
     "7"
    ],
@@ -388,7 +388,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses formulas to find the area of triangles and parallelograms in real problems.",
+   "newText": "{{S}} uses formulas to find the area of triangles and parallelograms.",
    "year": [
     "7"
    ],
@@ -400,7 +400,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} finds the volume of rectangular and triangular prisms to solve problems.",
+   "newText": "{{S}} finds the volume of rectangular and triangular prisms.",
    "year": [
     "7"
    ],
@@ -412,7 +412,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses ratios to solve practical problems and explains why {{s}} chose {{pos}} method.",
+   "newText": "{{S}} uses ratios, such as 2 to 3, to solve everyday problems.",
    "year": [
     "7"
    ],
@@ -448,7 +448,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} lists all possible outcomes of an event and uses them to work out probabilities.",
+   "newText": "{{S}} lists all possible outcomes of an event and uses them to work out the chance of each.",
    "year": [
     "7"
    ],
@@ -460,7 +460,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} runs chance experiments and simulations and compares the results with {{pos}} predictions.",
+   "newText": "{{S}} runs chance experiments and compares the results with {{pos}} predictions.",
    "year": [
     "7"
    ],
@@ -629,7 +629,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses clear opening and closing paragraphs to guide the reader through {{pos}} writing.",
+   "newText": "{{S}} uses clear opening and closing paragraphs to guide the reader.",
    "year": [
     "7"
    ],
@@ -641,7 +641,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes longer sentences with several clauses to explain and extend {{pos}} ideas.",
+   "newText": "{{S}} writes longer, detailed sentences to explain and extend {{pos}} ideas.",
    "year": [
     "7"
    ],
@@ -653,7 +653,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} keeps {{pos}} verb tense consistent so {{pos}} writing is easy to follow.",
+   "newText": "{{S}} keeps verbs in the same tense so {{pos}} writing is easy to follow.",
    "year": [
     "7"
    ],
@@ -677,7 +677,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses subject words accurately, including words that mean something different in everyday use.",
+   "newText": "{{S}} uses subject-specific words accurately, including everyday words with special meanings.",
    "year": [
     "7"
    ],
@@ -725,7 +725,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} discusses why a text matters to readers, using the right terms to explain {{pos}} view.",
+   "newText": "{{S}} discusses why a book matters to readers and explains {{pos}} view.",
    "year": [
     "7"
    ],
@@ -737,7 +737,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how characters, settings and events work together to build a story’s meaning.",
+   "newText": "{{S}} explains how characters, settings and events work together in a story.",
    "year": [
     "7"
    ],
@@ -749,7 +749,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how technology changes the way people read, create and respond to texts.",
+   "newText": "{{S}} explains how technology changes the way people read and create texts.",
    "year": [
     "7"
    ],
@@ -761,7 +761,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} summarises the main ideas and information in a text in {{pos}} own words.",
+   "newText": "{{S}} summarises the main ideas in a text in {{pos}} own words.",
    "year": [
     "7"
    ],
@@ -773,7 +773,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} presents to an audience with clear structure, varying {{pos}} volume, tone and pace.",
+   "newText": "{{S}} presents to an audience clearly, varying {{pos}} volume, tone and pace.",
    "year": [
     "7"
    ],
@@ -785,7 +785,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses spelling rules, prefixes, suffixes and word origins to spell unfamiliar words.",
+   "newText": "{{S}} uses spelling rules and word parts to spell unfamiliar words.",
    "year": [
     "7"
    ],

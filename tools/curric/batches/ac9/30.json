@@ -293,7 +293,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plans, creates and publishes imaginative, informative and persuasive texts with visual features.",
+   "newText": "{{S}} plans, writes and publishes stories, information texts and persuasive texts with pictures.",
    "year": [
     "3"
    ],
@@ -307,7 +307,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} edits {{pos}} writing to improve clarity and to correct spelling and punctuation.",
+   "newText": "{{S}} edits {{pos}} writing to make it clearer and to fix spelling and punctuation.",
    "year": [
     "3"
    ],
@@ -335,7 +335,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a new paragraph when {{s}} moves to a new idea.",
+   "newText": "{{S}} starts a new paragraph for a new idea.",
    "year": [
     "3"
    ],
@@ -349,7 +349,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} links ideas within and between sentences to help the reader follow {{pos}} writing.",
+   "newText": "{{S}} links ideas between sentences to help the reader follow {{pos}} writing.",
    "year": [
     "4"
    ],
@@ -363,7 +363,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes texts that use complex sentences and linked ideas to suit the audience.",
+   "newText": "{{S}} writes longer sentences that link ideas and suit the audience.",
    "year": [
     "4"
    ],
@@ -377,7 +377,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plans, edits and publishes texts that include visual features to support {{pos}} ideas.",
+   "newText": "{{S}} plans, edits and publishes texts with pictures that support {{pos}} ideas.",
    "year": [
     "4"
    ],
@@ -391,7 +391,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses time and condition words to connect ideas in {{pos}} writing.",
+   "newText": "{{S}} uses words such as 'when', 'if' and 'because' to connect ideas in {{pos}} writing.",
    "year": [
     "4"
    ],
@@ -405,7 +405,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} sequences ideas in a text using time words and words linked to the topic.",
+   "newText": "{{S}} uses time words to put ideas in order in {{pos}} writing.",
    "year": [
     "4"
    ],
@@ -419,7 +419,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses layout features such as headings and captions in texts {{s}} creates.",
+   "newText": "{{S}} uses headings and captions in the texts {{s}} creates.",
    "year": [
     "3"
    ],
@@ -433,7 +433,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} selects layout features that suit the purpose of a digital text {{s}} is creating.",
+   "newText": "{{S}} chooses a layout that suits the purpose of a digital text.",
    "year": [
     "4"
    ],

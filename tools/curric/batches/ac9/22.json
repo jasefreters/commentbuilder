@@ -177,7 +177,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} chooses language for the audience and situation and shows respect for different roles and relationships.",
+   "newText": "{{S}} chooses language that suits {{pos}} audience and shows respect to others.",
    "year": [
     "5"
    ],
@@ -191,7 +191,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how a speaker's word choices show {{pos}} relationship with the audience.",
+   "newText": "{{S}} explains how a speaker's word choices suit their audience.",
    "year": [
     "5"
    ],
@@ -205,7 +205,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} supports a statement with different ideas, opinions and reliable sources.",
+   "newText": "{{S}} supports a statement with ideas, opinions and reliable sources.",
    "year": [
     "5"
    ],
@@ -219,7 +219,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} avoids bare statements by giving reasons and considering other points of view.",
+   "newText": "{{S}} gives reasons for {{pos}} statements and considers other points of view.",
    "year": [
     "5"
    ],
@@ -289,7 +289,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plans and delivers a presentation with sequenced ideas and uses visual or digital features well.",
+   "newText": "{{S}} plans and delivers a presentation with ideas in a logical order and uses visuals well.",
    "year": [
     "5"
    ],
@@ -303,7 +303,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adjusts the formality of {{pos}} language to suit the audience and social distance.",
+   "newText": "{{S}} adjusts how formal {{pos}} language is to suit the audience.",
    "year": [
     "6"
    ],
@@ -331,7 +331,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies objective and subjective language and recognises bias in texts.",
+   "newText": "{{S}} tells fact from personal opinion and recognises one-sided writing.",
    "year": [
     "6"
    ],
@@ -345,7 +345,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how word choices can show a writer's bias.",
+   "newText": "{{S}} explains how word choices can show a writer's one-sided view.",
    "year": [
     "6"
    ],
@@ -387,7 +387,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} develops a theme in a presentation using arguments, precise vocabulary and clear delivery.",
+   "newText": "{{S}} develops a clear message in a presentation using strong arguments and precise words.",
    "year": [
     "6"
    ],
@@ -401,7 +401,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} delivers a presentation and uses visual or digital features to strengthen {{pos}} arguments.",
+   "newText": "{{S}} uses visuals or digital features to strengthen the arguments in {{pos}} presentations.",
    "year": [
     "6"
    ],

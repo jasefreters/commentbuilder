@@ -555,7 +555,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes angles as amounts of turn and compares them with a right angle in everyday objects.",
+   "newText": "{{S}} compares angles with a right angle, such as the corner of a book.",
    "year": [
     "3"
    ],
@@ -639,7 +639,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads scaled instruments such as measuring jugs and kitchen scales and records measures between marked units.",
+   "newText": "{{S}} reads measuring jugs and kitchen scales, including amounts between the marks.",
    "year": [
     "4"
    ],
@@ -695,7 +695,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves duration problems involving am and pm and converts between hours and minutes.",
+   "newText": "{{S}} works out how long events last using am and pm, hours and minutes.",
    "year": [
     "4"
    ],

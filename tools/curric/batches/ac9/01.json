@@ -528,7 +528,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} says number names in order to 20 and matches each name to a numeral.",
+   "newText": "{{S}} says number words in order to 20 and matches them to numerals.",
    "year": [
     "F"
    ],
@@ -556,7 +556,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises small groups of up to five objects without counting them one by one.",
+   "newText": "{{S}} recognises small groups of up to five objects without counting.",
    "year": [
     "F"
    ],
@@ -584,7 +584,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} counts collections of up to 20 objects and says which group has more.",
+   "newText": "{{S}} counts groups of up to 20 objects and says which has more.",
    "year": [
     "F"
    ],
@@ -640,7 +640,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} acts out simple story problems by joining and separating groups of objects.",
+   "newText": "{{S}} acts out simple story problems by combining and separating groups of items.",
    "year": [
     "F"
    ],
@@ -668,7 +668,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} shares objects equally between friends and explains how {{s}} knows each has the same.",
+   "newText": "{{S}} shares objects equally and explains how {{s}} knows each share is the same.",
    "year": [
     "F"
    ],
@@ -809,7 +809,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves story problems that involve adding or taking away and uses coins to pay for small items.",
+   "newText": "{{S}} solves simple adding and taking away problems, including paying with coins.",
    "year": [
     "1"
    ],
@@ -823,7 +823,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how {{s}} found the answer to an addition story problem using objects or drawings.",
+   "newText": "{{S}} uses objects or drawings to show how {{s}} solved an addition problem.",
    "year": [
     "1"
    ],
@@ -837,7 +837,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} shares a collection into equal groups to solve practical problems and explains {{pos}} thinking.",
+   "newText": "{{S}} shares a collection into equal groups to solve everyday problems.",
    "year": [
     "1"
    ],
@@ -1005,7 +1005,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds and subtracts one- and two-digit numbers and writes a number sentence to match the problem.",
+   "newText": "{{S}} adds and subtracts one- and two-digit numbers and writes a number sentence to match.",
    "year": [
     "2"
    ],
@@ -1075,7 +1075,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} chooses addition, subtraction, equal groups or sharing to solve practical problems and checks that the answer makes sense.",
+   "newText": "{{S}} chooses whether to add, subtract, group or share to solve everyday problems.",
    "year": [
     "2"
    ],
@@ -1089,7 +1089,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves money problems by adding amounts and working out change from small purchases.",
+   "newText": "{{S}} adds amounts of money and works out the change from small purchases.",
    "year": [
     "2"
    ],

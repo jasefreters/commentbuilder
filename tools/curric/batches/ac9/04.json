@@ -190,7 +190,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} continues counting patterns by twos, fives and tens and creates a pattern of {{pos}} own.",
+   "newText": "{{S}} continues patterns that count by twos, fives and tens and makes {{pos}} own.",
    "year": [
     "1"
    ],
@@ -204,7 +204,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates a repeating pattern with objects or shapes and names the part that repeats.",
+   "newText": "{{S}} makes a repeating pattern with objects and names the part that repeats.",
    "year": [
     "1"
    ],
@@ -218,7 +218,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} continues repeating patterns with numbers and symbols and finds the part that repeats.",
+   "newText": "{{S}} continues repeating patterns of numbers and symbols and finds the part that repeats.",
    "year": [
     "1"
    ],
@@ -232,7 +232,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how an additive pattern grows or shrinks and continues it.",
+   "newText": "{{S}} continues a number pattern that grows or shrinks by adding or taking away.",
    "year": [
     "2"
    ],
@@ -246,7 +246,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} finds the missing numbers in a pattern that increases or decreases by the same amount.",
+   "newText": "{{S}} finds the missing numbers in a pattern that goes up or down by the same amount.",
    "year": [
     "2"
    ],
@@ -274,7 +274,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recalls addition facts to 20 quickly and uses them to work out related subtraction facts.",
+   "newText": "{{S}} quickly recalls addition facts to 20 and uses them for subtraction.",
    "year": [
     "2"
    ],
@@ -302,7 +302,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recalls the two times table and uses halving to work out related division facts.",
+   "newText": "{{S}} recalls the two times table and uses halving to divide.",
    "year": [
     "2"
    ],

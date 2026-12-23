@@ -232,7 +232,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} extends topic-specific and technical vocabulary and uses it when speaking and writing.",
+   "newText": "{{S}} learns and uses subject-specific words when speaking and writing.",
    "year": [
     "3"
    ],
@@ -246,7 +246,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} knows that a word can have different meanings and chooses the one that fits the text.",
+   "newText": "{{S}} knows that a word can have different meanings and chooses the one that fits.",
    "year": [
     "3"
    ],
@@ -260,7 +260,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies how images extend the meaning of a text.",
+   "newText": "{{S}} identifies how pictures add to the meaning of a text.",
    "year": [
     "3"
    ],
@@ -274,7 +274,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how a diagram or illustration adds detail that the written words leave out.",
+   "newText": "{{S}} explains how a diagram or picture adds detail that the words leave out.",
    "year": [
     "3"
    ],
@@ -288,7 +288,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explores how the framing and placement of elements in a still image affect the viewer.",
+   "newText": "{{S}} explains how the size and position of things in a picture affect the viewer.",
    "year": [
     "4"
    ],
@@ -302,7 +302,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes what the placement and size of items in a picture draw the reader to notice.",
+   "newText": "{{S}} describes what the size and position of items in a picture make the reader notice.",
    "year": [
     "4"
    ],
@@ -316,7 +316,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} expands {{pos}} vocabulary by exploring synonyms and antonyms.",
+   "newText": "{{S}} builds {{pos}} vocabulary by exploring words with the same and opposite meanings.",
    "year": [
     "4"
    ],
@@ -330,7 +330,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses words met in a range of sources when speaking and writing.",
+   "newText": "{{S}} uses new words from {{pos}} reading when speaking and writing.",
    "year": [
     "4"
    ],

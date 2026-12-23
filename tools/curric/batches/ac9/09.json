@@ -574,7 +574,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses the formula for the area of a rectangle to solve practical problems.",
+   "newText": "{{S}} uses length × width to find the area of rectangles in everyday problems.",
    "year": [
     "6"
    ],
@@ -602,7 +602,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads timetables and itineraries to plan a trip and works out how long each part takes.",
+   "newText": "{{S}} reads timetables to plan a trip and works out how long each part takes.",
    "year": [
     "6"
    ],
@@ -616,7 +616,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} calculates the duration of events and journeys using timetables.",
+   "newText": "{{S}} uses timetables to work out how long journeys take.",
    "year": [
     "6"
    ],
@@ -630,7 +630,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses angle relationships on a straight line and at a point to find unknown angles.",
+   "newText": "{{S}} uses angles on a straight line and around a point to find unknown angles.",
    "year": [
     "6"
    ],
@@ -644,7 +644,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} finds unknown angles in diagrams with vertically opposite angles and explains the reasoning.",
+   "newText": "{{S}} finds unknown angles where two straight lines cross.",
    "year": [
     "6"
    ],

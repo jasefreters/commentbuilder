@@ -534,7 +534,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes a short text to record or report an idea using letters and sounds {{s}} knows.",
+   "newText": "{{S}} writes a short text using letters and sounds {{s}} knows.",
    "year": [
     "F"
    ],
@@ -590,7 +590,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates short imaginative texts that have a clear beginning, middle and end.",
+   "newText": "{{S}} writes short stories with a clear beginning, middle and end.",
    "year": [
     "2"
    ],
@@ -604,7 +604,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} edits {{pos}} writing for spelling and punctuation before sharing it with others.",
+   "newText": "{{S}} checks {{pos}} spelling and punctuation before sharing {{pos}} writing.",
    "year": [
     "2"
    ],

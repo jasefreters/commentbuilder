@@ -398,7 +398,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies aspects of a text that show its historical, social and cultural context.",
+   "newText": "{{S}} identifies parts of a text that show when and where it was written.",
    "year": [
     "5"
    ],
@@ -426,7 +426,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} presents an opinion on a literary text using terms for literary devices and structure.",
+   "newText": "{{S}} gives an opinion on a book and supports it with examples of the author's techniques.",
    "year": [
     "5"
    ],
@@ -440,7 +440,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises that point of view shapes how readers respond to events and characters.",
+   "newText": "{{S}} recognises that who tells a story shapes how readers feel about it.",
    "year": [
     "5"
    ],
@@ -454,7 +454,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} examines imagery such as similes, metaphors and personification, as well as sound devices in stories and poems.",
+   "newText": "{{S}} explores similes, metaphors and other figurative language in stories and poems.",
    "year": [
     "5"
    ],
@@ -468,7 +468,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates and edits literary texts that experiment with figurative language, storylines and characters.",
+   "newText": "{{S}} writes and edits stories and poems that experiment with figurative language.",
    "year": [
     "5"
    ],
@@ -482,7 +482,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies how people respond to characters and events in texts from different times and places.",
+   "newText": "{{S}} discusses how people respond to characters and events in texts from different times and places.",
    "year": [
     "6"
    ],
@@ -496,7 +496,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies similarities and differences between literary texts on similar themes.",
+   "newText": "{{S}} compares books and poems on similar themes.",
    "year": [
     "6"
    ],
@@ -510,7 +510,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies and explains the features that make up an author's individual style.",
+   "newText": "{{S}} identifies and explains what makes an author's style unique.",
    "year": [
     "6"
    ],
@@ -524,7 +524,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how an author uses a distinct voice and style to engage readers.",
+   "newText": "{{S}} explains how an author's style engages readers.",
    "year": [
     "6"
    ],
@@ -538,7 +538,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how authors use sound and imagery to create meaning and effect in poetry.",
+   "newText": "{{S}} explains how poets use sound and imagery to create meaning.",
    "year": [
     "6"
    ],
@@ -552,7 +552,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates and edits literary texts that adapt the plot, characters, settings or ideas of other texts.",
+   "newText": "{{S}} writes and edits stories that adapt the plot, characters or ideas of other texts.",
    "year": [
     "6"
    ],

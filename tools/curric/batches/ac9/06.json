@@ -143,7 +143,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses multiplication and division facts together to build families of related facts.",
+   "newText": "{{S}} uses multiplication facts to work out related division facts.",
    "year": [
     "5"
    ],
@@ -157,7 +157,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} finds the missing number in multiplication and division equations.",
+   "newText": "{{S}} finds the missing number in multiplication and division number sentences.",
    "year": [
     "5"
    ],
@@ -171,7 +171,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses properties of numbers to work out unknown values in multiplication and division equations and explains the steps.",
+   "newText": "{{S}} uses multiplication facts, such as 3 × 4 = 12, to find missing numbers in division.",
    "year": [
     "5"
    ],
@@ -185,7 +185,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a rule to continue and describe growing patterns made with shapes or numbers.",
+   "newText": "{{S}} uses a rule to continue growing patterns made with shapes or numbers.",
    "year": [
     "6"
    ],
@@ -199,7 +199,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates number patterns that involve fractions or decimals by following a rule.",
+   "newText": "{{S}} follows a rule to make number patterns with fractions or decimals.",
    "year": [
     "6"
    ],
@@ -213,7 +213,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} finds unknown values in equations that include brackets and more than one operation.",
+   "newText": "{{S}} finds missing numbers in number sentences that use brackets.",
    "year": [
     "6"
    ],
@@ -227,7 +227,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves equations with several operations by working through them in the correct order.",
+   "newText": "{{S}} works through calculations with several steps in the correct order.",
    "year": [
     "6"
    ],
@@ -241,7 +241,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes a sequence of steps with decisions that uses a rule to build a set of numbers.",
+   "newText": "{{S}} writes step-by-step instructions that follow a rule to make a list of numbers.",
    "year": [
     "6"
    ],

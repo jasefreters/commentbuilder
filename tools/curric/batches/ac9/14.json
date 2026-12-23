@@ -206,7 +206,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} collects categorical and number data to answer a question and records it in a frequency table.",
+   "newText": "{{S}} collects data to answer a question and records it in a table.",
    "year": [
     "3"
    ],
@@ -220,7 +220,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a spreadsheet or table to record data gathered by observing and asking questions.",
+   "newText": "{{S}} records data from observations and surveys in a table or spreadsheet.",
    "year": [
     "3"
    ],
@@ -318,7 +318,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} carries out a guided investigation by collecting data and displaying it in a graph.",
+   "newText": "{{S}} collects data with teacher guidance and shows it in a graph.",
    "year": [
     "3"
    ],
@@ -332,7 +332,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes what a data display shows about a question of interest.",
+   "newText": "{{S}} explains what a graph or table shows about a question.",
    "year": [
     "3"
    ],
@@ -430,7 +430,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains which graph best shows and compares the data and why.",
+   "newText": "{{S}} chooses the best graph to show and compare data and explains why.",
    "year": [
     "4"
    ],
@@ -444,7 +444,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes the shape of a set of data and how much the results vary.",
+   "newText": "{{S}} describes the spread of a set of data and how much the results vary.",
    "year": [
     "4"
    ],
@@ -458,7 +458,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plans and carries out a survey and displays the results using digital tools.",
+   "newText": "{{S}} plans and carries out a survey and shows the results on a computer.",
    "year": [
     "4"
    ],
@@ -472,7 +472,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} communicates the results of an investigation and explains what the data shows.",
+   "newText": "{{S}} shares the results of an investigation and explains what the data shows.",
    "year": [
     "4"
    ],

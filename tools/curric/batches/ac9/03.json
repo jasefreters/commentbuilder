@@ -603,7 +603,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} breaks numbers into factors and recognises multiples of numbers such as 6 and 9.",
+   "newText": "{{S}} finds factors and multiples of numbers such as 6 and 9.",
    "year": [
     "5"
    ],
@@ -617,7 +617,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} tests whether a number is divisible by another using simple rules and explains {{pos}} reasoning.",
+   "newText": "{{S}} uses simple rules to check whether one number divides evenly into another.",
    "year": [
     "5"
    ],
@@ -631,7 +631,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares and orders fractions with related denominators, including mixed numbers.",
+   "newText": "{{S}} compares and orders fractions, including mixed numbers such as 2½.",
    "year": [
     "5"
    ],
@@ -705,7 +705,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds and subtracts fractions with the same or related denominators and explains the steps.",
+   "newText": "{{S}} adds and subtracts fractions, such as halves and quarters, with accuracy.",
    "year": [
     "5"
    ],
@@ -734,7 +734,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} multiplies larger numbers by one- and two-digit numbers using an efficient strategy and checks the answer.",
+   "newText": "{{S}} multiplies large numbers by one- and two-digit numbers and checks the answer.",
    "year": [
     "5"
    ],
@@ -776,7 +776,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} estimates before calculating and explains whether the answer to a money problem is reasonable.",
+   "newText": "{{S}} uses estimation to decide whether the answer to a money problem is reasonable.",
    "year": [
     "5"
    ],
@@ -846,7 +846,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes and runs a short set of steps to find factors and multiples of a number.",
+   "newText": "{{S}} follows and writes step-by-step instructions to find factors and multiples.",
    "year": [
     "5"
    ],
@@ -860,7 +860,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a digital tool to explore divisibility and describes the patterns that appear.",
+   "newText": "{{S}} uses a calculator or computer to explore which numbers divide evenly and describes the patterns.",
    "year": [
     "5"
    ],
@@ -946,7 +946,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses negative numbers in everyday situations such as temperature and money.",
+   "newText": "{{S}} uses negative numbers in everyday situations, such as temperature.",
    "year": [
     "6"
    ],
@@ -960,7 +960,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} locates positive and negative numbers on a number line and describes their order.",
+   "newText": "{{S}} places positive and negative numbers on a number line and puts them in order.",
    "year": [
     "6"
    ],
@@ -974,7 +974,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes square and composite numbers and uses them to solve problems.",
+   "newText": "{{S}} recognises square numbers, such as 4 × 4, and uses them to solve problems.",
    "year": [
     "6"
    ],
@@ -988,7 +988,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} places common fractions on one number line and justifies the order {{s}} chooses.",
+   "newText": "{{S}} places fractions on a number line and explains the order {{s}} chooses.",
    "year": [
     "6"
    ],
@@ -1002,7 +1002,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds and subtracts decimals using place value and checks answers by estimating.",
+   "newText": "{{S}} adds and subtracts decimals and estimates to check {{pos}} answers.",
    "year": [
     "6"
    ],
@@ -1016,7 +1016,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses digital tools to add and subtract decimals and checks that the answer is sensible.",
+   "newText": "{{S}} uses a calculator to add and subtract decimals and checks the answer is reasonable.",
    "year": [
     "6"
    ],
@@ -1030,7 +1030,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds and subtracts fractions with different denominators by finding equivalent fractions.",
+   "newText": "{{S}} adds and subtracts fractions with different denominators, such as halves and thirds.",
    "year": [
     "6"
    ],
@@ -1044,7 +1044,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} multiplies and divides decimals by ten, one hundred and one thousand without a calculator.",
+   "newText": "{{S}} multiplies and divides decimals by 10, 100 and 1000 without a calculator.",
    "year": [
     "6"
    ],
@@ -1058,7 +1058,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} approximates answers to problems with fractions, decimals and percentages before calculating.",
+   "newText": "{{S}} estimates answers to problems with fractions, decimals and percentages before calculating.",
    "year": [
     "6"
    ],
@@ -1072,7 +1072,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} rounds numbers sensibly to judge whether an answer involving decimals or percentages is close.",
+   "newText": "{{S}} rounds numbers to check whether an answer with decimals or percentages is reasonable.",
    "year": [
     "6"
    ],
@@ -1086,7 +1086,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} models practical problems with whole numbers, fractions and percentages and explains why {{s}} chose each step.",
+   "newText": "{{S}} solves everyday problems with whole numbers, fractions and percentages.",
    "year": [
     "6"
    ],

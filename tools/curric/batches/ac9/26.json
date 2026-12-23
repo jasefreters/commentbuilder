@@ -395,7 +395,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses words from home, interests and familiar places when talking and writing.",
+   "newText": "{{S}} uses words from home and familiar places when talking and writing.",
    "year": [
     "F"
    ],
@@ -423,7 +423,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} talks about how pictures and words work together to tell a story or give information.",
+   "newText": "{{S}} talks about how pictures and words work together to tell a story.",
    "year": [
     "F"
    ],
@@ -451,7 +451,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises and uses the vocabulary of topics studied in class.",
+   "newText": "{{S}} recognises and uses words from topics studied in class.",
    "year": [
     "1"
    ],
@@ -479,7 +479,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares how images in different types of text add to the meaning.",
+   "newText": "{{S}} compares how pictures add meaning in different types of texts.",
    "year": [
     "1"
    ],
@@ -507,7 +507,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} chooses words to suit the topic and experiments with new vocabulary.",
+   "newText": "{{S}} chooses words to suit the topic and tries out new words.",
    "year": [
     "2"
    ],
@@ -521,7 +521,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} makes careful word choices to suit the topic of a text.",
+   "newText": "{{S}} chooses words carefully to suit the topic of a text.",
    "year": [
     "2"
    ],
@@ -535,7 +535,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how images add to or extend the meaning of a text.",
+   "newText": "{{S}} explains how pictures add to the meaning of a text.",
    "year": [
     "2"
    ],
@@ -549,7 +549,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how a picture can add information that the words do not give.",
+   "newText": "{{S}} describes how a picture can show information that the words do not.",
    "year": [
     "2"
    ],

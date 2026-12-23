@@ -400,7 +400,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} discusses characters, events and settings in stories from different contexts.",
+   "newText": "{{S}} discusses characters, events and settings in stories from different places and cultures.",
    "year": [
     "3"
    ],
@@ -414,7 +414,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} connects {{pos}} own experiences to what characters experience and shares {{pos}} response.",
+   "newText": "{{S}} connects {{pos}} own experiences to what characters experience.",
    "year": [
     "3"
    ],
@@ -428,7 +428,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} discusses how authors and illustrators portray characters and settings through words and pictures.",
+   "newText": "{{S}} discusses how authors and illustrators show characters and settings through words and pictures.",
    "year": [
     "3"
    ],
@@ -442,7 +442,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies rhythm and onomatopoeia in poetry and prose and says how they shape meaning.",
+   "newText": "{{S}} identifies rhythm and sound words, such as 'buzz' and 'splash', in poems and stories.",
    "year": [
     "3"
    ],
@@ -456,7 +456,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates and edits imaginative texts by adapting the characters, settings and features of texts {{s}} has read.",
+   "newText": "{{S}} writes and edits stories using ideas from texts {{s}} has read.",
    "year": [
     "3"
    ],
@@ -470,7 +470,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes an imaginative text with a clear storyline and edits it to improve it.",
+   "newText": "{{S}} writes a story with a clear plot and edits it to improve it.",
    "year": [
     "3"
    ],
@@ -484,7 +484,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises similar storylines, ideas and relationships in stories from different contexts.",
+   "newText": "{{S}} recognises similar plots and ideas in stories from different places and times.",
    "year": [
     "4"
    ],
@@ -498,7 +498,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how the structure and language of a text affect {{pos}} response.",
+   "newText": "{{S}} describes how the way a text is written affects how {{s}} feels about it.",
    "year": [
     "4"
    ],
@@ -512,7 +512,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} discusses how authors and illustrators make stories engaging through character, setting and events.",
+   "newText": "{{S}} discusses how authors and illustrators make stories engaging.",
    "year": [
     "4"
    ],
@@ -526,7 +526,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} examines word play and literary devices in poetry and prose and how they shape meaning.",
+   "newText": "{{S}} explores wordplay and techniques that writers use in poems and stories.",
    "year": [
     "4"
    ],
@@ -540,7 +540,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates and edits literary texts by developing storylines, characters and settings.",
+   "newText": "{{S}} writes and edits stories with a developed plot, characters and settings.",
    "year": [
     "4"
    ],
@@ -554,7 +554,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} develops a storyline with believable characters and a clear setting in {{pos}} own story.",
+   "newText": "{{S}} writes stories with believable characters and a clear setting.",
    "year": [
     "4"
    ],
@@ -568,7 +568,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how an author makes a story engaging through the characters and the setting.",
+   "newText": "{{S}} describes how an author makes a story engaging through characters and setting.",
    "year": [
     "4"
    ],
@@ -596,7 +596,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies word play and deliberate word choices that shape the meaning of a poem.",
+   "newText": "{{S}} identifies wordplay and careful word choices in poems.",
    "year": [
     "4"
    ],

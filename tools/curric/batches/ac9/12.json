@@ -395,7 +395,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares slices through solid objects and links them to right prisms.",
+   "newText": "{{S}} describes the shapes made when solid objects, such as prisms, are sliced.",
    "year": [
     "6"
    ],
@@ -467,7 +467,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plots and describes points in all four quadrants of the number plane.",
+   "newText": "{{S}} plots and describes points on a grid that includes negative numbers.",
    "year": [
     "6"
    ],
@@ -495,7 +495,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} slides, flips and turns a shape and describes what changes and what stays the same.",
+   "newText": "{{S}} slides, flips and turns shapes and describes what changes and what stays the same.",
    "year": [
     "5"
    ],
@@ -509,7 +509,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} combines flips, slides and turns to make tessellations and patterns.",
+   "newText": "{{S}} slides, flips and turns shapes to make patterns with no gaps.",
    "year": [
     "6"
    ],
@@ -523,7 +523,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates tessellating patterns using shapes and describes the transformations used.",
+   "newText": "{{S}} creates patterns of shapes that fit together with no gaps or overlaps.",
    "year": [
     "6"
    ],

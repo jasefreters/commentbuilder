@@ -284,7 +284,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes words using joined letters that are clearly formed and consistent in size.",
+   "newText": "{{S}} writes with joined letters that are clearly formed and the same size.",
    "year": [
     "3"
    ],
@@ -312,7 +312,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes words with clearly formed joined letters and is developing fluency and automaticity.",
+   "newText": "{{S}} writes with clearly formed joined letters and growing speed.",
    "year": [
     "4"
    ],
@@ -326,7 +326,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} keeps {{pos}} joined handwriting legible when writing at speed.",
+   "newText": "{{S}} keeps {{pos}} joined handwriting neat when writing quickly.",
    "year": [
     "4"
    ],
@@ -340,7 +340,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a keyboard to publish texts and presents them clearly in digital form.",
+   "newText": "{{S}} uses a keyboard to publish texts and presents them clearly.",
    "year": [
     "3"
    ],
@@ -354,7 +354,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} publishes digital texts with visual features and presents them clearly.",
+   "newText": "{{S}} publishes digital texts with pictures and presents them clearly.",
    "year": [
     "4"
    ],

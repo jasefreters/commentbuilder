@@ -309,7 +309,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plans, creates, edits and publishes texts with a suitable structure and visual features.",
+   "newText": "{{S}} plans, writes, edits and publishes well-organised texts with visual features.",
    "year": [
     "5"
    ],
@@ -337,7 +337,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} plans, edits and publishes texts with clear paragraphs, varied complex sentences and expanded noun groups.",
+   "newText": "{{S}} plans, edits and publishes texts with clear paragraphs and varied, detailed sentences.",
    "year": [
     "6"
    ],
@@ -351,7 +351,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses repetition and linked words on purpose to hold {{pos}} writing together.",
+   "newText": "{{S}} repeats and links key words to hold {{pos}} writing together.",
    "year": [
     "6"
    ],
@@ -365,7 +365,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes texts that follow the stages and phases of their purpose.",
+   "newText": "{{S}} writes texts that follow the stages of each text type.",
    "year": [
     "6"
    ],

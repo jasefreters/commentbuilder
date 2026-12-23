@@ -287,7 +287,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses specialist and technical vocabulary to give precision to {{pos}} explanations.",
+   "newText": "{{S}} uses subject-specific words to make {{pos}} explanations precise.",
    "year": [
     "5"
    ],
@@ -315,7 +315,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies vivid and emotive vocabulary, such as metaphors and similes, in the texts {{s}} reads.",
+   "newText": "{{S}} identifies vivid language, such as metaphors and similes, in texts.",
    "year": [
     "6"
    ],
@@ -343,7 +343,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how the order of images in print, digital and film texts affects meaning.",
+   "newText": "{{S}} explains how the order of pictures in books and films affects meaning.",
    "year": [
     "5"
    ],
@@ -357,7 +357,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares how a sequence of images tells a story in a picture book and a film.",
+   "newText": "{{S}} compares how a picture book and a film tell a story through images.",
    "year": [
     "5"
    ],
@@ -371,7 +371,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how images, tables, diagrams, maps and graphs add to the meaning of a text.",
+   "newText": "{{S}} explains how pictures, tables, diagrams, maps and graphs add to a text.",
    "year": [
     "6"
    ],
@@ -385,7 +385,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} interprets a diagram or graph in an information text and links it to the written explanation.",
+   "newText": "{{S}} reads a diagram or graph in an information text and links it to the writing.",
    "year": [
     "6"
    ],

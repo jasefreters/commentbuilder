@@ -323,7 +323,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} makes and compares objects and explains why their features suit their use.",
+   "newText": "{{S}} makes objects and explains why their shape suits their use.",
    "year": [
     "3"
    ],
@@ -351,7 +351,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} draws a simple map of a familiar place and shows where landmarks are in relation to each other.",
+   "newText": "{{S}} draws a simple map of a familiar place and shows where landmarks are.",
    "year": [
     "3"
    ],
@@ -393,7 +393,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a grid reference to find a position on a map and describes a path between two places.",
+   "newText": "{{S}} uses grid references to find places on a map and describe a path between them.",
    "year": [
     "4"
    ],
@@ -407,7 +407,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates a simple grid map and gives grid references for objects on it.",
+   "newText": "{{S}} makes a simple grid map and gives grid references for objects on it.",
    "year": [
     "4"
    ],
@@ -435,7 +435,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates symmetrical patterns and pictures and explains where the line of symmetry is.",
+   "newText": "{{S}} creates symmetrical patterns and pictures and shows the line of symmetry.",
    "year": [
     "4"
    ],

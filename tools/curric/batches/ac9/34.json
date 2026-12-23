@@ -206,7 +206,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes complex sentences with a main clause and one or more dependent clauses.",
+   "newText": "{{S}} writes longer sentences that combine a main idea with extra detail.",
    "year": [
     "5"
    ],
@@ -220,7 +220,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} varies sentence structure by joining main and dependent clauses in different orders.",
+   "newText": "{{S}} varies {{pos}} sentences by changing the order of ideas.",
    "year": [
     "5"
    ],
@@ -234,7 +234,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses embedded clauses to elaborate, extend and explain ideas in complex sentences.",
+   "newText": "{{S}} adds extra information in the middle of sentences to explain ideas.",
    "year": [
     "6"
    ],
@@ -248,7 +248,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds detail to a sentence by embedding a clause within it.",
+   "newText": "{{S}} adds detail in the middle of a sentence, such as 'The boy, who was tired, sat down.'",
    "year": [
     "6"
    ],
@@ -262,7 +262,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} expands noun groups to give fuller descriptions of people, places and things.",
+   "newText": "{{S}} adds describing words and phrases to give fuller descriptions of people, places and things.",
    "year": [
     "5"
    ],
@@ -276,7 +276,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes noun groups that include adjectives and phrases to describe in detail.",
+   "newText": "{{S}} describes people and things in detail, such as 'the old wooden house on the hill'.",
    "year": [
     "5"
    ],
@@ -290,7 +290,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} sharpens ideas through precise verb choices and elaborated tenses.",
+   "newText": "{{S}} chooses precise verbs to sharpen {{pos}} ideas.",
    "year": [
     "6"
    ],
@@ -304,7 +304,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} selects verbs and tenses that add precision and meaning to a sentence.",
+   "newText": "{{S}} chooses verbs and tenses that make {{pos}} sentences more precise.",
    "year": [
     "6"
    ],
@@ -318,7 +318,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses commas to set off prepositional phrases and apostrophes for multiple possessors.",
+   "newText": "{{S}} uses commas after opening phrases and apostrophes for more than one owner.",
    "year": [
     "5"
    ],
@@ -332,7 +332,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses apostrophes correctly when more than one owner is involved.",
+   "newText": "{{S}} uses apostrophes correctly when more than one person owns something.",
    "year": [
     "5"
    ],
@@ -346,7 +346,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses commas in lists and to separate a dependent clause from a main clause.",
+   "newText": "{{S}} uses commas in lists and to separate parts of longer sentences.",
    "year": [
     "6"
    ],
@@ -360,7 +360,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} checks punctuation to make sure that clauses are separated clearly.",
+   "newText": "{{S}} checks {{pos}} punctuation so that longer sentences are easy to read.",
    "year": [
     "6"
    ],
@@ -374,7 +374,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses sounds, syllables and common letter patterns to read and spell words with different pronunciations.",
+   "newText": "{{S}} uses sounds, syllables and letter patterns to read and spell words.",
    "year": [
     "5"
    ],
@@ -388,7 +388,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} applies phonological and morphological knowledge to spell increasingly complex words.",
+   "newText": "{{S}} uses sounds and word parts to spell more complex words.",
    "year": [
     "6"
    ],
@@ -402,7 +402,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} breaks complex words into syllables and meaningful parts to spell them.",
+   "newText": "{{S}} breaks long words into syllables and parts to spell them.",
    "year": [
     "6"
    ],
@@ -416,7 +416,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} builds and spells new words from known words, base words, prefixes and suffixes.",
+   "newText": "{{S}} spells new words by building on words {{s}} already knows.",
    "year": [
     "5"
    ],
@@ -430,7 +430,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses word origins and letter patterns to spell new and technical words.",
+   "newText": "{{S}} uses word origins and letter patterns to spell new and subject-specific words.",
    "year": [
     "6"
    ],
@@ -444,7 +444,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} spells technical words using what {{s}} knows about Latin and Greek roots.",
+   "newText": "{{S}} spells subject-specific words using common word parts, such as 'tele' and 'graph'.",
    "year": [
     "6"
    ],
@@ -458,7 +458,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explores less common plurals and explains how a suffix changes a word.",
+   "newText": "{{S}} spells unusual plurals and explains how an ending changes a word.",
    "year": [
     "5"
    ],
@@ -472,7 +472,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} spells less common plurals correctly and understands how suffixes change meaning.",
+   "newText": "{{S}} spells unusual plurals, such as 'mice' and 'leaves', correctly.",
    "year": [
     "5"
    ],

@@ -362,7 +362,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares two objects directly and says which is longer, heavier or holds more.",
+   "newText": "{{S}} compares two objects and says which is longer, heavier or holds more.",
    "year": [
     "1"
    ],
@@ -376,7 +376,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} orders three objects by length or mass and explains how {{s}} decided.",
+   "newText": "{{S}} orders three objects by length or weight and explains how {{s}} decided.",
    "year": [
     "1"
    ],
@@ -404,7 +404,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} measures the length of an object by placing equal units end to end without gaps.",
+   "newText": "{{S}} measures length by placing blocks end to end without gaps.",
    "year": [
     "1"
    ],
@@ -460,7 +460,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} measures length, mass and capacity using equal informal units and uses smaller units when needed.",
+   "newText": "{{S}} measures length, mass and capacity using objects such as blocks and cups.",
    "year": [
     "2"
    ],
@@ -488,7 +488,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} shows halves, quarters and eighths of shapes, objects and groups in everyday situations.",
+   "newText": "{{S}} shows halves, quarters and eighths of shapes, objects and groups.",
    "year": [
     "2"
    ],
@@ -502,7 +502,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a calendar to find dates and works out how many days are between two events.",
+   "newText": "{{S}} uses a calendar to find dates and count the days between events.",
    "year": [
     "2"
    ],
@@ -544,7 +544,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes and shows quarter, half and full turns in everyday situations.",
+   "newText": "{{S}} shows quarter, half and full turns in everyday situations.",
    "year": [
     "2"
    ],

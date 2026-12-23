@@ -698,7 +698,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} knows that a sentence is a group of words that work together to share an idea.",
+   "newText": "{{S}} knows that a sentence is a group of words that share an idea.",
    "year": [
     "F"
    ],
@@ -712,7 +712,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses capital letters and full stops to mark the start and end of a sentence.",
+   "newText": "{{S}} uses capital letters and full stops to start and end sentences.",
    "year": [
     "F"
    ],
@@ -740,7 +740,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes simple consonant-vowel-consonant words by matching sounds to letters.",
+   "newText": "{{S}} writes simple three-letter words, such as 'cat', by matching sounds to letters.",
    "year": [
     "F"
    ],
@@ -754,7 +754,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} blends sounds to read simple consonant-vowel-consonant words.",
+   "newText": "{{S}} blends sounds to read simple three-letter words, such as 'dog'.",
    "year": [
     "F"
    ],
@@ -768,7 +768,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses letter and sound knowledge to spell simple words.",
+   "newText": "{{S}} uses letters and sounds to spell simple words.",
    "year": [
     "F"
    ],
@@ -782,7 +782,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads and writes familiar words such as I, the and is.",
+   "newText": "{{S}} reads and writes familiar words such as 'I', 'the' and 'is'.",
    "year": [
     "F"
    ],
@@ -796,7 +796,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} knows that some words, such as compound words, can be made of more than one meaningful part.",
+   "newText": "{{S}} knows that some words, such as 'sunflower', are made of two smaller words.",
    "year": [
     "F"
    ],
@@ -810,7 +810,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes a simple sentence that tells about one event or idea.",
+   "newText": "{{S}} writes a simple sentence about one event or idea.",
    "year": [
     "1"
    ],
@@ -838,7 +838,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses nouns, verbs, adjectives and adverbs when writing sentences.",
+   "newText": "{{S}} uses naming, doing and describing words when writing sentences.",
    "year": [
     "1"
    ],
@@ -866,7 +866,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} breaks words into separate sounds, including blends, to help with reading and spelling.",
+   "newText": "{{S}} breaks words into separate sounds to help with reading and spelling.",
    "year": [
     "1"
    ],
@@ -880,7 +880,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} separates the first, middle and last sounds of words and changes them to make new words.",
+   "newText": "{{S}} changes the first, middle or last sound of a word to make a new word.",
    "year": [
     "1"
    ],
@@ -908,7 +908,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} knows that a letter can stand for more than one sound and that every syllable has a vowel.",
+   "newText": "{{S}} knows that a letter can make more than one sound.",
    "year": [
     "1"
    ],
@@ -936,7 +936,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads and writes an increasing number of common words correctly.",
+   "newText": "{{S}} reads and writes more and more common words correctly.",
    "year": [
     "1"
    ],
@@ -950,7 +950,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds endings such as -s, -ed and -ing to words to change their meaning.",
+   "newText": "{{S}} adds endings such as -s, -ed and -ing to change the meaning of words.",
    "year": [
     "1"
    ],
@@ -964,7 +964,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes compound sentences by joining ideas with words such as and, but and so.",
+   "newText": "{{S}} joins ideas in sentences with words such as 'and', 'but' and 'so'.",
    "year": [
     "2"
    ],
@@ -978,7 +978,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses linking words to join two ideas into one sentence.",
+   "newText": "{{S}} uses joining words to combine two ideas into one sentence.",
    "year": [
     "2"
    ],
@@ -992,7 +992,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} extends nouns into noun groups using articles and adjectives.",
+   "newText": "{{S}} adds describing words to nouns, such as 'the big brown dog'.",
    "year": [
     "2"
    ],
@@ -1020,7 +1020,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses commas to separate items in a list and capital letters in titles.",
+   "newText": "{{S}} uses commas to separate items in a list.",
    "year": [
     "2"
    ],
@@ -1034,7 +1034,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} blends and segments complex sounds in spoken words.",
+   "newText": "{{S}} blends and separates trickier sounds in spoken words.",
    "year": [
     "2"
    ],
@@ -1062,7 +1062,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses consonant clusters and silent letters to read and write longer words, including compound words.",
+   "newText": "{{S}} reads and writes longer words, including words with silent letters.",
    "year": [
     "2"
    ],
@@ -1076,7 +1076,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses spelling patterns and word parts to spell words that cannot be sounded out.",
+   "newText": "{{S}} uses spelling patterns to spell words that cannot be sounded out.",
    "year": [
     "2"
    ],
@@ -1090,7 +1090,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} builds word families using prefixes and suffixes.",
+   "newText": "{{S}} builds word families by adding beginnings and endings to words.",
    "year": [
     "2"
    ],
@@ -1104,7 +1104,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} knows that sentences are made of words and that a sentence tells a complete idea.",
+   "newText": "{{S}} knows that a sentence is made of words and tells a complete idea.",
    "year": [
     "F"
    ],
@@ -1132,7 +1132,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} breaks words into sounds, including blends, then uses them to read and spell.",
+   "newText": "{{S}} breaks words into sounds and uses them to read and spell.",
    "year": [
     "1"
    ],
@@ -1160,7 +1160,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads one-syllable and two-syllable words by blending the parts.",
+   "newText": "{{S}} reads one- and two-syllable words by blending the parts.",
    "year": [
     "1"
    ],

@@ -212,7 +212,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} types accurately and publishes texts with visual features and a suitable structure.",
+   "newText": "{{S}} types accurately and publishes well-organised texts with pictures.",
    "year": [
     "5"
    ],
@@ -226,7 +226,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a keyboard efficiently to publish texts and presents ideas clearly in digital formats.",
+   "newText": "{{S}} types efficiently to publish texts and presents ideas clearly in digital form.",
    "year": [
     "6"
    ],
@@ -240,7 +240,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} keeps {{pos}} handwriting legible and fluent when writing for extended periods.",
+   "newText": "{{S}} keeps {{pos}} handwriting neat and fluent when writing for long periods.",
    "year": [
     "6"
    ],
@@ -254,7 +254,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} keeps {{pos}} handwriting clear and legible when writing for different purposes.",
+   "newText": "{{S}} keeps {{pos}} handwriting clear and neat when writing for different purposes.",
    "year": [
     "5"
    ],

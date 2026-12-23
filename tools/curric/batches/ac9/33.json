@@ -268,7 +268,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes sentences with a clear clause that has a subject and a verb that agree.",
+   "newText": "{{S}} writes clear sentences in which the doing word matches who is doing it.",
    "year": [
     "3"
    ],
@@ -282,7 +282,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies the subject and the verb in a clause and checks that they agree.",
+   "newText": "{{S}} checks that the doing word in a sentence matches who is doing it.",
    "year": [
     "3"
    ],
@@ -296,7 +296,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses verbs that show doing, feeling, thinking, saying and relating.",
+   "newText": "{{S}} uses a range of verbs to show doing, feeling, thinking and saying.",
    "year": [
     "3"
    ],
@@ -324,7 +324,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses verb tense to show when something happens.",
+   "newText": "{{S}} uses past, present and future tense to show when something happens.",
    "year": [
     "3"
    ],
@@ -338,7 +338,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} keeps the tense of verbs consistent throughout a piece of writing.",
+   "newText": "{{S}} keeps verbs in the same tense throughout a piece of writing.",
    "year": [
     "3"
    ],
@@ -352,7 +352,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses apostrophes for contractions and for singular and plural possession.",
+   "newText": "{{S}} uses apostrophes in shortened words, such as 'don't', and to show ownership.",
    "year": [
     "3"
    ],
@@ -366,7 +366,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} blends and segments sounds to read and write longer words with more complex letter patterns.",
+   "newText": "{{S}} reads and writes longer words with trickier letter patterns.",
    "year": [
     "3"
    ],
@@ -380,7 +380,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} spells multisyllabic words by breaking them into sounds and syllables.",
+   "newText": "{{S}} spells longer words by breaking them into sounds and syllables.",
    "year": [
     "3"
    ],
@@ -394,7 +394,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} applies base words, prefixes, suffixes and suffix-adding rules to spell and understand words.",
+   "newText": "{{S}} uses base words, beginnings and endings to spell and understand words.",
    "year": [
     "3"
    ],
@@ -422,7 +422,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses sound and letter relationships and less common letter patterns to spell words.",
+   "newText": "{{S}} uses sounds and less common letter patterns to spell words.",
    "year": [
     "3"
    ],
@@ -436,7 +436,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises and writes most high-frequency words, including some homophones.",
+   "newText": "{{S}} reads and writes most common words, including some that sound alike.",
    "year": [
     "3"
    ],
@@ -450,7 +450,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} chooses the correct homophone, such as there and their, when writing.",
+   "newText": "{{S}} chooses the correct word, such as 'there' or 'their', when writing.",
    "year": [
     "3"
    ],
@@ -464,7 +464,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes complex sentences with one main clause and at least one dependent clause.",
+   "newText": "{{S}} writes longer sentences that join ideas with words such as 'because' and 'when'.",
    "year": [
     "4"
    ],
@@ -478,7 +478,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses linking words such as because, although and when to build complex sentences.",
+   "newText": "{{S}} uses linking words such as 'because', 'although' and 'when' to build longer sentences.",
    "year": [
     "4"
    ],
@@ -492,7 +492,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses quoted speech and reported speech correctly in {{pos}} writing.",
+   "newText": "{{S}} writes what people say both in quotation marks and in {{pos}} own words.",
    "year": [
     "4"
    ],
@@ -506,7 +506,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains the difference between direct and reported speech.",
+   "newText": "{{S}} explains the difference between quoting someone and retelling what they said.",
    "year": [
     "4"
    ],
@@ -520,7 +520,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adds detail to sentences using adverb groups and prepositional phrases.",
+   "newText": "{{S}} adds detail to sentences to say how, when and where things happen.",
    "year": [
     "4"
    ],
@@ -534,7 +534,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses words such as quickly, in the morning and near the river to say how, when and where.",
+   "newText": "{{S}} uses phrases such as 'quickly', 'in the morning' and 'near the river' to add detail.",
    "year": [
     "4"
    ],
@@ -548,7 +548,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses past, present and future tense and knows how tense changes meaning.",
+   "newText": "{{S}} uses past, present and future tense correctly.",
    "year": [
     "4"
    ],
@@ -590,7 +590,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads and writes words with complex letter combinations, including a variety of vowel sounds.",
+   "newText": "{{S}} reads and writes words with tricky letter combinations and vowel sounds.",
    "year": [
     "4"
    ],
@@ -604,7 +604,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} spells words with double letters, word families, prefixes and suffixes.",
+   "newText": "{{S}} spells words with double letters, beginnings and endings.",
    "year": [
     "4"
    ],
@@ -618,7 +618,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses spelling generalisations and word families to spell new words.",
+   "newText": "{{S}} uses spelling rules and word families to spell new words.",
    "year": [
     "4"
    ],
@@ -632,7 +632,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads and writes high-frequency words and homophones, using context to choose the correct spelling.",
+   "newText": "{{S}} reads and writes common words and chooses the right spelling for words that sound alike.",
    "year": [
     "4"
    ],
@@ -646,7 +646,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses the meaning of a sentence to select the correct homophone.",
+   "newText": "{{S}} uses the meaning of a sentence to choose between words that sound alike.",
    "year": [
     "4"
    ],
@@ -660,7 +660,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads and spells words with complex letter combinations and different vowel sounds.",
+   "newText": "{{S}} reads and spells words with tricky letter combinations and vowel sounds.",
    "year": [
     "4"
    ],

@@ -232,7 +232,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} repeats a chance experiment many times and describes how the results change each time.",
+   "newText": "{{S}} repeats a chance experiment many times and describes how the results change.",
    "year": [
     "4"
    ],
@@ -246,7 +246,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares the results of a chance experiment with {{pos}} predictions and describes any differences.",
+   "newText": "{{S}} compares the results of a chance experiment with {{pos}} predictions.",
    "year": [
     "4"
    ],

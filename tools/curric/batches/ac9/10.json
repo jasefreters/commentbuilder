@@ -508,7 +508,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} sorts shapes by the number of sides and uses words such as parallel and curved.",
+   "newText": "{{S}} sorts shapes by their number of sides and whether they have curved sides.",
    "year": [
     "2"
    ],
@@ -536,7 +536,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} follows directions along a path on a simple map and describes where {{s}} ends up.",
+   "newText": "{{S}} follows a path on a simple map and describes where {{s}} ends up.",
    "year": [
     "2"
    ],

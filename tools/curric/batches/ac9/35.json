@@ -372,7 +372,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} forms most upper-case and lower-case letters using the letter formations {{s}} has learnt.",
+   "newText": "{{S}} forms most capital and lower-case letters correctly.",
    "year": [
     "F"
    ],
@@ -386,7 +386,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} sits comfortably, holds a pencil correctly and forms letters of a consistent size.",
+   "newText": "{{S}} holds a pencil correctly and forms letters of a consistent size.",
    "year": [
     "F"
    ],
@@ -400,7 +400,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes words with unjoined upper-case and lower-case letters that are the right shape.",
+   "newText": "{{S}} writes words with capital and lower-case letters that are the right shape.",
    "year": [
     "1"
    ],
@@ -414,7 +414,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes words using unjoined letters that sit on the line.",
+   "newText": "{{S}} writes words with letters that sit on the line.",
    "year": [
     "1"
    ],
@@ -428,7 +428,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes words legibly and with growing fluency using unjoined letters.",
+   "newText": "{{S}} writes words neatly and with growing speed using unjoined letters.",
    "year": [
     "2"
    ],
@@ -442,7 +442,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses a keyboard to type short texts and corrects mistakes.",
+   "newText": "{{S}} uses a keyboard to type short texts and fixes mistakes.",
    "year": [
     "2"
    ],

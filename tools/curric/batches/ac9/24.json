@@ -323,7 +323,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how texts use different language features and structures to suit their purpose.",
+   "newText": "{{S}} describes how texts use different language features to suit their purpose.",
    "year": [
     "3"
    ],
@@ -337,7 +337,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how a text is organised into characteristic stages that suit its purpose.",
+   "newText": "{{S}} explains how different types of texts are organised into stages.",
    "year": [
     "4"
    ],
@@ -351,7 +351,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies how language features change from one text type to another.",
+   "newText": "{{S}} identifies how language features change from one type of text to another.",
    "year": [
     "4"
    ],
@@ -365,7 +365,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how paragraphs group related information together in a written text.",
+   "newText": "{{S}} explains how paragraphs group related information in a text.",
    "year": [
     "3"
    ],
@@ -379,7 +379,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises that a new paragraph signals a change of idea.",
+   "newText": "{{S}} recognises that a new paragraph starts a new idea.",
    "year": [
     "3"
    ],
@@ -393,7 +393,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how time words and topic word links sequence ideas in a text.",
+   "newText": "{{S}} explains how time words, such as 'first' and 'later', order ideas in a text.",
    "year": [
     "4"
    ],
@@ -407,7 +407,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies words that show order and condition, such as first, then and if, when reading.",
+   "newText": "{{S}} identifies words such as 'first', 'then' and 'if' when reading.",
    "year": [
     "4"
    ],
@@ -435,7 +435,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses the words and symbols that guide navigation in digital texts.",
+   "newText": "{{S}} uses menus, buttons and links to find {{pos}} way around digital texts.",
    "year": [
     "3"
    ],
@@ -449,7 +449,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses headlines, menus and links to move through online texts and find information.",
+   "newText": "{{S}} uses headlines, menus and links to find information online.",
    "year": [
     "4"
    ],
@@ -463,7 +463,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how online navigation features make a text easier to read.",
+   "newText": "{{S}} explains how menus and links make an online text easier to use.",
    "year": [
     "4"
    ],
@@ -477,7 +477,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises that texts with the same purpose can be aimed at different audiences.",
+   "newText": "{{S}} recognises that texts with the same purpose can be written for different audiences.",
    "year": [
     "3"
    ],
@@ -505,7 +505,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares texts from different times that share a purpose and notes how they differ.",
+   "newText": "{{S}} compares texts from different times that have the same purpose.",
    "year": [
     "4"
    ],
@@ -519,7 +519,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how the audience and purpose of a text affect the way it is written.",
+   "newText": "{{S}} explains how the audience and purpose of a text affect how it is written.",
    "year": [
     "4"
    ],
@@ -533,7 +533,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies the audience and purpose of a text using its language features and images.",
+   "newText": "{{S}} uses the language and images in a text to work out its audience and purpose.",
    "year": [
     "3"
    ],
@@ -547,7 +547,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how images and words work together to meet the purpose of a text.",
+   "newText": "{{S}} explains how images and words work together in a text.",
    "year": [
     "3"
    ],
@@ -561,7 +561,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies the characteristic features that a text type uses to meet its purpose.",
+   "newText": "{{S}} identifies the features each type of text uses to suit its purpose.",
    "year": [
     "4"
    ],
@@ -575,7 +575,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares the features of imaginative, informative and persuasive texts.",
+   "newText": "{{S}} compares the features of stories, information texts and persuasive texts.",
    "year": [
     "4"
    ],
@@ -589,7 +589,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads a range of texts accurately and fluently using what {{s}} knows about sounds, meaning and grammar.",
+   "newText": "{{S}} reads a range of texts accurately and fluently.",
    "year": [
     "3"
    ],
@@ -603,7 +603,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads aloud with expression and self-corrects when the meaning is unclear.",
+   "newText": "{{S}} reads aloud with expression and fixes {{pos}} own mistakes when the meaning is unclear.",
    "year": [
     "3"
    ],
@@ -617,7 +617,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads different types of text accurately and fluently by combining phonic, meaning and grammar knowledge.",
+   "newText": "{{S}} reads different types of texts accurately and fluently.",
    "year": [
     "4"
    ],
@@ -631,7 +631,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} adjusts {{pos}} reading speed and expression to suit different text types.",
+   "newText": "{{S}} adjusts {{pos}} reading speed and expression to suit the text.",
    "year": [
     "4"
    ],
@@ -645,7 +645,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses comprehension strategies while reading to build meaning and begin to evaluate ideas.",
+   "newText": "{{S}} uses reading strategies to understand texts and form opinions about the ideas.",
    "year": [
     "3"
    ],
@@ -673,7 +673,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} monitors understanding and uses comprehension strategies to expand {{pos}} topic knowledge.",
+   "newText": "{{S}} checks {{pos}} understanding while reading and uses texts to learn more about a topic.",
    "year": [
     "4"
    ],

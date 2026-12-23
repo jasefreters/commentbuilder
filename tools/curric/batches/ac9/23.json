@@ -1041,7 +1041,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises that signs, books and screens are different kinds of texts.",
+   "newText": "{{S}} recognises that signs, books and screens are all different kinds of texts.",
    "year": [
     "F"
    ],
@@ -1069,7 +1069,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} knows that stories are written to entertain and that other texts give information.",
+   "newText": "{{S}} knows that stories entertain and that other texts give information.",
    "year": [
     "F"
    ],
@@ -1111,7 +1111,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} tells the difference between an imaginative text and an informative text.",
+   "newText": "{{S}} tells the difference between a made-up story and a text that gives information.",
    "year": [
     "F"
    ],
@@ -1125,7 +1125,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} handles books and screens correctly and knows where to begin reading.",
+   "newText": "{{S}} holds books correctly and knows where to begin reading.",
    "year": [
     "F"
    ],
@@ -1139,7 +1139,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} predicts what might happen next in a story and talks about {{pos}} ideas.",
+   "newText": "{{S}} predicts what might happen next in a story and shares {{pos}} ideas.",
    "year": [
     "F"
    ],
@@ -1153,7 +1153,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses letter sound knowledge to read simple decodable texts.",
+   "newText": "{{S}} uses letter sounds to read simple books.",
    "year": [
     "F"
    ],
@@ -1167,7 +1167,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how a recount, a story and an opinion text are put together for their purpose.",
+   "newText": "{{S}} explains how a recount, a story and an opinion text are set out.",
    "year": [
     "1"
    ],
@@ -1181,7 +1181,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises that a text can be organised to tell, to inform or to share an opinion.",
+   "newText": "{{S}} recognises that a text can tell a story, give information or share an opinion.",
    "year": [
     "1"
    ],
@@ -1251,7 +1251,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} discusses different texts and points out clues that show their purpose.",
+   "newText": "{{S}} points out clues that show why a text was written.",
    "year": [
     "1"
    ],
@@ -1279,7 +1279,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} sorts texts into imaginative, informative and persuasive groups and gives reasons.",
+   "newText": "{{S}} sorts texts into stories, information texts and persuasive texts and gives reasons.",
    "year": [
     "1"
    ],
@@ -1293,7 +1293,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses visualising, predicting and questioning to understand texts read aloud.",
+   "newText": "{{S}} makes pictures in {{pos}} mind, predicts and asks questions to understand texts read aloud.",
    "year": [
     "1"
    ],
@@ -1307,7 +1307,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads decodable texts with growing fluency and checks that they make sense.",
+   "newText": "{{S}} reads simple books with growing fluency and checks that they make sense.",
    "year": [
     "1"
    ],
@@ -1321,7 +1321,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how a text is organised differently depending on its purpose.",
+   "newText": "{{S}} explains how a text is organised to suit its purpose.",
    "year": [
     "2"
    ],
@@ -1335,7 +1335,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} recognises how pronouns make a text flow and avoids repeating nouns.",
+   "newText": "{{S}} uses words such as 'he', 'she' and 'it' to avoid repeating names.",
    "year": [
     "2"
    ],
@@ -1349,7 +1349,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how pronouns link ideas from one sentence to the next.",
+   "newText": "{{S}} explains how words such as 'he', 'she' and 'they' link ideas between sentences.",
    "year": [
     "2"
    ],
@@ -1363,7 +1363,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} navigates print and screen texts using contents pages, indexes, menus and links.",
+   "newText": "{{S}} uses contents pages, indexes, menus and links to find information.",
    "year": [
     "2"
    ],
@@ -1391,7 +1391,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies how information about one topic changes between a book and a website.",
+   "newText": "{{S}} compares information about one topic in a book and on a website.",
    "year": [
     "2"
    ],
@@ -1405,7 +1405,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies the purpose and audience of imaginative, informative and persuasive texts.",
+   "newText": "{{S}} identifies the purpose and audience of stories, information texts and persuasive texts.",
    "year": [
     "2"
    ],
@@ -1419,7 +1419,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains who a text is written for and what the author wants the reader to do or feel.",
+   "newText": "{{S}} explains who a text is written for and what the author wants the reader to feel.",
    "year": [
     "2"
    ],
@@ -1433,7 +1433,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} reads aloud with expression and re-reads to check that the meaning is clear.",
+   "newText": "{{S}} reads aloud with expression and re-reads to check the meaning.",
    "year": [
     "2"
    ],
@@ -1447,7 +1447,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses comprehension strategies to build both literal and inferred meaning.",
+   "newText": "{{S}} understands what a text says directly and what it hints at.",
    "year": [
     "2"
    ],

@@ -371,7 +371,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} tells the class a short recount about an event in a clear voice.",
+   "newText": "{{S}} tells the class about an event in a clear voice.",
    "year": [
     "F"
    ],
@@ -399,7 +399,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} says what {{s}} likes and does not like about a story or activity using simple words.",
+   "newText": "{{S}} says what {{s}} likes and dislikes about a story using simple words.",
    "year": [
     "F"
    ],
@@ -413,7 +413,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} talks differently to friends and teachers and notices how words change in different places.",
+   "newText": "{{S}} notices that people speak differently to friends and to teachers.",
    "year": [
     "F"
    ],
@@ -427,7 +427,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses polite words such as please and thank you when talking with different people.",
+   "newText": "{{S}} uses polite words such as please and thank you when talking with others.",
    "year": [
     "F"
    ],
@@ -511,7 +511,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses suitable words, facial expressions and gestures when asking, telling or requesting something.",
+   "newText": "{{S}} uses words, facial expressions and gestures when asking for or telling something.",
    "year": [
     "1"
    ],
@@ -539,7 +539,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} gives a reason for liking or not liking a book or activity.",
+   "newText": "{{S}} gives a reason for liking or not liking a book.",
    "year": [
     "1"
    ],
@@ -553,7 +553,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses words such as because to explain {{pos}} preferences.",
+   "newText": "{{S}} uses words such as 'because' to explain {{pos}} likes and dislikes.",
    "year": [
     "1"
    ],
@@ -595,7 +595,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} chooses words to suit the situation and the person {{s}} is speaking to.",
+   "newText": "{{S}} chooses words to suit the person {{s}} is speaking to.",
    "year": [
     "2"
    ],
@@ -623,7 +623,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses words to show how much {{s}} enjoyed a text and gives reasons for {{pos}} opinion.",
+   "newText": "{{S}} shares how much {{s}} enjoyed a text and gives reasons for {{pos}} opinion.",
    "year": [
     "2"
    ],
@@ -637,7 +637,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} compares {{pos}} preferences about texts with those of classmates and explains why they differ.",
+   "newText": "{{S}} compares {{pos}} favourite texts with those of classmates and explains why they differ.",
    "year": [
     "2"
    ],
@@ -651,7 +651,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} listens to instructions, follows them and gives clear instructions to others.",
+   "newText": "{{S}} listens to and follows instructions and gives clear instructions to others.",
    "year": [
     "2"
    ],
@@ -665,7 +665,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} extends a classmate's idea and responds politely to different opinions.",
+   "newText": "{{S}} builds on a classmate's idea and responds politely to different opinions.",
    "year": [
     "2"
    ],

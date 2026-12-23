@@ -730,7 +730,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} multiplies and divides one- and two-digit numbers using arrays and diagrams to show {{pos}} thinking.",
+   "newText": "{{S}} uses arrays and drawings to multiply and divide one- and two-digit numbers.",
    "year": [
     "3"
    ],
@@ -744,7 +744,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes number sentences to match multiplication and division problems and solves them using equal groups.",
+   "newText": "{{S}} writes number sentences for multiplication and division problems and solves them using equal groups.",
    "year": [
     "3"
    ],
@@ -758,7 +758,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} estimates how many items are in a collection and checks the estimate by counting.",
+   "newText": "{{S}} estimates how many items are in a collection and counts to check.",
    "year": [
     "3"
    ],
@@ -772,7 +772,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses an estimate to decide whether the answer to an addition or subtraction problem is sensible.",
+   "newText": "{{S}} uses estimation to decide whether an addition or subtraction answer is reasonable.",
    "year": [
     "3"
    ],
@@ -786,7 +786,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves everyday problems that involve adding, subtracting, multiplying or dividing and explains what the answer means.",
+   "newText": "{{S}} solves everyday problems using addition, subtraction, multiplication and division.",
    "year": [
     "3"
    ],
@@ -800,7 +800,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} works out the total cost and change for purchases and shows the calculation clearly.",
+   "newText": "{{S}} works out the total cost and change when buying items.",
    "year": [
     "3"
    ],
@@ -814,7 +814,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} follows and writes step-by-step instructions that explore number patterns and describes what {{s}} notices.",
+   "newText": "{{S}} follows and writes step-by-step instructions to make number patterns.",
    "year": [
     "3"
    ],
@@ -828,7 +828,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates a short set of steps with a decision to sort or build numbers and tests whether it works.",
+   "newText": "{{S}} writes simple step-by-step instructions to sort numbers and tests whether they work.",
    "year": [
     "3"
    ],
@@ -885,7 +885,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses what {{s}} knows about odd and even numbers to predict the results of adding them.",
+   "newText": "{{S}} predicts whether adding odd and even numbers gives an odd or even answer.",
    "year": [
     "4"
    ],
@@ -969,7 +969,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} multiplies and divides whole numbers by ten and one hundred using place value.",
+   "newText": "{{S}} multiplies and divides whole numbers by 10 and 100.",
    "year": [
     "4"
    ],
@@ -983,7 +983,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves problems that involve multiplying or dividing by multiples of ten and explains the method used.",
+   "newText": "{{S}} solves problems that involve multiplying or dividing by 10, 20, 30 and so on.",
    "year": [
     "4"
    ],
@@ -997,7 +997,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} chooses efficient mental and written strategies for all four operations and uses digital tools to check answers.",
+   "newText": "{{S}} chooses mental and written strategies for all four operations and checks answers with a calculator.",
    "year": [
     "4"
    ],
@@ -1011,7 +1011,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses place value to add and subtract numbers up to four digits and works out the answers efficiently.",
+   "newText": "{{S}} uses place value to add and subtract numbers up to four digits.",
    "year": [
     "4"
    ],
@@ -1053,7 +1053,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes number sentences to solve problems about money and explains the steps in {{pos}} solution.",
+   "newText": "{{S}} writes number sentences to solve money problems.",
    "year": [
     "4"
    ],
@@ -1067,7 +1067,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} solves purchase problems that need adding, subtracting, multiplying or dividing and checks that the answer is sensible.",
+   "newText": "{{S}} solves shopping problems using all four operations and checks the answer is reasonable.",
    "year": [
     "4"
    ],
@@ -1081,7 +1081,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} follows and creates steps that add or multiply to build a set of numbers and describes the pattern.",
+   "newText": "{{S}} follows and creates simple rules to make number patterns and describes them.",
    "year": [
     "4"
    ],
@@ -1095,7 +1095,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} tests a step-by-step number rule on different starting numbers and explains what happens.",
+   "newText": "{{S}} tests a number rule with different starting numbers and explains what happens.",
    "year": [
     "4"
    ],

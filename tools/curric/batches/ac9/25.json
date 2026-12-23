@@ -372,7 +372,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how spoken, written and digital texts use language features and stages to suit their purpose.",
+   "newText": "{{S}} describes how spoken, written and digital texts are set out to suit their purpose.",
    "year": [
     "5"
    ],
@@ -386,7 +386,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how texts are organised into stages and phases to achieve their purpose.",
+   "newText": "{{S}} explains how longer texts are organised into stages and sections.",
    "year": [
     "6"
    ],
@@ -400,7 +400,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} notes how authors choose language features and structure to suit their purpose and audience.",
+   "newText": "{{S}} notices how authors choose words and structure to suit their purpose and audience.",
    "year": [
     "6"
    ],
@@ -414,7 +414,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how sentence and paragraph starters give prominence to the main message.",
+   "newText": "{{S}} explains how the start of a sentence or paragraph shows the main message.",
    "year": [
     "5"
    ],
@@ -442,7 +442,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how repetition and linked words create cohesion in a text.",
+   "newText": "{{S}} explains how repeated and linked words hold a text together.",
    "year": [
     "6"
    ],
@@ -456,7 +456,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies how word associations connect ideas across paragraphs.",
+   "newText": "{{S}} identifies how related words connect ideas across paragraphs.",
    "year": [
     "6"
    ],
@@ -470,7 +470,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how a text reflects the time and place of its creation.",
+   "newText": "{{S}} describes how a text reflects the time and place it was written.",
    "year": [
     "5"
    ],
@@ -498,7 +498,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} examines how media texts represent ideas and events and identifies how they reflect a point of view.",
+   "newText": "{{S}} examines how news and media texts present events from a point of view.",
    "year": [
     "6"
    ],
@@ -512,7 +512,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains how different texts represent the same event in different ways.",
+   "newText": "{{S}} explains how different texts show the same event in different ways.",
    "year": [
     "6"
    ],
@@ -526,7 +526,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} explains the characteristic features that texts use to meet their purpose.",
+   "newText": "{{S}} explains the features each type of text uses to suit its purpose.",
    "year": [
     "5"
    ],
@@ -554,7 +554,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} analyses how text structures and language features work together to meet purpose and persuade an audience.",
+   "newText": "{{S}} explains how the structure and language of a text work together to persuade readers.",
    "year": [
     "6"
    ],
@@ -568,7 +568,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} evaluates how effectively a text engages its audience.",
+   "newText": "{{S}} judges how well a text engages its audience.",
    "year": [
     "6"
    ],
@@ -582,7 +582,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} navigates and reads texts for specific purposes using skimming and scanning.",
+   "newText": "{{S}} skims and scans texts to find the information {{s}} needs.",
    "year": [
     "5"
    ],
@@ -596,7 +596,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} selects and reads texts for a range of purposes and evaluates how they are structured.",
+   "newText": "{{S}} chooses and reads texts for different purposes and comments on how they are set out.",
    "year": [
     "6"
    ],
@@ -610,7 +610,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses comprehension strategies to build meaning and evaluate information from different sources.",
+   "newText": "{{S}} uses reading strategies to understand and judge information from different sources.",
    "year": [
     "5"
    ],
@@ -638,7 +638,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} uses comprehension strategies to compare ideas from more than one text.",
+   "newText": "{{S}} compares ideas from more than one text.",
    "year": [
     "6"
    ],

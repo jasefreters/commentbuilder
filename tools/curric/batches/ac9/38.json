@@ -518,7 +518,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} shares ideas about stories, poems and pictures and says how they link to {{pos}} own experiences.",
+   "newText": "{{S}} shares ideas about stories and pictures and links them to {{pos}} own life.",
    "year": [
     "F"
    ],
@@ -560,7 +560,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} joins in rhymes, songs and poems and repeats their rhythm and sound patterns.",
+   "newText": "{{S}} joins in rhymes, songs and poems and repeats their rhythm.",
    "year": [
     "F"
    ],
@@ -574,7 +574,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} retells a familiar story through play, drawing or performance.",
+   "newText": "{{S}} retells a familiar story through play, drawing or acting.",
    "year": [
     "F"
    ],
@@ -588,7 +588,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} discusses how words and pictures show the characters, settings and events in a story.",
+   "newText": "{{S}} discusses how words and pictures show the characters and settings in a story.",
    "year": [
     "1"
    ],
@@ -602,7 +602,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes a character or setting using ideas from the words and pictures.",
+   "newText": "{{S}} describes a character or setting using the words and pictures.",
    "year": [
     "1"
    ],
@@ -616,7 +616,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} shares {{pos}} response to a story by linking it to {{pos}} own life.",
+   "newText": "{{S}} links stories to {{pos}} own life.",
    "year": [
     "1"
    ],
@@ -644,7 +644,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} listens to poems, chants and songs and makes up new lines using sound patterns.",
+   "newText": "{{S}} listens to poems and songs and makes up new lines that rhyme.",
    "year": [
     "1"
    ],
@@ -658,7 +658,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} retells a familiar story aloud using the plot, characters and some of the story words.",
+   "newText": "{{S}} retells a familiar story aloud using some of the story's words.",
    "year": [
     "1"
    ],
@@ -700,7 +700,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} identifies characters and settings in a story and gives reasons for {{pos}} response.",
+   "newText": "{{S}} identifies characters and settings in a story and explains what {{s}} thinks of them.",
    "year": [
     "2"
    ],
@@ -714,7 +714,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} describes how the language of a text presents its characters and settings.",
+   "newText": "{{S}} describes how the author's words bring characters and settings to life.",
    "year": [
     "2"
    ],
@@ -728,7 +728,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} writes a poem or chant that copies the rhythm and sound patterns of ones {{s}} has read.",
+   "newText": "{{S}} writes a poem that copies the rhythm and rhyme of poems {{s}} has read.",
    "year": [
     "2"
    ],
@@ -742,7 +742,7 @@
   {
    "text": null,
    "action": "new",
-   "newText": "{{S}} creates and edits a short story by adapting the structure and language of a familiar text.",
+   "newText": "{{S}} writes and edits a short story based on a familiar story.",
    "year": [
     "2"
    ],
