@@ -13747,7 +13747,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.26';
+const APP_VERSION = 'v3.22.27';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15184,7 +15184,9 @@ function renderLaunchPreview() {
   const msg = _lpMsg ? `<div class="lp-msg ${_lpMsgKind}" role="status">${escHtml(_lpMsg)}</div>` : '';
   let h = `<div class="sw-pane-title">Account</div>` + (live ? '' : `
     <div class="lp-banner"><strong>Preview.</strong> This is how sign-in will look at launch. Nothing here signs you in yet, and it’s kept on this device only. Cloud sync below still works as normal.</div>`);
-  if (live && !acct && _legacyToken() && _lpView === 'signin') h += `<div class="lp-banner">You’re signed in with a username and PIN. <strong>Add your email and a password</strong> to keep your account safe: your classes come with you, and you keep lifetime access. After that you sign in with your email, and your PIN stops working. Username and PIN sign-in ends on 31 March 2027.</div>`;
+  if (live && !acct && _legacyToken() && _lpView === 'signin') h += acctEmailOn()
+    ? `<div class="lp-banner">You’re signed in with a username and PIN. <strong>Add your email and a password</strong>${_acctCfg.google ? ', or use <strong>Continue with Google</strong>,' : ''} to keep your account safe: your classes come with you, and you keep lifetime access. After that your PIN stops working. Username and PIN sign-in ends on ${escHtml(acctPinEnds())}.</div>`
+    : `<div class="lp-banner">You can now sign in with Google. <strong>Your PIN still works</strong>, so there’s no rush. If you choose <strong>Continue with Google</strong>, your classes come with you, you keep lifetime access, and your PIN stops working. Username and PIN sign-in ends on ${escHtml(acctPinEnds())}.</div>`;
   if (live && _lpView === 'reset') {
     h += `<div class="lp-form">
         <div class="lp-msg">Choose a new password for your account.</div>
@@ -15197,7 +15199,7 @@ function renderLaunchPreview() {
         <div class="lp-card-top"><span class="lp-email">${escHtml(acct.email)}</span><span class="lp-plan ${st.state === 'paid' ? 'paid' : st.state === 'ended' ? 'ended' : ''}">${escHtml(st.label)}</span></div>
         ${st.state === 'trial' ? `<div class="lp-msg">Full access until ${escHtml(_lpDate(st.until))}. Your class stays saved when it ends.</div>` : ''}
         ${st.state === 'ended' ? `<div class="lp-msg">Your class is saved. Choose a pass or enter a code to keep writing.</div>` : ''}
-        <div class="lp-row">${st.plan && st.plan !== 'lifetime' ? `<button type="button" class="lp-btn primary" onclick="lpOpenPlans()">${st.state === 'paid' ? 'Extend' : 'Choose a pass'}</button>` : ''}<button type="button" class="lp-btn" onclick="lpSignOut()">Sign out</button></div>
+        <div class="lp-row">${st.plan && st.plan !== 'lifetime' && st.plan !== 'free' && (!live || acctPrices()) ? `<button type="button" class="lp-btn primary" onclick="lpOpenPlans()">${st.state === 'paid' ? 'Extend' : 'Choose a pass'}</button>` : ''}<button type="button" class="lp-btn" onclick="lpSignOut()">Sign out</button></div>
       </div>
       <div class="lp-form">
         <label class="lp-lbl" for="lpCode">Have a code?</label>
@@ -15211,7 +15213,7 @@ function renderLaunchPreview() {
         ${live ? '<div class="lp-msg">It can take a minute to arrive. Check your junk mail too.</div>' : '<div class="lp-banner" style="margin:0">Email isn’t set up yet, so in this preview the code is <strong>123456</strong>.</div>'}
         <input id="lpVerify" class="lp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" onkeydown="if(event.key==='Enter')lpVerify()">
         ${msg}
-        <div class="lp-row"><button type="button" class="lp-btn primary" onclick="lpVerify()">${live && _lpPending.legacy ? 'Verify and move my account' : 'Verify and start my trial'}</button></div>
+        <div class="lp-row"><button type="button" class="lp-btn primary" onclick="lpVerify()">${live && _lpPending.legacy ? 'Verify and move my account' : live && !acctPrices() ? 'Verify and finish' : 'Verify and start my trial'}</button></div>
         <button type="button" class="lp-link" onclick="${live ? 'acctResend()' : "_lpSay('Email isn\\u2019t set up yet, so no new code was sent. Use 123456.')"}">Send the code again</button>
         <button type="button" class="lp-link" onclick="_lpView='signin';_lpPending=null;_lpSay('')">Use a different email</button>
       </div>`;
@@ -15225,14 +15227,16 @@ function renderLaunchPreview() {
       </div>`;
   } else {
     h += `<div class="lp-form">
-        ${live ? (_acctCfg.google ? '<div id="lpGoogle" class="lp-google" hidden></div><div id="lpGoogleOr" class="lp-or" hidden>or</div>' : '') : `<button type="button" class="lp-btn google" onclick="_lpSay('Sign in with Google is coming soon.')">${_LP_G}<span>Continue with Google</span></button>
+        ${live ? (_acctCfg.google ? '<div id="lpGoogle" class="lp-google" hidden></div>' + (acctEmailOn() ? '<div id="lpGoogleOr" class="lp-or" hidden>or</div>' : '') : '') : `<button type="button" class="lp-btn google" onclick="_lpSay('Sign in with Google is coming soon.')">${_LP_G}<span>Continue with Google</span></button>
         <div class="lp-or">or</div>`}
-        <input id="lpEmail" class="lp-input" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${escHtml((acct && acct.email) || '')}">
+        ${!live || acctEmailOn() ? `<input id="lpEmail" class="lp-input" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${escHtml((acct && acct.email) || '')}">
         <input id="lpPass" class="lp-input" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" aria-label="Password" onkeydown="if(event.key==='Enter')lpSignIn()">
         ${msg}
         <div class="lp-row"><button type="button" class="lp-btn primary" onclick="lpSignIn()">Sign in</button><button type="button" class="lp-btn" onclick="lpCreate()">${live && _legacyToken() ? 'Add email and password' : 'Create account'}</button></div>
-        <button type="button" class="lp-link" onclick="_lpView='forgot';_lpSay('')">Forgot password?</button>
-        <div class="lp-msg">${live && _legacyToken() ? 'Already made an email account? Sign in with it, and your username and PIN account moves into it.' : `New accounts get a ${LP_TRIAL_DAYS}-day free trial with full access. No card needed.`}</div>
+        <button type="button" class="lp-link" onclick="_lpView='forgot';_lpSay('')">Forgot password?</button>` : `${msg}${_acctCfg.google ? '' : '<div class="lp-msg">Sign-in opens soon. Until then, cloud sync with a username and PIN works as before.</div>'}`}
+        ${live && _legacyToken() ? (acctEmailOn() ? '<div class="lp-msg">Already made an email account? Sign in with it, and your username and PIN account moves into it.</div>' : '')
+          : !live || acctPrices() ? `<div class="lp-msg">New accounts get a ${LP_TRIAL_DAYS}-day free trial with full access. No card needed.</div>`
+          : '<div class="lp-msg">Complete Comments is free to use while we launch. No card needed.</div>'}
         <a class="lp-link" href="https://jasefreters.github.io/commentbuilder/privacy.html" target="_blank" rel="noopener">How we look after your class’s details</a>
       </div>`;
   }
@@ -15474,6 +15478,14 @@ const _acctVersion = {};   // the last class version this device saw, per year
 function acctToken() { try { return localStorage.getItem('rcb_acct_token') || ''; } catch (e) { return ''; } }
 function acctEmail() { return lsGet('rcb_acct_email', '') || ''; }
 function acctLive() { return !!(_acctCfg && _acctCfg.accounts); }
+// v3.22.27: the free launch. Prices, the trial and passes show only once the Worker's PRICES setting is on, and the
+// email form only once email is set up. Plan: claude/pricing-launch-plan.md
+function acctPrices() { return !!(_acctCfg && _acctCfg.prices); }
+function acctEmailOn() { return !!(_acctCfg && _acctCfg.email); }
+function acctPinEnds() {
+  const d = new Date(((_acctCfg && _acctCfg.legacyUntil) || '2027-03-31') + 'T12:00:00');
+  return isNaN(d) ? '31 March 2027' : d.toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric' });
+}
 function _acctDevice() { const u = navigator.userAgent || ''; return (/iPad/.test(u) ? 'iPad' : /iPhone/.test(u) ? 'iPhone' : /Android/.test(u) ? 'Android' : /Mac/.test(u) ? 'Mac' : /Windows/.test(u) ? 'Windows' : 'Browser'); }
 async function _acctCall(method, path, body, extra) {
   const h = Object.assign({}, extra || {});
@@ -15495,7 +15507,12 @@ async function acctLoadConfig() {
     const reset = new URLSearchParams(location.search).get('reset');
     if (reset && /^[0-9a-f]{64}$/.test(reset)) { _lpResetToken = reset; _lpView = 'reset'; toggleSettings('account'); renderLaunchPreview(); }
     else if (_legacyToken() && !acctToken()) {
-      showToastAction('Keep your account safe: add your email and a password.', 'Set up', () => { _lpView = 'signin'; toggleSettings('account'); }, 15000);
+      // v3.22.27: before email is set up, a gentle note once a week instead of every visit
+      if (acctEmailOn()) showToastAction('Keep your account safe: add your email and a password.', 'Set up', () => { _lpView = 'signin'; toggleSettings('account'); }, 15000);
+      else if (_acctCfg.google && Date.now() - (+lsGet('rcb_google_note', 0) || 0) > 7 * 86400000) {
+        lsSet('rcb_google_note', Date.now());
+        showToastAction('You can now sign in with Google. Your PIN still works.', 'Set up', () => { _lpView = 'signin'; toggleSettings('account'); }, 15000);
+      }
     }
     // v3.22.26: the home page's sign-up button opens the app here once accounts are on (…?account=1)
     else if (!acctToken() && new URLSearchParams(location.search).get('account') === '1') { _lpView = 'signin'; toggleSettings('account'); }
@@ -15512,6 +15529,7 @@ function _acctStatus() {
   const a = _acctMe && _acctMe.access;
   if (!a) return { state: 'none', label: '' };
   if (a.plan === 'lifetime') return { state: 'paid', plan: 'lifetime', label: 'Lifetime access' };
+  if (a.state === 'free') return { state: 'free', plan: 'free', label: 'Free to use' };
   if (a.state === 'trial') return { state: 'trial', plan: 'trial', until: a.until, label: 'Free trial · ' + a.daysLeft + ' day' + (a.daysLeft === 1 ? '' : 's') + ' left' };
   if (a.state === 'paid') return { state: 'paid', plan: a.plan, until: a.until, label: (a.plan === 'semester' ? 'Semester pass' : 'Year pass') + ' · until ' + _lpDate(a.until) };
   return { state: 'ended', plan: a.plan, label: a.plan === 'trial' ? 'Free trial ended' : 'Pass ended' };
@@ -15608,7 +15626,7 @@ function acctGoogleButton() {
   _gsi.then(() => {
     const el = document.getElementById('lpGoogle'), or = document.getElementById('lpGoogleOr');   // the form may have been redrawn
     if (!el || el.childElementCount) return;
-    el.hidden = or.hidden = false;
+    el.hidden = false; if (or) or.hidden = false;
     google.accounts.id.renderButton(el, { theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', logo_alignment: 'center', width: Math.min(400, Math.max(200, el.clientWidth)) });
   }).catch(() => { _gsi = null; });
 }
@@ -15639,6 +15657,7 @@ async function acctSignedIn(token, email, opts) {
   updateCloudStatus();
   _lpSay(opts.isNew
     ? (moved ? 'Your account is ready, with lifetime access. From now on, sign in with ' + (opts.google ? 'Google' : 'your email') + '; your PIN no longer works.'
+      : !acctPrices() ? 'Your account is ready. Your classes now save to it.'
       : opts.hadTrial ? 'Your account is ready. That email has already had a free trial, so choose a pass or enter a code.'
       : 'Your account is ready. Your ' + ((_acctCfg && _acctCfg.trialDays) || 7) + '-day free trial has started.')
     : (moved ? 'Signed in, and your old account has moved across. Your PIN no longer works.' : 'Signed in.'), 'ok');
@@ -15711,7 +15730,7 @@ async function acctRenderUsers(msg, kind) {
   const r = await _adminCall('GET', '/admin/users');
   if (r.status !== 200) { w.innerHTML = '<div class="lp-msg err">' + escHtml(r.json.error || 'Couldn’t load the email accounts.') + '</div>'; return; }
   const users = (r.json.users || []).slice().sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-  const plan = a => a.plan === 'lifetime' ? 'Lifetime' : a.state === 'trial' ? 'Trial · ' + a.daysLeft + 'd left' : a.state === 'paid' ? (a.plan === 'semester' ? 'Semester' : 'Year') + ' to ' + _lpDate(a.until) : 'Ended';
+  const plan = a => a.plan === 'lifetime' ? 'Lifetime' : a.state === 'free' ? 'Free launch' : a.state === 'trial' ? 'Trial · ' + a.daysLeft + 'd left' : a.state === 'paid' ? (a.plan === 'semester' ? 'Semester' : 'Year') + ' to ' + _lpDate(a.until) : 'Ended';
   w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Email accounts (${users.length})</span><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
     ${users.length ? `<div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>Email</th><th>Access</th><th>Classes</th><th>Last used</th><th></th></tr></thead><tbody>
     ${users.map(u => `<tr><td style="overflow-wrap:anywhere">${escHtml(u.email)}${u.paused ? ' <span class="adm-paused">Paused</span>' : ''}${u.legacy ? `<div style="font-size:12px;color:var(--t2)">was ${escHtml(u.legacy)}</div>` : ''}</td>

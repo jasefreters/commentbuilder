@@ -4,7 +4,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { world, cls } = require('./worker-harness');
 
-const ON = { ACCOUNTS: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Complete Comments <hello@example.com>' };
+const ON = { ACCOUNTS: 'on', PRICES: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Complete Comments <hello@example.com>' };
 
 async function signup(w, email, password, token) {
   await w.call('POST', '/auth/signup', { token, body: { email, password } });
