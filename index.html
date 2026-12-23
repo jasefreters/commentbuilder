@@ -10,6 +10,16 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="description" content="Complete Comments is a purpose-built report comment tool for Australian primary school teachers, tailored to your state's syllabus. Build report comments from an approved sentence bank for General, English and Mathematics. Free to use.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Complete Comments">
+<meta property="og:title" content="Complete Comments: report comments for Australian primary teachers">
+<meta property="og:description" content="Build report comments for General, English and Mathematics from an approved sentence bank, matched to your state's syllabus.">
+<meta property="og:url" content="https://jasefreters.github.io/commentbuilder/">
+<meta property="og:image" content="https://jasefreters.github.io/commentbuilder/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Complete Comments logo">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
@@ -565,6 +575,7 @@
     <button type="button" class="icon-btn modal-close" onclick="closeModal('loginModal')" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     <h2 class="modal-title" id="loginTitle">Sign in</h2>
     <p class="modal-sub">Your comments will load automatically.</p>
+    <p class="modal-sub" data-lp-show>Signed up with an email or Google? <a href="report-comment-builder.html?account=1">Sign in here</a></p>
     <div class="modal-error" id="loginError" role="alert"></div>
     <div class="modal-success" id="loginSuccess" role="status"></div>
     <div class="field">
@@ -578,7 +589,7 @@
         onkeydown="if(event.key==='Enter')doLogin()"/>
     </div>
     <button type="button" class="modal-btn" id="loginBtn" onclick="doLogin()">Sign in &amp; open app</button>
-    <div class="modal-switch">New here? <a href="#" onclick="switchModal('loginModal','signupModal'); return false">Create a free account</a></div>
+    <div class="modal-switch">New here? <a href="#" onclick="closeModal('loginModal'); openSignup(); return false"><span data-lp-hide>Create a free account</span><span data-lp-show>Start free trial</span></a></div>
   </div>
 </div>
 
@@ -595,6 +606,17 @@ const APP_URL = 'https://jasefreters.github.io/commentbuilder/report-comment-bui
     if (localStorage.getItem('rcb_preview') === 'launch') document.documentElement.classList.add('lp');
   } catch (e) {}
 })();
+// The day accounts go on (the Worker's ACCOUNTS setting), prices replace "Free to use" and sign-up opens the app's email or
+// Google form. Until then, or if the Worker can't be reached, the page stays as it is.
+let accountsOn = false;
+fetch(WORKER + '/auth/config').then(r => r.json()).then(c => {
+  if (!c.accounts) return;
+  accountsOn = true;
+  document.documentElement.classList.add('lp');
+  const d = document.querySelector('meta[name="description"]');
+  d.content = d.content.replace(' Free to use.', '');
+  if (document.getElementById('signupModal').classList.contains('open')) openSignup();   // came from the demo's sign-up link
+}).catch(() => {});
 // School enquiries arrive in the Admin panel's Suggestions, marked "School enquiry"
 document.getElementById('enqForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -624,7 +646,7 @@ function openModal(id, focusId) {
   document.getElementById(id).classList.add('open');
   setTimeout(() => document.getElementById(focusId).focus(), 100);
 }
-function openSignup() { openModal('signupModal', 'signupUser'); }
+function openSignup() { if (accountsOn) { location.href = APP_URL + '?account=1'; return; } openModal('signupModal', 'signupUser'); }
 function openLogin() { openModal('loginModal', 'loginUser'); }
 function closeModal(id) {
   document.getElementById(id).classList.remove('open');
