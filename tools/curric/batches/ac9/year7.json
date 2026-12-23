@@ -1,0 +1,798 @@
+{
+ "cur": "ac9",
+ "what": "NSW sentences set aside as Year 7 or above in batches 03-40, mapped to AC v9 Year 7 (24 Dec 2026), for the Year 6 A grade. keep = true of that Year 7 content description as written; not-year7 = Year 8 or above, or no fit.",
+ "maths": [
+  {
+   "text": "{{S}} adds and subtracts positive and negative numbers.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N07"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} multiplies and divides positive and negative numbers.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Multiplying and dividing integers is Year 8 (AC v9)"
+  },
+  {
+   "text": "{{S}} tells apart decimals that end and decimals that repeat forever.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Terminating and recurring decimals are Year 8"
+  },
+  {
+   "text": "{{S}} writes one amount as a fraction, decimal or percentage of another.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N06"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} finds any percentage of an amount to solve problems.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N06",
+    "AC9M7N09"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} plots pairs of numbers on a grid to show a straight-line pattern.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7A05"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} uses graphs to solve simple equations.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Solving equations with graphs is Year 8 and above"
+  },
+  {
+   "text": "{{S}} uses letters to stand for unknown numbers and recognises numbers multiplied by themselves, such as 4 × 4.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7A01",
+    "AC9M7N01"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} uses letters to stand for unknown numbers when solving simple problems.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7A01",
+    "AC9M7A03"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} writes expressions with letters and finds their value by replacing letters with numbers.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7A02",
+    "AC9M7A01"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} adds, subtracts, multiplies and divides fractions.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N06"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} solves problems involving the multiplication and division of fractions.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N06"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} compares amounts using ratios, such as 2 to 3, and explains how they connect to fractions.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N08"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} explains how the radius, diameter and circumference of a circle are related.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7M03"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} uses formulas to find the area of circles, trapeziums and kites.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Area of circles, trapeziums and kites is Year 8"
+  },
+  {
+   "text": "{{S}} finds the volume of prisms and cylinders using formulas.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Cylinders are Year 8 and above; Year 7 is right prisms only"
+  },
+  {
+   "text": "{{S}} converts between units of area, volume and capacity.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Converting area and volume units is Year 8"
+  },
+  {
+   "text": "{{S}} reads and draws graphs that show distance travelled over time.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Distance-time graphs are Year 8 and above"
+  },
+  {
+   "text": "{{S}} classifies triangles and quadrilaterals by their features.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} identifies and classifies triangles and quadrilaterals based on their properties.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} identifies and classifies triangles and quadrilaterals by their features.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} classifies triangles and quadrilaterals based on their properties.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} classifies triangles and quadrilaterals.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} finds missing angles when a line crosses a pair of parallel lines.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7M04"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} uses the properties of triangles and four-sided shapes to find unknown angles.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7M05"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} finds a missing side of a right-angled triangle.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Pythagoras is Year 9"
+  },
+  {
+   "text": "{{S}} describes how objects made by joining prisms look from different views.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP01"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} identifies the type of data collected and chooses a graph to suit it.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7ST02",
+    "AC9M7ST03"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} finds the average, middle value and most common value of a set of data.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7ST01"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} draws conclusions from data shown in tables and different graphs.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7ST02",
+    "AC9M7ST03"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} works out the chance that an event will not happen.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Complementary events are Year 8"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} writes whole numbers as products of prime factors, using powers such as 2³.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N02"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} writes large numbers in expanded form using place value and powers of 10.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N03"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} finds equal fractions, decimals and percentages and places them on a number line.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N04"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} rounds decimals sensibly and uses estimates to check {{pos}} answers.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7N05"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} describes how one value changes as another changes when reading graphs made from data.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7A04"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses digital tools to rearrange formulas and sees what happens when values change.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7A06"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses formulas to find the area of triangles and parallelograms in real problems.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7M01"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} finds the volume of rectangular and triangular prisms to solve problems.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7M02"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses ratios to solve practical problems and explains why {{s}} chose {{pos}} method.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7M06"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} describes how points move on a grid when they are slid, flipped or turned.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP03"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} writes step-by-step instructions that sort shapes by their features.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7SP04"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} lists all possible outcomes of an event and uses them to work out probabilities.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7P01"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} runs chance experiments and simulations and compares the results with {{pos}} predictions.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9M7P02"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  }
+ ],
+ "english": [
+  {
+   "text": "{{S}} explores and develops new ideas with others.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} explains how a text can carry more than one meaning.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE06"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} reads texts with complex ideas and explains how the author built them.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY04"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} chooses words to give {{pos}} writing a particular style.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE07"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} understands the way language is used has changed over time.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Not in Year 7 AC v9 English"
+  },
+  {
+   "text": "{{S}} argues against opposing views to strengthen {{pos}} persuasive writing.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Rebutting counter-arguments is beyond Year 7"
+  },
+  {
+   "text": "{{S}} backs up a clear main argument about a text with evidence from it.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE02",
+    "AC9E7LA02"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} works with others to write texts that bring together different ideas and values.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "No Year 7 content description fits"
+  },
+  {
+   "text": "{{S}} reflects on how planning and revising changes the clarity of {{pos}} writing.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY06"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} explains how the way characters treat each other reflects real relationships.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Closest Year 7 description (contexts) is a stretch; left out"
+  },
+  {
+   "text": "{{S}} explains how a text can draw on other texts to add meaning.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Intertextuality is Year 8 and above"
+  },
+  {
+   "text": "{{S}} explains how a story has been changed to suit a new audience or purpose.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY03"
+   ],
+   "note": ""
+  },
+  {
+   "text": "{{S}} explains why people in different places and times may appreciate a text differently.",
+   "action": "not-year7",
+   "year": [],
+   "refs": [],
+   "note": "Closest Year 7 description (value of texts) is a stretch; left out"
+  },
+  {
+   "text": "{{S}} explains how repeated words and patterns in a text communicate its big ideas.",
+   "action": "keep",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE06"
+   ],
+   "note": ""
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} explains how the way people speak and write shows who they are.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA01"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} explains how the layout and language of a text change with its purpose.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA03"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses clear opening and closing paragraphs to guide the reader through {{pos}} writing.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA04"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} writes longer sentences with several clauses to explain and extend {{pos}} ideas.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA05"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} keeps {{pos}} verb tense consistent so {{pos}} writing is easy to follow.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA06"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} explains how camera angle and distance in an image change how the viewer feels.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA07"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses subject words accurately, including words that mean something different in everyday use.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA08"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses colons and brackets correctly to make {{pos}} meaning clear.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LA09"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} discusses the ideas, characters and issues in texts from different times and cultures.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE01"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} explains how dialogue and images shape how readers feel about a character.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE03"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} discusses why a text matters to readers, using the right terms to explain {{pos}} view.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE04"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} explains how characters, settings and events work together to build a story’s meaning.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LE05"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} explains how technology changes the way people read, create and respond to texts.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY01"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} summarises the main ideas and information in a text in {{pos}} own words.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY05"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} presents to an audience with clear structure, varying {{pos}} volume, tone and pace.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY07"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  },
+  {
+   "text": null,
+   "action": "new",
+   "newText": "{{S}} uses spelling rules, prefixes, suffixes and word origins to spell unfamiliar words.",
+   "year": [
+    "7"
+   ],
+   "refs": [
+    "AC9E7LY08"
+   ],
+   "note": "Year 7 gap (24 Dec)"
+  }
+ ]
+}
