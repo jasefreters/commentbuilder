@@ -13,7 +13,7 @@ test('the landing page links to it from the footer and the sign-up box', () => {
 test('the outside companies and the times it gives match the Worker', () => {
   const page = read('privacy.html'), w = read('worker/worker.js');
   const called = [...new Set([...w.matchAll(/fetch\('https:\/\/([^/']+)/g)].map(m => m[1]))];
-  const named = { 'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend', 'www.googleapis.com': 'Google' };
+  const named = { 'api.anthropic.com': 'Anthropic', 'api.resend.com': 'Resend', 'www.googleapis.com': 'Google', 'api.stripe.com': 'Stripe' };
   for (const host of called) assert.ok(named[host] && page.includes(named[host]), host + ' is not on the privacy page');
   assert.match(w, /'restorebak:'[^;]*30 \* 86400/); assert.match(w, /movedTo/);
   assert.match(w, /'err:' \+ fp[^;]*60 \* 86400/);
