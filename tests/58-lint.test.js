@@ -12,7 +12,7 @@ const acorn = require('acorn'), walk = require('acorn-walk');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const PAGES = ['report-comment-builder.html', 'demo.html', 'index.html'];
+const PAGES = ['report-comment-builder.html', 'demo.html', 'index.html', 'privacy.html'];
 
 // Size budgets in bytes. Raising one is fine when the growth is meant (say so in the pull request).
 const BUDGET = {

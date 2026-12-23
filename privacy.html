@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noai, noimageai">
+<title>Privacy — Complete Comments</title>
+<meta name="description" content="What Complete Comments keeps about you and your class, where it is stored, how names are kept from the AI and how to delete it.">
+<link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<script>
+/* Theme first, so the page never flashes the wrong colours. Same saved choice as the app (rcb_theme). */
+(function () {
+  try {
+    var t = JSON.parse(localStorage.getItem('rcb_theme'));
+    var dark = t === 'dark' || (t !== 'light' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+    if (dark) document.documentElement.classList.add('dark');
+    if (JSON.parse(localStorage.getItem('rcb_scheme')) === 'classic') document.documentElement.setAttribute('data-scheme', 'classic');
+  } catch (e) {}
+})();
+</script>
+<style>
+  /* Colours are the landing page's (index.html) */
+  :root {
+    --bg-0: #F8F7FB; --bg-1: #FFFFFF; --bg-2: #F3F1F9; --bg-3: #ECE9F4;
+    --bg-4: #E3E0EC; --border: #E3E0EC; --border-h: #8F8BB0; --t0: #26233A;
+    --t1: #4A4763; --t2: #66627F; --green: #1F6B3A; --green-bg: #D9F1D4;
+    --green-bd: #A9D8A0; --amber: #7A5400; --amber-bg: #FFF0BD; --amber-fg: #6B4A00;
+    --red: #A12A1F; --red-bg: #FDDFDC; --red-bd: #F0B0AA; --accent: #2A6A98;
+    --accent-bg: #E2EEF8; --accent-bd: #B5D2E8; --on-accent: #FFFFFF; --done: #1F6B3A;
+    --on-done: #FFFFFF; --on-green-chip: #17572F; --shadow-pop: 0 8px 28px rgba(38,35,58,.18); --shadow-card: 0 1px 2px rgba(38,35,58,.06), 0 12px 32px rgba(38,35,58,.10);
+    --font: 'Public Sans', system-ui, sans-serif; --serif: 'Newsreader', Georgia, serif;
+    color-scheme: light;
+  }
+  html.dark {
+    --bg-0: #16141F; --bg-1: #1E1B2B; --bg-2: #262338; --bg-3: #302D45;
+    --bg-4: #3A3750; --border: #3A3750; --border-h: #6C6990; --t0: #EDEBF7;
+    --t1: #BDBAD3; --t2: #9A97B3; --green: #A6E3A1; --green-bg: #1B2E1F;
+    --green-bd: #2F5A35; --amber: #F5DD8A; --amber-bg: rgba(245,221,138,0.12); --amber-fg: #F5DD8A;
+    --red: #F4A9A3; --red-bg: #3A1F1F; --red-bd: #6B3535; --accent: #8EC5F0;
+    --accent-bg: #172B3E; --accent-bd: #2E5373; --on-accent: #08121C; --done: #A6E3A1;
+    --on-done: #0F2A14; --on-green-chip: #A6E3A1; --shadow-pop: 0 8px 28px rgba(0,0,0,0.5); --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+  html[data-scheme="classic"] {
+    --bg-0: #F2F4F7; --bg-1: #FFFFFF; --bg-2: #F6F8FA; --bg-3: #EAEEF3;
+    --bg-4: #DDE3EA; --border: #DDE3EA; --border-h: #8392A3; --t0: #14202B;
+    --t1: #3C4B59; --t2: #566676; --green: #17724A; --green-bg: #DDF1E6;
+    --green-bd: #A9D8BE; --amber: #946000; --amber-bg: #FBEFCF; --amber-fg: #704400;
+    --red: #B42318; --red-bg: #FDE8E6; --red-bd: #F3B5AF; --accent: #0F5C8E;
+    --accent-bg: #E3EFF8; --accent-bd: #B7D3E8; --on-accent: #FFFFFF; --done: #1B7F4D;
+    --on-done: #FFFFFF; --on-green-chip: #0F5A33; --shadow-pop: 0 8px 28px rgba(20,32,43,.18); --shadow-card: 0 1px 2px rgba(20,32,43,.06), 0 12px 32px rgba(20,32,43,.10);
+    color-scheme: light;
+  }
+  html.dark[data-scheme="classic"] {
+    --bg-0: #0E141B; --bg-1: #151C25; --bg-2: #1B2430; --bg-3: #243040;
+    --bg-4: #2D3A4A; --border: #2D3A4A; --border-h: #5A6E86; --t0: #EAF0F6;
+    --t1: #B4C0CD; --t2: #93A1B1; --green: #4ADE80; --green-bg: #0F2318;
+    --green-bd: #1A4028; --amber: #FBBF24; --amber-bg: rgba(251,191,36,0.12); --amber-fg: #FBBF24;
+    --red: #F87171; --red-bg: #2A1010; --red-bd: #4A1010; --accent: #5BC0EB;
+    --accent-bg: #0A1628; --accent-bd: #1A2E4A; --on-accent: #06121F; --done: #4ADE80;
+    --on-done: #052E16; --on-green-chip: #4ADE80; --shadow-pop: 0 8px 28px rgba(0,0,0,0.45); --shadow-card: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.5);
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); font-size: 17px; line-height: 1.65; background: var(--bg-0); color: var(--t0); -webkit-font-smoothing: antialiased; }
+  a { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .wrap { width: 100%; max-width: 760px; margin: 0 auto; padding-inline: 20px; }
+  header { background: var(--bg-1); border-bottom: 1px solid var(--border); }
+  header .wrap { display: flex; align-items: center; min-height: 60px; }
+  .logo { margin-right: auto; font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; text-decoration: none; white-space: nowrap; }
+  .logo { display: inline-flex; align-items: center; gap: 8px; }   /* v3.18.1: the logo mark sits before the name */
+  .logo-mark { width: 27px; height: 22px; flex: none; }   /* v3.21.1: the "C." mark (Complete Comments) */
+  header .logo { color: var(--t0); }
+  main { padding-block: 40px 64px; }
+  h1 { font-size: clamp(2rem, 1.5rem + 2vw, 2.6rem); line-height: 1.15; letter-spacing: -.02em; }
+  h2 { margin-top: 40px; font-size: 22px; line-height: 1.3; }
+  p, ul, .tbl { margin-top: 14px; }
+  ul { padding-left: 22px; }
+  li + li { margin-top: 8px; }
+  .date { color: var(--t2); font-size: 15px; }
+  .short { margin-top: 24px; padding: 20px 22px; background: var(--bg-1); border: 1px solid var(--border); border-radius: 14px; }
+  .short h2 { margin-top: 0; }
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { padding: 10px 14px 10px 0; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+  @media (max-width: 560px) {
+    thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+    tr { display: block; padding-block: 10px; border-bottom: 1px solid var(--border); }
+    th, td { display: block; padding: 0; border: 0; }
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="index.html" aria-label="Complete Comments, home page"><svg class="logo-mark" viewBox="8 24 240 196" aria-hidden="true" focusable="false"><path fill="currentColor" d="M174.6 58.43A95 95 0 1 0 174.6 185.57A23 23 0 0 0 140.41 154.79A49 49 0 1 1 140.41 89.21A23 23 0 0 0 174.6 58.43Z"/><circle cx="219" cy="190" r="26" fill="#2E9E5B"/></svg>Complete Comments</a></div></header>
+<main class="wrap">
+  <h1>How we look after your class’s details</h1>
+  <p class="date">Last updated 24 December 2026</p>
+
+  <div class="short">
+    <h2>The short version</h2>
+    <ul>
+      <li>We keep only what the app needs: your sign-in details and the class you type in.</li>
+      <li>The names in your class are swapped for made-up ones before anything goes to the AI.</li>
+      <li>We don’t sell your details, show ads or use your class to train AI.</li>
+      <li>Saved classes are <strong>not kept only in Australia</strong>.</li>
+      <li>Ask and we’ll delete your account and everything in it.</li>
+    </ul>
+  </div>
+
+  <h2>What we keep</h2>
+  <ul>
+    <li><strong>Your sign-in.</strong> A username and PIN, or an email address and a password. Passwords are scrambled, so we can’t read them. A PIN has less protection, so choose one you don’t use anywhere else.</li>
+    <li><strong>If you sign in with Google.</strong> Your email address and the ID number Google uses for your account. We never see your Google password and we can’t open your email, Drive or anything else.</li>
+    <li><strong>Your class.</strong> Whatever you type in: names, pronouns, year levels, marks, notes and comments. It also includes your settings and any sentences you add.</li>
+    <li><strong>How the app is used.</strong> When you last saved, which version you have, how many comments are done and how much of your monthly AI allowance is used.</li>
+    <li><strong>Suggestions you send.</strong> Your message, your name or email if you add it, and your browser type.</li>
+    <li><strong>Error reports.</strong> What broke and where. The names in your class are taken out first. You can turn these off in Settings, under Suggest a feature.</li>
+  </ul>
+  <p>If you use the app without signing in, your class stays in your browser on that device.</p>
+
+  <h2>You choose what to type</h2>
+  <p>The app works just as well with first names, initials or nicknames. Leave out surnames, health details and family matters unless the report needs them. Check your school’s rules about putting student information into websites before you start.</p>
+
+  <h2>Where it is stored</h2>
+  <p>Complete Comments uses these companies to run. None of them keeps details only in Australia.</p>
+  <div class="tbl"><table>
+    <thead><tr><th scope="col">Company</th><th scope="col">What it does</th><th scope="col">Where</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Cloudflare</th><td>Stores accounts and saved classes</td><td>Its main data centres, with copies kept for a short time in others around the world. It doesn’t offer an Australia-only choice for this storage.</td></tr>
+      <tr><th scope="row">Anthropic</th><td>Runs the AI tools, such as Polish</td><td>Stored in the United States. It may be worked on in other countries.</td></tr>
+      <tr><th scope="row">Resend</th><td>Sends sign-up codes and password links</td><td>United States</td></tr>
+      <tr><th scope="row">GitHub and Google</th><td>GitHub delivers these web pages. Google supplies the fonts, and its sign-in button if you use it.</td><td>Around the world. They receive your internet address, as any website does, but not your class.</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>What the AI sees</h2>
+  <p>The AI only runs when you choose one of its tools. Before anything is sent, the app swaps every name in your class list for a made-up one. The real names go back in when the answer arrives on your device.</p>
+  <p>The rest of the comment is sent as you wrote it. A name that isn’t in your class list, such as a brother’s, isn’t swapped, so check for those first.</p>
+  <p>Anthropic normally deletes requests within 30 days. It doesn’t use them to train its AI.</p>
+
+  <h2>Who can see your class</h2>
+  <p>You can, and so can anyone who has your sign-in. The person who runs Complete Comments can open a saved class to fix a problem or bring back lost work, and downloading or restoring one is recorded. Nobody else is given access, unless the law requires it.</p>
+
+  <h2>How long we keep it</h2>
+  <p>Your class stays until you delete it or ask us to. Safety copies made when an account is moved or a class is restored are deleted after 30 days. Error reports are deleted after 60 days.</p>
+
+  <h2>How to see, fix or delete it</h2>
+  <ul>
+    <li><strong>See it or take a copy:</strong> in the app, open Settings, then Backup, then Export.</li>
+    <li><strong>Fix it:</strong> change it in the app. It saves over the old version.</li>
+    <li><strong>Remove a student:</strong> delete them from your class. They go from your saved class the next time it saves.</li>
+    <li><strong>Delete everything:</strong> in the app, open Settings, then Suggest a feature. Write “Delete my account” with your username or email. We’ll check it’s really you first. Then your account and classes are deleted, and any safety copies go within 30 days.</li>
+  </ul>
+  <p>After deleting an email account we keep one scrambled code made from your email address. Its only use is to stop a second free trial.</p>
+
+  <h2>Questions, or something wrong?</h2>
+  <p>Send a message from Settings, then Suggest a feature, and add your email so we can reply. If saved details are ever seen by someone who shouldn’t have them, we’ll tell the teachers affected as soon as we can.</p>
+  <p>If this page changes in a way that matters to you, we’ll put a notice in the app.</p>
+  <p><a href="index.html">Back to Complete Comments</a></p>
+</main>
+</body>
+</html>
