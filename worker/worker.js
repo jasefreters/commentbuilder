@@ -23,8 +23,11 @@
 //   pause and resume an account (sync and AI answer 423 while paused), download and restore a class (the replaced copy
 //   is kept 30 days), a notice shown to every teacher, error reports from the app, replies to suggestions, and a log of
 //   admin actions.
+// Version 2026-12-23: sign-in hardening, no change to how classes are stored.
+// - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
+//   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
 
-const WORKER_VERSION = '2026-12-01';
+const WORKER_VERSION = '2026-12-23';
 const WORKER_FEATURES = ['summary', 'pin-reset', 'pause', 'backup', 'notice', 'errors', 'feedback-replies', 'audit'];
 const ALLOWED_ORIGIN = 'https://jasefreters.github.io';
 
@@ -123,6 +126,21 @@ async function accountExists(env, token) {
   await env.SESSIONS.put(mark, '1');
   return true;
 }
+
+// ── Wrong sign-ins (2026-12-23: one place, used by every route that takes a username + PIN) ──
+async function signinKeys(request, token) {
+  const username = token.split(':')[0], ip = await sha(request.headers.get('CF-Connecting-IP') || 'unknown');
+  return { addr: 'rl:signin:' + username + ':' + ip, user: 'rl:signin:' + username, all: 'rl:signin-all:' + ip };   // all: every username from this address
+}
+// True when this address has had too many wrong tries. `everywhere` also counts wrong tries from other addresses: used
+// when loading a class, but not for saving or AI, so a stranger's wrong tries can't stop a signed-in teacher's work.
+async function signinBlocked(KV, k, everywhere) {
+  const [a, all, u] = await Promise.all([KV.get(k.addr), KV.get(k.all), everywhere ? KV.get(k.user) : null]);
+  return parseInt(a || '0', 10) >= SIGNIN_PER_ADDRESS || parseInt(all || '0', 10) >= SIGNIN_PER_ADDRESS_ALL ||
+    parseInt(u || '0', 10) >= SIGNIN_PER_USERNAME;
+}
+async function wrongSignin(KV, k) { await Promise.all([bump(KV, k.addr, 900), bump(KV, k.user, 3600), bump(KV, k.all, 3600)]); }
+const SIGNIN_BLOCKED_MSG = 'Too many attempts. Wait 15 minutes and try again.';
 
 // ── Admin key check (added 25 Nov 2026) ───────────────────────────
 // A wrong key counts against the address; after ADMIN_TRIES_PER_ADDRESS in an hour, even the right key is refused
@@ -505,7 +523,13 @@ async function accountsRoute(request, env, path, reply) {
   // a signed-in teacher brings an old username + PIN account across (if they made the email account first)
   if (path === '/auth/link' && request.method === 'POST') {
     const lt = (request.headers.get('X-User-Token') || '').trim().toLowerCase();
-    if (!validateToken(lt) || !(await accountExists(env, lt))) return reply({ error: 'That username and PIN don\'t match an account.' }, 400);
+    if (!validateToken(lt)) return reply({ error: 'That username and PIN don\'t match an account.' }, 400);
+    const tries = await signinKeys(request, lt);
+    if (await signinBlocked(KV, tries, true)) return reply({ error: SIGNIN_BLOCKED_MSG }, 429);
+    if (!(await accountExists(env, lt))) {
+      await wrongSignin(KV, tries);
+      return reply({ error: 'That username and PIN don\'t match an account.' }, 400);
+    }
     const moved = await moveLegacy(KV, lt, user);
     user = { ...user, plan: 'lifetime', until: null, legacy: lt.split(':')[0] };
     await putUser(KV, user);
@@ -1059,6 +1083,10 @@ export default {
         }
       }
 
+      // Too many wrong tries: stop before anything that would show whether this PIN is right
+      const tries = await signinKeys(request, token);
+      if (await signinBlocked(env.SESSIONS, tries, request.method === 'GET')) return cors(JSON.stringify({ error: SIGNIN_BLOCKED_MSG }), 429);
+
       // 2026-12-01: an admin changed this account's PIN, or paused it
       {
         const fl = await flagsOf(env.SESSIONS, await sha(token));
@@ -1067,23 +1095,13 @@ export default {
       }
 
       const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
-      const username = token.split(':')[0];
-      const rlAddr = 'rl:signin:' + username + ':' + await sha(ip);
-      const rlUser = 'rl:signin:' + username;
-      const rlAll = 'rl:signin-all:' + await sha(ip);   // every username from this address
 
       if (request.method === 'GET') {
-        // Too many wrong tries for this username: stop before looking anything up.
-        const [a, u, all] = await Promise.all([env.SESSIONS.get(rlAddr), env.SESSIONS.get(rlUser), env.SESSIONS.get(rlAll)]);
-        if (parseInt(a || '0', 10) >= SIGNIN_PER_ADDRESS || parseInt(u || '0', 10) >= SIGNIN_PER_USERNAME ||
-            parseInt(all || '0', 10) >= SIGNIN_PER_ADDRESS_ALL) {
-          return cors(JSON.stringify({ error: 'Too many attempts. Wait 15 minutes and try again.' }), 429);
-        }
         const val = await env.SESSIONS.get(key);
         if (!val) {
           // An empty new year for a real account is not a wrong sign-in, so it does not count towards the limit.
           if (!(year && await accountExists(env, token))) {
-            await Promise.all([bump(env.SESSIONS, rlAddr, 900), bump(env.SESSIONS, rlUser, 3600), bump(env.SESSIONS, rlAll, 3600)]);
+            await wrongSignin(env.SESSIONS, tries);
           }
           return cors(JSON.stringify({ found: false }), 200);
         }
@@ -1100,6 +1118,7 @@ export default {
         }
         // A first save creates the account. One address may only create a few a day.
         if (!(await accountExists(env, token))) {
+          await wrongSignin(env.SESSIONS, tries);   // a new account and a wrong PIN look the same here
           const rlNew = 'rl:new:' + await sha(ip) + ':' + new Date().toISOString().slice(0, 10);
           if (parseInt((await env.SESSIONS.get(rlNew)) || '0', 10) >= NEW_ACCOUNTS_PER_ADDRESS) {
             return cors(JSON.stringify({ error: 'Too many new accounts from this connection today.' }), 429);
@@ -1114,6 +1133,7 @@ export default {
       }
 
       if (request.method === 'DELETE') {
+        if (!(await accountExists(env, token))) await wrongSignin(env.SESSIONS, tries);
         await env.SESSIONS.delete(key);
         // Deleting a later year's class leaves the account itself in place.
         if (!year) await env.SESSIONS.delete('acct:' + await sha(token));
@@ -1141,10 +1161,15 @@ export default {
       const token = (request.headers.get('X-User-Token') || '').trim().toLowerCase();
       if (!aiWho) {
         if (!validateToken(token)) return aiError('sign_in_required', 'Sign in to cloud sync to use the AI features.', 401);
+        const tries = await signinKeys(request, token);
+        if (await signinBlocked(env.SESSIONS, tries, false)) return aiError('too_many', SIGNIN_BLOCKED_MSG, 429);
         const fl = await flagsOf(env.SESSIONS, await sha(token));
         if (fl.pinReset) return aiError('pin_reset', PIN_RESET_MSG, 410);
         if (fl.paused) return aiError('paused', PAUSED_MSG, 423);
-        if (!(await accountExists(env, token))) return aiError('sign_in_required', 'Sign in to cloud sync to use the AI features.', 401);
+        if (!(await accountExists(env, token))) {
+          await wrongSignin(env.SESSIONS, tries);
+          return aiError('sign_in_required', 'Sign in to cloud sync to use the AI features.', 401);
+        }
       }
       const body = await request.text();
       if (body.length > AI_MAX_BODY) return aiError('too_large', 'That request is too large.', 413);
