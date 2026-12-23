@@ -110,6 +110,24 @@ const tail = fs.readFileSync(path.join(__dirname, 'demo-tail.js'), 'utf8');
 const css = fs.readFileSync(path.join(__dirname, 'demo.css'), 'utf8');
 html = html.replace(/\{\{S\}\} calculates areas of rectangles and applies the formula to find the area of triangles\./g, '(a bank sentence)');   // quoted in one code comment
 html = html.replace(/<title>[^<]*<\/title>/, '<title>Complete Comments demo</title>');
+// SEO and sharing (audit, Dec 2026): a description, sharing tags and software structured data. No price: it's free to try.
+const DEMO_URL = 'https://jasefreters.github.io/commentbuilder/demo.html';
+const demoMeta = [
+  '<meta name="description" content="Try Complete Comments with a sample class: build report comments for General, English and Mathematics from an approved sentence bank. No sign-up needed.">',
+  '<meta property="og:type" content="website">',
+  '<meta property="og:title" content="Complete Comments demo: try it with a sample class">',
+  '<meta property="og:description" content="Build report comments for General, English and Mathematics from an approved sentence bank. No sign-up needed.">',
+  '<meta property="og:url" content="' + DEMO_URL + '">',
+  '<meta property="og:image" content="https://jasefreters.github.io/commentbuilder/icons/og-image.png">',
+  '<meta property="og:image:width" content="1200">', '<meta property="og:image:height" content="630">',
+  '<meta name="twitter:card" content="summary_large_image">',
+  '<script type="application/ld+json">' + JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'Complete Comments',
+    applicationCategory: 'EducationalApplication', operatingSystem: 'Web browser', url: 'https://jasefreters.github.io/commentbuilder/',
+    description: 'Report comment builder for Australian primary school teachers, tailored to the syllabus.', inLanguage: 'en-AU',
+    audience: { '@type': 'EducationalAudience', educationalRole: 'teacher' } }) + '</script>',
+].join('\n');
+html = html.replace('<title>Complete Comments demo</title>', '<title>Complete Comments demo</title>\n' + demoMeta);
+if (!html.includes('og:url')) throw new Error('meta marker');
 // v3.22.12: the demo has no 'What I write' settings (Jason, 7 Dec 2026)
 html = html.replace(/<!--WIW-->[\s\S]*?<!--\/WIW-->/, '');
 // the app page is hidden from search and AI crawlers (it holds the whole bank); the demo only asks AI tools not to train on it
