@@ -26,6 +26,7 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
+// Version 2026-12-26 (app v3.22.28): Stripe Checkout for semester and year passes, off until every STRIPE_ setting is in.
 // Version 2026-12-25 (app v3.22.27): PRICES setting. Off = free launch: no trial clock, no prices; a teacher who joins
 // during it gets the 7-day trial from the first time they come back after PRICES goes on.
 // Version 2026-12-24 (app v3.22.26): Sign in with Google, off until ACCOUNTS = "on" and GOOGLE_CLIENT_ID is set.
@@ -262,6 +263,10 @@ function nextMonthStart() {
 //                   7-day trial waits until PRICES is on. Plan: claude/pricing-launch-plan.md
 //   GST             "registered" to show "GST included" beside prices (only if registered for GST)
 //   ABN             shown in the site footer once PRICES is on
+//   STRIPE_SECRET_KEY      (secret) sk_test_… or sk_live_…   ┐ payments are on only when PRICES is on and all four
+//   STRIPE_WEBHOOK_SECRET  (secret) whsec_… from the webhook  │ are set. Until then "Choose a pass" offers codes only.
+//   STRIPE_PRICE_SEMESTER  price_… for the A$29 Semester pass │ Webhook: https://<this worker>/pay/webhook,
+//   STRIPE_PRICE_YEAR      price_… for the A$49 Year pass     ┘ event checkout.session.completed
 
 // Password scrambling rounds. Kept low so sign-in fits the free plan's 10 ms of computer time a request.
 // Raise this (to 100,000, the most Workers allows) once on Workers Paid: each password records its own rounds,
@@ -333,6 +338,62 @@ function grant(user, kind, days, now, terms) {
   const paidNow = accessOf(user, now).state === 'paid';
   return { ok: true, user: { ...user, plan: kind === 'trial' ? (paidNow ? user.plan : 'trial') : kind, until } };
 }
+// ── payments (Stripe Checkout). Card details only ever go to Stripe's own page. ──
+function payOn(env) { return env.PRICES === 'on' && !!(env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PRICE_SEMESTER && env.STRIPE_PRICE_YEAR); }
+const appUrl = env => env.APP_URL || 'https://jasefreters.github.io/commentbuilder/report-comment-builder.html';
+async function stripeSession(env, user, kind) {
+  const f = new URLSearchParams({
+    mode: 'payment', 'line_items[0][price]': kind === 'year' ? env.STRIPE_PRICE_YEAR : env.STRIPE_PRICE_SEMESTER, 'line_items[0][quantity]': '1',
+    client_reference_id: user.id, customer_email: user.email, 'metadata[uid]': user.id, 'metadata[kind]': kind,
+    'payment_intent_data[metadata][uid]': user.id, 'payment_intent_data[metadata][kind]': kind,
+    success_url: appUrl(env) + '?paid=1', cancel_url: appUrl(env) + '?paid=0',
+  });
+  const r = await fetch('https://api.stripe.com/v1/checkout/sessions', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.STRIPE_SECRET_KEY, 'Content-Type': 'application/x-www-form-urlencoded' }, body: f.toString(),
+  });
+  const j = await r.json().catch(() => ({}));
+  return r.ok && j.url ? j.url : null;
+}
+// Stripe-Signature: t=<seconds>,v1=<hex HMAC-SHA256 of "t.body">. Refuses anything over 5 minutes old.
+async function stripeSigned(secret, header, raw, nowSec) {
+  const parts = {}; String(header || '').split(',').forEach(p => { const i = p.indexOf('='); if (i > 0) (parts[p.slice(0, i)] = parts[p.slice(0, i)] || []).push(p.slice(i + 1)); });
+  const t = parseInt((parts.t || [])[0], 10);
+  if (!t || Math.abs(nowSec - t) > 300 || !parts.v1) return false;
+  const key = await crypto.subtle.importKey('raw', enc.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const mac = [...new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(t + '.' + raw)))].map(b => b.toString(16).padStart(2, '0')).join('');
+  return parts.v1.some(v => sameText(v, mac));
+}
+async function stripeWebhook(request, env, reply) {
+  const KV = env.SESSIONS;
+  if (!env.STRIPE_WEBHOOK_SECRET) return reply({ error: 'Not found' }, 404);
+  const raw = await request.text();
+  if (raw.length > 512 * 1024) return reply({ error: 'Too large' }, 413);
+  if (!(await stripeSigned(env.STRIPE_WEBHOOK_SECRET, request.headers.get('Stripe-Signature'), raw, Math.floor(Date.now() / 1000)))) return reply({ error: 'Bad signature' }, 400);
+  let ev; try { ev = JSON.parse(raw); } catch { return reply({ error: 'Invalid JSON' }, 400); }
+  const o = ev && ev.data && ev.data.object;
+  if (ev.type !== 'checkout.session.completed' || !o || o.payment_status !== 'paid') return reply({ received: true });
+  const doneKey = 'paid:' + o.id;
+  if (await KV.get(doneKey)) return reply({ received: true, repeat: true });   // Stripe can send the same event twice
+  const uid = (o.metadata && o.metadata.uid) || o.client_reference_id, kind = o.metadata && o.metadata.kind;
+  const user = await getUser(KV, uid);
+  const rec = { uid, kind, amount: o.amount_total, currency: o.currency, email: (o.customer_details && o.customer_details.email) || '', at: Date.now() };
+  if (!user || !['semester', 'year'].includes(kind)) {
+    await KV.put(doneKey, JSON.stringify({ ...rec, problem: 'no account or pass type' }));
+    await audit(KV, 'payment needs attention', 'stripe', o.id + ' ' + (uid || '') + ' ' + (kind || ''));
+    return reply({ received: true });
+  }
+  const g = grant(user, kind, 0, Date.now(), await termsOf(KV));
+  if (!g.ok) {
+    await KV.put(doneKey, JSON.stringify({ ...rec, problem: g.msg }));
+    await audit(KV, 'payment needs attention', 'stripe', o.id + ' ' + user.email + ': ' + g.msg);
+    return reply({ received: true });
+  }
+  await putUser(KV, g.user);
+  await KV.put(doneKey, JSON.stringify({ ...rec, until: g.user.until }));
+  await audit(KV, 'pass paid', user.email, kind + ' ' + ((o.amount_total || 0) / 100).toFixed(2) + ' ' + String(o.currency || '').toUpperCase());
+  return reply({ received: true });
+}
+
 // A new account's plan: the 7-day trial, or (free launch, PRICES off) no clock yet
 function newPlan(env, now, hadTrial) {
   if (env.PRICES !== 'on') return { plan: 'trial', until: null, launch: hadTrial ? 'hadTrial' : 'yes' };
@@ -464,10 +525,11 @@ async function sendReset(env, KV, user) {
 async function accountsRoute(request, env, path, reply) {
   const KV = env.SESSIONS;
   const on = env.ACCOUNTS === 'on';
-  if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, prices: env.PRICES === 'on', legacyUntil: env.LEGACY_UNTIL || '2027-03-31', gst: env.PRICES === 'on' && env.GST === 'registered', abn: (env.PRICES === 'on' && env.ABN) || '', google: (on && env.GOOGLE_CLIENT_ID) || '' });
-  const mine = /^\/(auth|me|class|codes)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms)(\/|$)/.test(path);
+  if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, prices: env.PRICES === 'on', legacyUntil: env.LEGACY_UNTIL || '2027-03-31', gst: env.PRICES === 'on' && env.GST === 'registered', abn: (env.PRICES === 'on' && env.ABN) || '', payments: payOn(env), google: (on && env.GOOGLE_CLIENT_ID) || '' });
+  const mine = /^\/(auth|me|class|codes|pay)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms)(\/|$)/.test(path);
   if (!mine) return null;
   if (!on) return reply({ error: 'Not found' }, 404);
+  if (path === '/pay/webhook' && request.method === 'POST') return stripeWebhook(request, env, reply);
   const now = Date.now();
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   const ipKey = await sha(ip);
@@ -611,6 +673,20 @@ async function accountsRoute(request, env, path, reply) {
   const who = await sessionUser(KV, request, env);
   if (!who) return reply({ error: 'Sign in again.', signin: true }, 401);
   let user = who.user;
+
+  // ── buy a pass: a Stripe Checkout page for this account ──
+  if (path === '/pay/checkout' && request.method === 'POST') {
+    if (!payOn(env)) return reply({ error: 'Payments open soon. For now, ask for a code and enter it under Account.' }, 503);
+    const kind = (await body()).kind;
+    if (!['semester', 'year'].includes(kind)) return reply({ error: 'Choose a semester or year pass.' }, 400);
+    if (user.plan === 'lifetime') return reply({ error: 'You already have lifetime access.' }, 400);
+    if (kind === 'semester' && !semesterEnd(now, await termsOf(KV))) return reply({ error: 'Term dates for that semester are not set yet. Choose the year pass, or try again soon.' }, 400);
+    if (await limited('rl:pay:' + user.id, 10, 3600)) return reply({ error: 'Too many tries. Wait an hour.' }, 429);
+    let url = null;
+    try { url = await stripeSession(env, user, kind); } catch { url = null; }
+    if (!url) return reply({ error: 'The payment page couldn\'t be opened. Try again in a minute.' }, 502);
+    return reply({ ok: true, url });
+  }
 
   if (path === '/auth/signout' && request.method === 'POST') { await KV.delete(who.sessKey); return reply({ ok: true }); }
 

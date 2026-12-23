@@ -13734,7 +13734,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.27';
+const APP_VERSION = 'v3.22.28';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15290,7 +15290,7 @@ function _lpPassCards() {
         <button type="button" class="lp-btn primary" onclick="lpBuy('year')">Choose year</button></div>
     </div>
     <div class="lp-msg" id="lpBuyMsg" role="status"></div>
-    <p style="font-size:13px">Prices in Australian dollars, GST included. AI extras are included, with a fair-use limit. Buying for a whole school? <a href="index.html#schools" target="_blank" rel="noopener">Send us an enquiry</a>.</p>`;
+    <p style="font-size:13px">Prices in Australian dollars${!acctLive() || (_acctCfg && _acctCfg.gst) ? ', GST included' : ''}. ${acctLive() && _acctCfg.payments ? 'You pay on Stripe’s secure page, and Stripe emails your receipt. ' : ''}AI extras are included, with a fair-use limit. Buying for a whole school? <a href="index.html#schools" target="_blank" rel="noopener">Send us an enquiry</a>. <a href="terms.html" target="_blank" rel="noopener">Terms of sale and refunds</a>.</p>`;
 }
 function lpOpenPlans() {
   const b = document.getElementById('lpPlansBox'); if (!b) return;
@@ -15300,9 +15300,34 @@ function lpOpenPlans() {
     ${_lpPassCards()}`;
   lpShow('lpPlans');
 }
-function lpBuy(kind) {
+// v3.22.28: with payments on, a pass opens Stripe's own payment page. Card details never come to Complete Comments.
+async function lpBuy(kind) {
   const m = document.getElementById('lpBuyMsg');
-  if (m) { m.className = 'lp-msg'; m.textContent = 'Payments are coming soon. For now, ask for a code and enter it under Account.'; }
+  const say = (t, k) => { if (m) { m.className = 'lp-msg ' + (k || ''); m.textContent = t; } };
+  if (!acctLive() || !_acctCfg.payments) return say('Payments are coming soon. For now, ask for a code and enter it under Account.');
+  if (!acctToken()) return say('Sign in first, then choose your pass.', 'err');
+  say('Opening the secure payment page…');
+  document.querySelectorAll('.lp-pass .lp-btn').forEach(b => { b.disabled = true; });
+  try { if (_stateLoaded) await cloudSave(false); } catch (e) {}   // the class is also kept on this device
+  const r = await _acctCall('POST', '/pay/checkout', { kind });
+  if (r.status === 200 && /^https:\/\/checkout\.stripe\.com\//.test(r.json.url || '')) { location.href = r.json.url; return; }
+  document.querySelectorAll('.lp-pass .lp-btn').forEach(b => { b.disabled = false; });
+  say(r.json.error || 'The payment page couldn’t be opened. Try again in a minute.', 'err');
+}
+// Back from Stripe (?paid=1 or ?paid=0). The pass arrives by Stripe's webhook, usually within seconds.
+async function acctPaidReturn() {
+  const q = new URLSearchParams(location.search), paid = q.get('paid');
+  if (paid === null) return;
+  q.delete('paid');
+  try { history.replaceState(null, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } catch (e) {}
+  if (paid !== '1') { showToast('Payment cancelled. Nothing was charged.'); return; }
+  for (let i = 0; i < 10; i++) {
+    await acctRefreshMe();
+    const st = _acctStatus();
+    if (st.state === 'paid') { renderLaunchPreview(); showToast('Thank you! ' + st.label + '. Your receipt is on its way from Stripe.'); return; }
+    await new Promise(r => setTimeout(r, 1500));
+  }
+  showToastAction('Thanks! Your payment went through, and your pass will appear in a minute or two.', 'Check now', async () => { await acctRefreshMe(); renderLaunchPreview(); toggleSettings('account'); }, 20000);
 }
 function lpCheckEnded() {
   if (acctLive()) return acctCheckEnded();
@@ -15504,6 +15529,7 @@ async function acctLoadConfig() {
     // v3.22.26: the home page's sign-up button opens the app here once accounts are on (…?account=1)
     else if (!acctToken() && new URLSearchParams(location.search).get('account') === '1') { _lpView = 'signin'; toggleSettings('account'); }
     acctCheckEnded();
+    if (acctToken()) acctPaidReturn();
   }
 }
 async function acctRefreshMe() {
