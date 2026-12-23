@@ -26,6 +26,10 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
+// Version 2026-12-27 (app v3.22.29): account clean-up (D9). Teachers can download everything and delete their own account.
+// Unused accounts: a reminder email after 12 months, deletion at 18 (only after a reminder was sent at least 30 days
+// earlier). Runs from a Cron Trigger (Cloudflare → Worker → Settings → Triggers, e.g. weekly) only when CLEANUP = "on";
+// /admin/housekeeping shows what it would do. Lifetime and paid accounts are never deleted by it.
 // Version 2026-12-26 (app v3.22.28): Stripe Checkout for semester and year passes, off until every STRIPE_ setting is in.
 // Version 2026-12-25 (app v3.22.27): PRICES setting. Off = free launch: no trial clock, no prices; a teacher who joins
 // during it gets the 7-day trial from the first time they come back after PRICES goes on.
@@ -264,6 +268,7 @@ function nextMonthStart() {
 //                   7-day trial waits until PRICES is on. Plan: claude/pricing-launch-plan.md
 //   GST             "registered" to show "GST included" beside prices (only if registered for GST)
 //   ABN             shown in the site footer once PRICES is on
+//   CLEANUP         "on" lets the weekly Cron Trigger send unused-account reminders and delete accounts unused 18 months
 //   STRIPE_SECRET_KEY      (secret) sk_test_… or sk_live_…   ┐ payments are on only when PRICES is on and all four
 //   STRIPE_WEBHOOK_SECRET  (secret) whsec_… from the webhook  │ are set. Until then "Choose a pass" offers codes only.
 //   STRIPE_PRICE_SEMESTER  price_… for the A$29 Semester pass │ Webhook: https://<this worker>/pay/webhook,
@@ -431,7 +436,7 @@ async function sessionUser(KV, request, env, at) {
   if (Date.now() - (s.seen || 0) > DAY_MS) {
     s.seen = Date.now();
     await KV.put(key, JSON.stringify(s), { expirationTtl: SESSION_DAYS * 86400 });
-    user.lastSeen = s.seen; await putUser(KV, user);
+    user.lastSeen = s.seen; delete user.reminded; await putUser(KV, user);
   }
   return { user, sessKey: key };
 }
@@ -502,6 +507,48 @@ async function googlePerson(idToken, clientId) {
   return { sub: claims.sub, email, owns };
 }
 
+// Delete an email or Google account and everything stored under it. Its sessions stop working because the account is gone.
+// trialused stays (one trial per email, ever); payment records stay (tax records).
+async function deleteAccount(KV, user, why, by) {
+  for (const k of await listAll(KV, 'class:' + user.id + ':')) await KV.delete(k.name);
+  for (const k of await listAll(KV, 'ai:' + user.id + ':')) await KV.delete(k.name);
+  if (user.email) await KV.delete('email:' + user.email);
+  if (user.google) await KV.delete('google:' + user.google);
+  await KV.delete('user:' + user.id);
+  await audit(KV, why, by || user.email, '');
+}
+// Unused accounts (decision 25 Nov): reminder at 12 months, delete at 18. Never deletes without a reminder sent at least
+// 30 days before, so nothing is deleted while email isn't set up. Lifetime and paid accounts are kept (paid: until 6 months
+// after the pass ends). act=false only reports.
+const MONTH_MS = 30.44 * DAY_MS;
+async function housekeeping(env, now, act) {
+  const KV = env.SESSIONS, out = { reminded: [], deleted: [], kept: 0 };
+  for (const k of await listAll(KV, 'user:')) {
+    const u = await KV.get(k.name, 'json');
+    if (!u) continue;
+    const last = u.lastSeen || u.created || now;
+    const paidUntil = ['semester', 'year'].includes(u.plan) && u.until ? u.until + 6 * MONTH_MS : 0;
+    if (u.plan === 'lifetime' || paidUntil > now || now - last < 12 * MONTH_MS) { out.kept++; continue; }
+    if (now - last >= 18 * MONTH_MS && u.reminded && now - u.reminded >= 30 * DAY_MS) {
+      out.deleted.push(u.email);
+      if (act) await deleteAccount(KV, u, 'deleted (unused 18 months)', 'housekeeping');
+      continue;
+    }
+    if (!u.reminded) {
+      out.reminded.push(u.email);
+      if (act) {
+        const by = new Date(Math.max(last + 18 * MONTH_MS, now + 31 * DAY_MS)).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
+        const sent = await sendEmail(env, u.email, 'Your Complete Comments account',
+          'Hi,\n\nYou haven\'t used your Complete Comments account for a year. To keep it and your saved classes, sign in before ' + by + '.\n\n'
+          + 'If you don\'t need it any more, you don\'t have to do anything: the account and everything in it will be deleted after that date.\n\n'
+          + (env.APP_URL || 'https://jasefreters.github.io/commentbuilder/report-comment-builder.html') + '\n\nComplete Comments');
+        if (sent) { u.reminded = now; await putUser(KV, u); } else out.reminded.pop();
+      }
+    } else out.kept++;
+  }
+  return out;
+}
+
 async function sendEmail(env, to, subject, text) {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return false;
   try {
@@ -527,7 +574,7 @@ async function accountsRoute(request, env, path, reply) {
   const KV = env.SESSIONS;
   const on = env.ACCOUNTS === 'on';
   if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, prices: env.PRICES === 'on', legacyUntil: env.LEGACY_UNTIL || '2027-03-31', gst: env.PRICES === 'on' && env.GST === 'registered', abn: (env.PRICES === 'on' && env.ABN) || '', payments: payOn(env), google: (on && env.GOOGLE_CLIENT_ID) || '' });
-  const mine = /^\/(auth|me|class|codes|pay)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms)(\/|$)/.test(path);
+  const mine = /^\/(auth|me|class|codes|pay|account)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms|housekeeping)(\/|$)/.test(path);
   if (!mine) return null;
   if (!on) return reply({ error: 'Not found' }, 404);
   if (path === '/pay/webhook' && request.method === 'POST') return stripeWebhook(request, env, reply);
@@ -690,6 +737,23 @@ async function accountsRoute(request, env, path, reply) {
     return reply({ ok: true, url });
   }
 
+  // ── D9: download everything, or delete my account ──
+  if (path === '/account/export' && request.method === 'GET') {
+    const classes = {};
+    for (const k of await listAll(KV, 'class:' + user.id + ':')) { const v = await KV.get(k.name, 'json'); if (v) classes[k.name.split(':')[2]] = v; }
+    const payments = [];
+    // payment records are kept by Stripe session id; only this account's
+    for (const k of await listAll(KV, 'paid:')) { const p = await KV.get(k.name, 'json'); if (p && p.uid === user.id) payments.push({ pass: p.kind, amount: p.amount, currency: p.currency, at: p.at }); }
+    const { pw, ...safe } = user;
+    return reply({ exported: new Date(now).toISOString(), account: { ...safe, google: !!user.google }, access: accessOf(user, now), classes, payments });
+  }
+  if (path === '/account/delete' && request.method === 'POST') {
+    const b = await body();
+    if (String(b.email || '').trim().toLowerCase() !== String(user.email || '').toLowerCase()) return reply({ error: 'Type the email address on your account to confirm.' }, 400);
+    await deleteAccount(KV, user, 'deleted by the teacher', user.email);
+    return reply({ ok: true });
+  }
+
   if (path === '/auth/signout' && request.method === 'POST') { await KV.delete(who.sessKey); return reply({ ok: true }); }
 
   if (path === '/me' && request.method === 'GET') {
@@ -824,12 +888,13 @@ async function adminAccountsRoute(request, env, path, reply, now) {
   if (m && request.method === 'DELETE') {
     const user = await getUser(KV, m[1]);
     if (!user) return reply({ error: 'Not found' }, 404);
-    for (const k of await listAll(KV, 'class:' + user.id + ':')) await KV.delete(k.name);
-    await KV.delete('email:' + user.email);
-    if (user.google) await KV.delete('google:' + user.google);
-    await KV.delete('user:' + user.id);
-    await audit(KV, 'delete', user.email, '');
+    await deleteAccount(KV, user, 'delete', user.email);
     return reply({ ok: true });   // their sessions stop working because the account is gone; trialused stays
+  }
+  // What the unused-account clean-up would do now (POST with {act:true} to run it, as the weekly trigger does)
+  if (path === '/admin/housekeeping' && (request.method === 'GET' || request.method === 'POST')) {
+    const act = request.method === 'POST' && (await body()).act === true;
+    return reply({ on: env.CLEANUP === 'on', ...(await housekeeping(env, now, act)) });
   }
   if (path === '/admin/codes' && request.method === 'GET') {
     const codes = (await Promise.all((await listAll(KV, 'code:')).map(k => KV.get(k.name, 'json')))).filter(Boolean);
@@ -1137,6 +1202,10 @@ async function legacyAdminRoute(request, KV, path, reply) {
 }
 
 export default {
+  // Cron Trigger (added by Jason in Cloudflare): unused-account reminders and deletion, only when CLEANUP = "on"
+  async scheduled(event, env, ctx) {
+    if (env.CLEANUP === 'on' && env.ACCOUNTS === 'on') ctx.waitUntil(housekeeping(env, Date.now(), true));
+  },
   async fetch(request, env) {
     // ── Public routes and their admin pages: version, notice, error reports, suggestions (any origin) ──
     {
