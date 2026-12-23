@@ -180,7 +180,7 @@ test('free launch: a PIN teacher is told their PIN still works, with the PIN end
   const pin = () => { localStorage.setItem('rcb_cloud_user', JSON.stringify('jason')); localStorage.setItem('rcb_cloud_pin', JSON.stringify('4821')); };
   const page = await open(w, { note: googleNote(), init: pin });
   await until(page, () => students.length === 3);
-  await until(page, () => /sign in with Google\. Your PIN still works/.test(document.body.textContent));
+  await until(page, () => /sign in with Google\. Your PIN still works/.test(document.getElementById('toast').textContent));   // the note itself, not the Account panel
   await page.evaluate(() => { _lpView = 'signin'; toggleSettings('account'); });
   const t = await page.textContent('#lpAccount');
   assert.match(t, /Your PIN still works/); assert.match(t, /30 June 2027/);
@@ -188,7 +188,7 @@ test('free launch: a PIN teacher is told their PIN still works, with the PIN end
   await page.reload();
   await page.waitForFunction(() => typeof _stateLoaded !== 'undefined' && _stateLoaded && acctLive(), null, { timeout: 15000 });
   await new Promise(r => setTimeout(r, 500));
-  assert.ok(!/sign in with Google\. Your PIN still works/.test(await page.evaluate(() => (document.querySelector('.toast, #toast') || {}).textContent || '')), 'not again the same week');
+  assert.ok(!/sign in with Google\. Your PIN still works/.test(await page.evaluate(() => document.getElementById('toast').textContent)), 'not again the same week');
   assert.deepStrictEqual(page.errors, []);
   await page.context().close();
 });
