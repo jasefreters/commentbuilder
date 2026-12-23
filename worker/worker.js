@@ -26,6 +26,7 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
+// Version 2026-12-24b: a username + PIN made after ACCOUNTS = "on" no longer gets lifetime access when it moves across.
 // Version 2026-12-24 (app v3.22.26): Sign in with Google, off until ACCOUNTS = "on" and GOOGLE_CLIENT_ID is set.
 // - POST /auth/google takes the signed note Google gives the app, checks it, and signs that teacher in or makes their account.
 //   New stored key: google:<Google's id for the person> → account id. Accounts gain an optional `google` field. Nothing else changes.
@@ -499,7 +500,8 @@ async function accountsRoute(request, env, path, reply) {
     await KV.put('email:' + email, user.id);
     if (!hadTrial) await KV.put(trialKey, '1');
     if (v.legacy) {
-      user = { ...user, plan: 'lifetime', until: null, legacy: v.legacy.split(':')[0] };
+      user = { ...user, legacy: v.legacy.split(':')[0] };
+      if (!(await KV.get('late:' + await sha(v.legacy)))) user = { ...user, plan: 'lifetime', until: null };
       await putUser(KV, user);
       await moveLegacy(KV, v.legacy, user);
     } else await putUser(KV, user);
@@ -610,7 +612,8 @@ async function accountsRoute(request, env, path, reply) {
       return reply({ error: 'That username and PIN don\'t match an account.' }, 400);
     }
     const moved = await moveLegacy(KV, lt, user);
-    user = { ...user, plan: 'lifetime', until: null, legacy: lt.split(':')[0] };
+    user = { ...user, legacy: lt.split(':')[0] };
+    if (!(await KV.get('late:' + await sha(lt)))) user = { ...user, plan: 'lifetime', until: null };
     await putUser(KV, user);
     return reply({ ok: true, moved, access: accessOf(user, now) });
   }
@@ -1205,6 +1208,8 @@ export default {
           }
           await bump(env.SESSIONS, rlNew, 86400);
           await env.SESSIONS.put('acct:' + await sha(token), '1');
+          // Made after email accounts were switched on: it works, but moving it across won't give lifetime access
+          if (env.ACCOUNTS === 'on') await env.SESSIONS.put('late:' + await sha(token), '1');
         }
         await env.SESSIONS.put(key, body, {
           metadata: summaryOf(body)   // the count, app version and progress save the admin list a read
