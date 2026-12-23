@@ -90,3 +90,43 @@ test('webhook: other events and unpaid checkouts are ignored; a semester pass ru
   const a = (await w.call('GET', '/me', { bearer: t.token })).json.access;
   assert.strictEqual(a.plan, 'semester');
 });
+
+// ── refunds (2026-12-28): a full refund ends the pass that payment bought ──
+const refunded = (pi, full = true) => JSON.stringify({ type: 'charge.refunded', data: { object: { id: 'ch_1', payment_intent: pi, refunded: full, amount: 4900, amount_refunded: full ? 4900 : 1000 } } });
+const paidWithPI = (uid, kind, id, pi) => { const e = JSON.parse(paidEvent(uid, kind, id)); e.data.object.payment_intent = pi; return JSON.stringify(e); };
+
+test('a full refund takes away exactly the time that payment added; partial refunds and repeats change nothing', async () => {
+  const w = withStripe(world(PAY)), t = await teacher(w);
+  const trialUntil = (await w.call('GET', '/me', { bearer: t.token })).json.access.until;
+  await hook(w, paidWithPI(t.id, 'year', 'cs_a', 'pi_a'));
+  const afterYear = (await w.call('GET', '/me', { bearer: t.token })).json.access.until;
+  await hook(w, paidWithPI(t.id, 'year', 'cs_b', 'pi_b'));
+  const afterTwo = (await w.call('GET', '/me', { bearer: t.token })).json.access.until;
+  assert.ok(afterTwo - afterYear > 364 * DAY);
+  await hook(w, refunded('pi_a', false));
+  assert.strictEqual((await w.call('GET', '/me', { bearer: t.token })).json.access.until, afterTwo, 'a partial refund changes nothing');
+  await hook(w, refunded('pi_a'));
+  const a = (await w.call('GET', '/me', { bearer: t.token })).json.access;
+  assert.ok(Math.abs(a.until - (afterTwo - (afterYear - trialUntil))) < 5, 'the first year is taken off, the second stays');
+  assert.strictEqual(a.state, 'paid');
+  const again = await hook(w, refunded('pi_a'));
+  assert.strictEqual(again.json.repeat, true);
+  assert.strictEqual((await w.call('GET', '/me', { bearer: t.token })).json.access.until, a.until);
+});
+
+test('refunding the only pass ends it (back to the trial if it was still running)', async () => {
+  const w = withStripe(world(PAY)), t = await teacher(w);
+  const trial = (await w.call('GET', '/me', { bearer: t.token })).json.access;
+  await hook(w, paidWithPI(t.id, 'year', 'cs_c', 'pi_c'));
+  await hook(w, refunded('pi_c'));
+  const a = (await w.call('GET', '/me', { bearer: t.token })).json.access;
+  assert.strictEqual(a.until, trial.until);
+  assert.strictEqual(a.state, 'trial');
+  assert.ok(w.env.SESSIONS.m.get('paid:cs_c').v.includes('"refunded"'));
+});
+
+test('a refund for an unknown payment is ignored; refunds need a valid signature like everything else', async () => {
+  const w = withStripe(world(PAY));
+  assert.strictEqual((await hook(w, refunded('pi_nope'))).status, 200);
+  assert.strictEqual((await hook(w, refunded('pi_nope'), 't=1,v1=00')).status, 400);
+});
