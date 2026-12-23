@@ -17118,7 +17118,7 @@ function renderLaunchPreview() {
         <button type="button" class="lp-link" onclick="_lpView='forgot';_lpSay('')">Forgot password?</button>` : `${msg}${_acctCfg.google ? '' : '<div class="lp-msg">Sign-in opens soon. Until then, cloud sync with a username and PIN works as before.</div>'}`}
         ${live && _legacyToken() ? (acctEmailOn() ? '<div class="lp-msg">Already made an email account? Sign in with it, and your username and PIN account moves into it.</div>' : '')
           : !live || acctPrices() ? `<div class="lp-msg">New accounts get a ${LP_TRIAL_DAYS}-day free trial with full access. No card needed.</div>`
-          : '<div class="lp-msg">Complete Comments is free to use while we launch. No card needed.</div>'}
+          : '<div class="lp-msg">Complete Comments is free while we launch. Sign up now and it stays free for you, for life. No card needed.</div>'}
         <a class="lp-link" href="https://jasefreters.github.io/commentbuilder/privacy.html" target="_blank" rel="noopener">How we look after your class’s details</a>
       </div>`;
   }
@@ -17716,6 +17716,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 const RECENT_CHANGES = [
   { v: 'v3.22.34', date: '30 December 2026', items: [
     'Below Expectations comments now say "below year-level expectations" instead of "stage" or "grade" expectations. Comments you have already built keep their wording.'
+  ]},
+  { v: 'v3.22.33', date: '30 December 2026', items: [
+    'Join during the free launch and Complete Comments stays free for you, for life. That includes a username and PIN you make now.'
   ]},
   { v: 'v3.22.31', date: '29 December 2026', items: [
     'Once sign-in with Google or email starts, Settings › Account lets you download everything saved to your account, or delete your account.'

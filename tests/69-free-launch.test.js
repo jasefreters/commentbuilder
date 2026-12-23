@@ -1,5 +1,6 @@
 // The free launch (25 Dec 2026): with PRICES off, new accounts have no trial clock and nothing is ever "ended".
-// When PRICES goes on, each of them gets the 7-day trial from the first time they come back.
+// 24 Dec 2026 (Jason): everyone who joins during the launch is free for life, with no trial. When PRICES goes on,
+// their account shows as Lifetime, and a username + PIN made during the launch also gets lifetime when it moves across.
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { world, googleNote, GOOGLE_ID } = require('./worker-harness');
@@ -26,21 +27,31 @@ test('free launch: a Google teacher is free, never ended, and can save even with
   assert.strictEqual((await w.call('PUT', '/class?year=2026', { bearer: g.json.token, body: { students: [{ name: 'S1' }] } })).status, 200);
 });
 
-test('when PRICES goes on, the trial starts the first time they come back; a second account for the same email gets none', async () => {
+test('when PRICES goes on, a launch joiner is Lifetime with no trial, and can never be charged', async () => {
   const w = world(FREE);
   const g = await google(w);
   w.env.PRICES = 'on';
   const me = await w.call('GET', '/me', { bearer: g.json.token });
-  assert.strictEqual(me.json.access.state, 'trial');
-  assert.strictEqual(me.json.access.daysLeft, 7);
-  assert.ok(Math.abs(me.json.access.until - (Date.now() + 7 * DAY)) < 60000);
+  assert.deepStrictEqual(me.json.access, { state: 'paid', plan: 'lifetime' });
+  Object.assign(w.env, { STRIPE_SECRET_KEY: 'sk_test_x', STRIPE_WEBHOOK_SECRET: 'whsec_x', STRIPE_PRICE_SEMESTER: 'price_s', STRIPE_PRICE_YEAR: 'price_y', APP_URL: 'https://example.com' });
+  const pay = await w.call('POST', '/pay/checkout', { bearer: g.json.token, body: { kind: 'year' } });
+  assert.strictEqual(pay.status, 400);
+  assert.match(pay.json.error, /already have lifetime/);
+});
+
+test('someone who joins after PRICES goes on gets the normal 7-day trial', async () => {
+  const w = world(FREE);
+  w.env.PRICES = 'on';
+  const g = await google(w, { email: 'late.teacher@gmail.com', sub: '2002' });
+  assert.strictEqual(g.json.access.state, 'trial');
+  assert.ok(Math.abs(g.json.access.until - (Date.now() + 7 * DAY)) < 60000);
 });
 
 test('a code during the free launch still works (lifetime stays lifetime when prices go on)', async () => {
   const w = world(FREE);
   const g = await google(w);
   await w.call('POST', '/admin/codes', { admin: w.env.ADMIN_KEY, body: { code: 'THANKS', type: 'lifetime', uses: 5 } });
-  assert.strictEqual((await w.call('POST', '/codes/redeem', { bearer: g.json.token, body: { code: 'thanks' } })).json.access.plan, 'lifetime');
+  assert.strictEqual((await w.call('POST', '/codes/redeem', { bearer: g.json.token, body: { code: 'thanks' } })).status, 200);
   w.env.PRICES = 'on';
   assert.strictEqual((await w.call('GET', '/me', { bearer: g.json.token })).json.access.plan, 'lifetime');
 });
