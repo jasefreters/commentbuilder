@@ -15,7 +15,7 @@ test('GET /version says which Worker is running', async () => {
   const w = world();
   const r = await w.call('GET', '/version');
   assert.strictEqual(r.status, 200);
-  assert.strictEqual(r.json.worker, '2026-12-23');
+  assert.strictEqual(r.json.worker, '2026-12-24');
   assert.ok(r.json.features.includes('pin-reset'));
 });
 
@@ -33,7 +33,7 @@ test('a save records the app version and how many comments are done; the admin l
   assert.deepStrictEqual(ava.progress, { sem: 2, n: 5, g: 2, e: 1, m: 0 });
   assert.strictEqual(old.appVersion, null);
   assert.deepStrictEqual(old.progress, { sem: 1, n: 1, g: 1, e: 0, m: 0 });
-  assert.strictEqual(list.json.worker, '2026-12-23');
+  assert.strictEqual(list.json.worker, '2026-12-24');
   // an app version that isn't one is not recorded
   await w.call('PUT', '/session', { token: 'bad:1234', body: cls(1, { appVersion: '<b>x</b>' }) });
   assert.strictEqual(w.env.SESSIONS.m.get('session:bad:1234').meta.appVersion, undefined);

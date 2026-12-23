@@ -1547,6 +1547,8 @@
   .lp-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .lp-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .lp-row > * { flex: 1 1 120px; }
+  .lp-google { min-height: 40px; display: flex; justify-content: center; }
+  .lp-google[hidden], .lp-or[hidden] { display: none; }
   .lp-or { display: flex; align-items: center; gap: 10px; color: var(--t2); font-size: 12px; }
   .lp-or::before, .lp-or::after { content: ""; flex: 1; height: 1px; background: var(--border); }
   .lp-link { font-family: var(--font); font-size: 12px; color: var(--accent); background: none; border: none; padding: 2px 0; cursor: pointer; text-decoration: underline; align-self: flex-start; }
@@ -15496,7 +15498,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.25';
+const APP_VERSION = 'v3.22.26';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16270,7 +16272,7 @@ async function adminDeleteSuggestion(id) {
 // ══ v3.22.0 · ADMIN TOOLS AND TEACHER EXTRAS ═══════════════════════════════════════════════════════════════
 // Plan: claude/admin-and-teacher-extras-plan.md (this project). The app never sends a new request header, so an older
 // Worker keeps syncing; every new call is optional and fails quietly when the Worker hasn't been deployed yet.
-const WORKER_WANT = '2026-12-01';   // the Worker these features were built with (worker/worker.js, WORKER_VERSION)
+const WORKER_WANT = '2026-12-24';   // the Worker these features were built with (worker/worker.js, WORKER_VERSION)
 // A call to a route any page may use (version, notice, error reports, suggestions). Never throws; null when it can't be reached.
 async function _publicCall(method, path, body, ms) {
   if (typeof DEMO_MODE !== 'undefined') return null;
@@ -16974,17 +16976,19 @@ function renderLaunchPreview() {
       </div>`;
   } else {
     h += `<div class="lp-form">
-        <button type="button" class="lp-btn google" onclick="_lpSay('Sign in with Google is coming soon.')">${_LP_G}<span>Continue with Google</span></button>
-        <div class="lp-or">or</div>
+        ${live ? (_acctCfg.google ? '<div id="lpGoogle" class="lp-google" hidden></div><div id="lpGoogleOr" class="lp-or" hidden>or</div>' : '') : `<button type="button" class="lp-btn google" onclick="_lpSay('Sign in with Google is coming soon.')">${_LP_G}<span>Continue with Google</span></button>
+        <div class="lp-or">or</div>`}
         <input id="lpEmail" class="lp-input" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${escHtml((acct && acct.email) || '')}">
         <input id="lpPass" class="lp-input" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" aria-label="Password" onkeydown="if(event.key==='Enter')lpSignIn()">
         ${msg}
         <div class="lp-row"><button type="button" class="lp-btn primary" onclick="lpSignIn()">Sign in</button><button type="button" class="lp-btn" onclick="lpCreate()">${live && _legacyToken() ? 'Add email and password' : 'Create account'}</button></div>
         <button type="button" class="lp-link" onclick="_lpView='forgot';_lpSay('')">Forgot password?</button>
         <div class="lp-msg">${live && _legacyToken() ? 'Already made an email account? Sign in with it, and your username and PIN account moves into it.' : `New accounts get a ${LP_TRIAL_DAYS}-day free trial with full access. No card needed.`}</div>
+        <a class="lp-link" href="https://jasefreters.github.io/commentbuilder/privacy.html" target="_blank" rel="noopener">How we look after your class’s details</a>
       </div>`;
   }
   box.innerHTML = h;
+  acctGoogleButton();
 }
 function _lpCreds() {
   const email = ((document.getElementById('lpEmail') || {}).value || '').trim().toLowerCase();
@@ -17226,7 +17230,7 @@ async function _acctCall(method, path, body, extra) {
   const h = Object.assign({}, extra || {});
   if (body !== undefined) h['Content-Type'] = 'application/json';
   const tok = acctToken();
-  if (tok && !/^\/auth\/(signup|verify|signin|forgot|reset)$/.test(path)) h.Authorization = 'Bearer ' + tok;
+  if (tok && !/^\/auth\/(signup|verify|signin|google|forgot|reset)$/.test(path)) h.Authorization = 'Bearer ' + tok;
   let r;
   try { r = await fetch(CLOUD_WORKER + path, { method, headers: h, body: body === undefined ? undefined : JSON.stringify(body) }); }
   catch (e) { return { status: 0, json: { error: 'Couldn’t reach Complete Comments. Check your internet connection.' } }; }
@@ -17244,6 +17248,8 @@ async function acctLoadConfig() {
     else if (_legacyToken() && !acctToken()) {
       showToastAction('Keep your account safe: add your email and a password.', 'Set up', () => { _lpView = 'signin'; toggleSettings('account'); }, 15000);
     }
+    // v3.22.26: the home page's sign-up button opens the app here once accounts are on (…?account=1)
+    else if (!acctToken() && new URLSearchParams(location.search).get('account') === '1') { _lpView = 'signin'; toggleSettings('account'); }
     acctCheckEnded();
   }
 }
@@ -17337,6 +17343,33 @@ async function acctSignIn() {
   if (r.status !== 200) { _lpSay(r.json.error || 'That didn’t work. Try again.', 'err'); return; }
   await acctSignedIn(r.json.token, c.email, {});
 }
+// v3.22.26 · Sign in with Google. Google draws its own button (its rules), so its script loads only when a teacher opens the
+// sign-in form. If a school network blocks it, the button simply isn't there and email + password works as always.
+let _gsi = null;
+function acctGoogleButton() {
+  const box = document.getElementById('lpGoogle');
+  if (!box || !acctLive() || !_acctCfg.google || !_kbVisible(document.getElementById('lpAccount'))) return;
+  if (!_gsi) _gsi = new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://accounts.google.com/gsi/client'; s.async = true;
+    s.onload = () => { try { google.accounts.id.initialize({ client_id: _acctCfg.google, callback: acctGoogle, ux_mode: 'popup' }); ok(); } catch (e) { no(e); } };
+    s.onerror = no;
+    document.head.appendChild(s);
+  });
+  _gsi.then(() => {
+    const el = document.getElementById('lpGoogle'), or = document.getElementById('lpGoogleOr');   // the form may have been redrawn
+    if (!el || el.childElementCount) return;
+    el.hidden = or.hidden = false;
+    google.accounts.id.renderButton(el, { theme: document.documentElement.classList.contains('dark') ? 'filled_black' : 'outline', size: 'large', text: 'continue_with', logo_alignment: 'center', width: Math.min(400, Math.max(200, el.clientWidth)) });
+  }).catch(() => { _gsi = null; });
+}
+async function acctGoogle(resp) {
+  _lpSay('Signing in…');
+  if (_legacyToken() && _stateLoaded) { try { saveCur(); } catch (e) {} try { await cloudSave(false); } catch (e) {} }   // bring the latest work across
+  const r = await _acctCall('POST', '/auth/google', { credential: resp && resp.credential, device: _acctDevice() });
+  if (r.status !== 200) { _lpSay(r.json.error || 'That didn’t work. Try again.', 'err'); return; }
+  await acctSignedIn(r.json.token, r.json.email, { google: true, isNew: r.json.isNew, hadTrial: r.json.hadTrial });
+}
 async function acctSignedIn(token, email, opts) {
   try { localStorage.setItem('rcb_acct_token', token); } catch (e) {}
   lsSet('rcb_acct_email', email);
@@ -17356,7 +17389,7 @@ async function acctSignedIn(token, email, opts) {
   if (!loaded && _stateLoaded) { _cloudUnverified = false; await cloudSave(false); }   // a new account starts with this device's class
   updateCloudStatus();
   _lpSay(opts.isNew
-    ? (moved ? 'Your account is ready, with lifetime access. From now on, sign in with your email; your PIN no longer works.'
+    ? (moved ? 'Your account is ready, with lifetime access. From now on, sign in with ' + (opts.google ? 'Google' : 'your email') + '; your PIN no longer works.'
       : opts.hadTrial ? 'Your account is ready. That email has already had a free trial, so choose a pass or enter a code.'
       : 'Your account is ready. Your ' + ((_acctCfg && _acctCfg.trialDays) || 7) + '-day free trial has started.')
     : (moved ? 'Signed in, and your old account has moved across. Your PIN no longer works.' : 'Signed in.'), 'ok');
@@ -17465,6 +17498,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.26', date: '24 December 2026', items: [
+    'Getting ready for email accounts: when they start, you will be able to sign in with Google as well as with an email and password.'
+  ]},
   { v: 'v3.22.25', date: '15 December 2026', items: [
     'Semester 2 Review shows the Semester 1 comment beside the one you are writing. Sentences that repeat Semester 1, are close in wording, or go backwards (the same skill at a lower level) are marked on both sides, and Final check lists them. Hide it with Hide.'
   ]},
@@ -17944,6 +17980,7 @@ function toggleSettings(tab) {
   setSettingsTab(typeof tab === 'string' ? tab : lsGet('rcb_settings_tab', 'appearance'));
   ov.style.display = 'flex';
   btn.className = 'settings-btn open';
+  acctGoogleButton();   // it can only be drawn once Settings is showing
   const on = document.querySelector('#settingsPanel .sw-tab.on'); if (on) on.focus();
 }
 
