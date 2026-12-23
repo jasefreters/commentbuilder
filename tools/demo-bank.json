@@ -48,7 +48,7 @@
    "D": "{{N}} is developing {{pos}} understanding of key English concepts.",
    "E": "{{N}} has made limited progress in English."
   },
-  "Below Expectations": "{{S}} is working below stage expectations in English and is continuing to develop key skills with teacher support."
+  "Below Expectations": "{{S}} is working below year-level expectations in English and is continuing to develop key skills with teacher support."
  },
  "maths": {
   "Introduction": {
@@ -58,7 +58,7 @@
    "D": "{{N}} is developing {{pos}} understanding of mathematical concepts this semester.",
    "E": "{{N}} is developing {{pos}} understanding of mathematical concepts."
   },
-  "Below Expectations": "{{S}} is working below stage expectations in Mathematics and is continuing to develop key skills with guidance."
+  "Below Expectations": "{{S}} is working below year-level expectations in Mathematics and is continuing to develop key skills with guidance."
  },
  "fdPerStage": 2,
  "staged": {

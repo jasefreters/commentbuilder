@@ -40,7 +40,8 @@ test('every English and Maths skill comment has exactly one group, with the bank
   assert.strictEqual(d.total, 525);   // v3.22.22: the five "none" sentences were given groups (Jason, 15 Dec)
   assert.deepStrictEqual(d.cats, [7, 10]);
   // SHA-256 of JSON.stringify([ENGLISH_BANK, MATHS_BANK]) on main when the groups were approved (15 Nov 2026), updated 16 Nov 2026 for the eight final-check rewordings (v3.17.39), and 24 Nov 2026 for the Below Expectations "beginning of Year [Y]" rewording (v3.18.2).
-  assert.strictEqual(d.hash, 'aacc7050f5f02c1813288608f3b395762dcbf5531eb374874dbcc5d555187fa2', 'the English and Maths banks were changed; update this value and give the new sentence a group');
+  // v3.22.34: hash changed because Below Expectations now says "year-level expectations" (17 sentences reworded, no new sentences)
+  assert.strictEqual(d.hash, 'cfbe01c87e56dd585abae70754de43e98040878fdcf7c8f8db16042676c3d71d', 'the English and Maths banks were changed; update this value and give the new sentence a group');
   await page.context().close();
 });
 
