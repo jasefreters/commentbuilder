@@ -413,7 +413,7 @@ async function newSession(KV, user, device) {
 }
 // The signed-in account for a request (Authorization: Bearer <token>), or null. Keeps a used session alive for
 // another 60 days, writing at most once a day.
-async function sessionUser(KV, request, env) {
+async function sessionUser(KV, request, env, at) {
   const m = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '');
   if (!m) return null;
   const key = 'sess:' + await sha(m[1]);
@@ -423,7 +423,7 @@ async function sessionUser(KV, request, env) {
   if (!user || (user.authEpoch && s.at < user.authEpoch)) return null;   // a password reset ends older sessions
   // Joined during the free launch: the trial starts the first time they come back after PRICES goes on
   if (user.launch && user.plan !== 'lifetime' && env && env.PRICES === 'on') {
-    const now = Date.now();
+    const now = at || Date.now();   // the same clock reading as the request, so a new trial shows 7 days, not 8
     Object.assign(user, { launch: undefined, plan: 'trial', until: user.launch === 'hadTrial' ? now - 1 : now + TRIAL_DAYS * DAY_MS });
     await putUser(KV, user);
   }
@@ -670,7 +670,7 @@ async function accountsRoute(request, env, path, reply) {
     if (denied) return denied;
     return adminAccountsRoute(request, env, path, reply, now);
   }
-  const who = await sessionUser(KV, request, env);
+  const who = await sessionUser(KV, request, env, now);
   if (!who) return reply({ error: 'Sign in again.', signin: true }, 401);
   let user = who.user;
 
