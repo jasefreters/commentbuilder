@@ -64,8 +64,9 @@ test('accounts on: a new teacher makes an account, gets the trial, and their cla
 });
 
 test('a username + PIN teacher is asked to add an email; their classes move across and the PIN stops working', async () => {
-  const w = world(ON);
+  const w = world({ ...ON, ACCOUNTS: 'off' });   // the PIN account was made before accounts went on
   await w.call('PUT', '/session', { token: 'jason:4821', body: { ...cls(3), savedAt: '2026-11-20T00:00:00.000Z' } });
+  w.env.ACCOUNTS = 'on';
   const page = await openWithWorker(w, () => { localStorage.setItem('rcb_cloud_user', JSON.stringify('jason')); localStorage.setItem('rcb_cloud_pin', JSON.stringify('4821')); });
   await until(page, () => students.length === 3);
   await page.evaluate(() => toggleSettings('account'));

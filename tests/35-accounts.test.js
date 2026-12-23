@@ -140,10 +140,11 @@ test('classes by account and year, with a version check so another device\'s new
 });
 
 test('moving a username + PIN account across at sign-up: every year copied, lifetime, the PIN switched off', async () => {
-  const w = world(ON);
+  const w = world({ ...ON, ACCOUNTS: 'off' });   // the PIN accounts were made before accounts went on
   await w.call('PUT', '/session', { token: 'jason:4821', body: cls(24) });
   await w.call('PUT', '/session', { token: 'jason:4821', year: 2027, body: cls(1) });
   await w.call('PUT', '/session', { token: 'jason:48211', body: cls(5) });   // someone else, PIN starts the same
+  w.env.ACCOUNTS = 'on';
   assert.strictEqual((await w.call('POST', '/auth/signup', { token: 'jason:0000', body: { email: 'j@school.edu.au', password: 'long-enough-1' } })).status, 400);
   const v = await signup(w, 'j@school.edu.au', 'long-enough-1', { token: 'jason:4821' });
   assert.strictEqual(v.access.plan, 'lifetime');
@@ -161,8 +162,9 @@ test('moving a username + PIN account across at sign-up: every year copied, life
 });
 
 test('moving across after making the email account first (/auth/link)', async () => {
-  const w = world(ON);
+  const w = world({ ...ON, ACCOUNTS: 'off' });
   await w.call('PUT', '/session', { token: 'ben:1111', body: cls(7) });
+  w.env.ACCOUNTS = 'on';
   const v = await signup(w, 'ben@school.edu.au', 'long-enough-2');
   assert.strictEqual(v.access.plan, 'trial');
   const l = await w.call('POST', '/auth/link', { bearer: v.token, token: 'ben:1111' });
