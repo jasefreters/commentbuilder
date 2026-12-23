@@ -19,3 +19,11 @@ test('the outside companies and the times it gives match the Worker', () => {
   assert.match(w, /'err:' \+ fp[^;]*60 \* 86400/);
   assert.match(page, /deleted after 30 days\. Error reports are deleted after 60 days/);
 });
+
+test('unused-account clean-up: the page states what the Worker does (12-month reminder, 18-month deletion, a month after the reminder)', () => {
+  const page = read('privacy.html'), w = read('worker/worker.js');
+  assert.match(w, /now - last >= 18 \* MONTH_MS && u\.reminded && now - u\.reminded >= 30 \* DAY_MS/);
+  assert.match(w, /now - last < 12 \* MONTH_MS/);
+  assert.match(page, /isn’t used for 12 months gets an email reminder; if it still isn’t used, it’s deleted at 18 months, and never sooner than a month after the reminder/);
+  assert.match(page, /Settings, then Account, then Delete my account/);
+});
