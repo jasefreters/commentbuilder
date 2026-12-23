@@ -551,7 +551,7 @@ async function accountsRoute(request, env, path, reply) {
   const KV = env.SESSIONS;
   const on = env.ACCOUNTS === 'on';
   if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, prices: env.PRICES === 'on', legacyUntil: env.LEGACY_UNTIL || '2027-03-31', gst: env.PRICES === 'on' && env.GST === 'registered', abn: (env.PRICES === 'on' && env.ABN) || '', payments: payOn(env), google: (on && env.GOOGLE_CLIENT_ID) || '' });
-  const mine = /^\/(auth|me|class|codes|pay)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms)(\/|$)/.test(path);
+  const mine = /^\/(auth|me|class|codes|pay)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms|payments)(\/|$)/.test(path);
   if (!mine) return null;
   if (!on) return reply({ error: 'Not found' }, 404);
   if (path === '/pay/webhook' && request.method === 'POST') return stripeWebhook(request, env, reply);
@@ -854,6 +854,18 @@ async function adminAccountsRoute(request, env, path, reply, now) {
     await KV.delete('user:' + user.id);
     await audit(KV, 'delete', user.email, '');
     return reply({ ok: true });   // their sessions stop working because the account is gone; trialused stays
+  }
+  // Payments (newest first): paid, refunded, or needing attention (no account, or no term dates for a semester pass)
+  if (path === '/admin/payments' && request.method === 'GET') {
+    const list = [];
+    for (const k of await listAll(KV, 'paid:')) {
+      const p = await KV.get(k.name, 'json'); if (!p) continue;
+      const u = p.uid ? await getUser(KV, p.uid) : null;
+      list.push({ session: k.name.slice(5), email: (u && u.email) || p.email || '', pass: p.kind || '', amount: p.amount || 0, currency: p.currency || 'aud', at: p.at || 0,
+        status: p.problem ? 'attention' : p.refunded ? 'refunded' : 'paid', problem: p.problem || '', refunded: p.refunded || null });
+    }
+    list.sort((a, b) => b.at - a.at);
+    return reply({ payments: list.slice(0, 500), attention: list.filter(p => p.status === 'attention').length });
   }
   if (path === '/admin/codes' && request.method === 'GET') {
     const codes = (await Promise.all((await listAll(KV, 'code:')).map(k => KV.get(k.name, 'json')))).filter(Boolean);

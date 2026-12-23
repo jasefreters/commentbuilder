@@ -130,3 +130,18 @@ test('a refund for an unknown payment is ignored; refunds need a valid signature
   assert.strictEqual((await hook(w, refunded('pi_nope'))).status, 200);
   assert.strictEqual((await hook(w, refunded('pi_nope'), 't=1,v1=00')).status, 400);
 });
+
+test('admin payments list: paid, refunded and needing attention, newest first; admin key needed', async () => {
+  const w = withStripe(world(PAY)), t = await teacher(w);
+  await hook(w, paidWithPI(t.id, 'year', 'cs_p1', 'pi_p1'));
+  await hook(w, paidWithPI(t.id, 'year', 'cs_p2', 'pi_p2'));
+  await hook(w, refunded('pi_p2'));
+  await hook(w, paidEvent('nobody-here', 'year', 'cs_p3'));
+  assert.strictEqual((await w.call('GET', '/admin/payments')).status, 401);
+  const r = (await w.call('GET', '/admin/payments', { admin: w.env.ADMIN_KEY })).json;
+  assert.strictEqual(r.attention, 1);
+  const by = Object.fromEntries(r.payments.map(p => [p.session, p]));
+  assert.deepStrictEqual([by.cs_p1.status, by.cs_p2.status, by.cs_p3.status], ['paid', 'refunded', 'attention']);
+  assert.strictEqual(by.cs_p1.email, 'ava@gmail.com'); assert.strictEqual(by.cs_p1.amount, 4900);
+  assert.match(by.cs_p3.problem, /no account/);
+});

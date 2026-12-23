@@ -1590,6 +1590,8 @@
   /* admin: codes and term dates */
   .lp-admin { display: none; overflow-y: auto; flex: 1; padding: 14px 20px; flex-direction: column; gap: 12px; }
   .lp-admin.on { display: flex; }
+  .lp-admin.adm-users-top { flex: 0 1 auto; max-height: 50%; border-bottom: 1px solid var(--border); }
+  .adm-pay-attn { color: var(--red); font-weight: 600; }
   .lp-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
   .lp-lbl[hidden] { display: none; }
   .lp-lbl { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--t1); font-weight: 600; }
@@ -13126,7 +13128,9 @@ async function adminRefresh() {
   adminHideLp();   // v3.19.0
   _admTab('accounts');
   { const fb = document.getElementById('adminFbWrap'); if (fb) fb.style.display = 'none'; }
-  { const ub = document.getElementById('adminUsersBtn'); if (ub) ub.hidden = !acctLive(); }   // v3.20.0
+  // v3.22.31: one Accounts screen. Email and Google accounts are listed first (once accounts are on), then username + PIN
+  { const pb = document.getElementById('adminPayBtn'); if (pb) pb.hidden = !acctLive(); }
+  if (acctLive()) { const u = document.getElementById('lpAdminUsers'); if (u) { u.classList.add('on'); acctRenderUsers(); } adminPayCount(); }
   checkSuggestionCount();   // v3.16.0: the Suggestions button shows how many are new
   checkErrorCount(); adminWorkerCheck();   // v3.22.0
   const loadEl  = document.getElementById('adminLoading');
@@ -13172,7 +13176,7 @@ async function adminRefresh() {
       t.appVersion = newest.appVersion || null; t.progress = (t.classes[t.classes.length - 1] || {}).progress || null;   // v3.22.0
     });
     teachers.sort((a, b) => String(b.last).localeCompare(String(a.last)));
-    countEl.textContent = teachers.length + ' teacher' + (teachers.length !== 1 ? 's' : '') + (data.total !== teachers.length ? ' \u00b7 ' + data.total + ' classes' : '');
+    countEl.textContent = (acctLive() ? 'Username and PIN: ' : '') + teachers.length + ' teacher' + (teachers.length !== 1 ? 's' : '') + (data.total !== teachers.length ? ' \u00b7 ' + data.total + ' classes' : '');
     tbody.innerHTML = '';
     const me = getCloudUser();
     const btnCss = 'font-family:var(--font);font-size:11px;padding:3px 10px;border-radius:var(--r-sm);border:1px solid var(--red,#f87171);background:none;color:var(--red,#f87171);cursor:pointer';
@@ -13747,7 +13751,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.28';
+const APP_VERSION = 'v3.22.31';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15394,7 +15398,7 @@ function adminShowLp(which) {
   _admTab(which);
   ADMIN_PANES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('on', id === which); });
   _admMsg('');
-  if (which === 'lpAdminCodes') lpRenderCodes(); else if (which === 'lpAdminUsers') acctRenderUsers();
+  if (which === 'lpAdminCodes') lpRenderCodes(); else if (which === 'lpAdminUsers') acctRenderUsers(); else if (which === 'admPay') renderAdminPayments();
   else if (which === 'admErrors') renderAdminErrors(); else if (which === 'admNotice') renderAdminNotice(); else if (which === 'admLog') renderAdminLog();   // v3.22.0
   else lpRenderTerms();
 }
@@ -15409,7 +15413,7 @@ function adminRefreshTab() {
   else if (_admCurTab === 'suggest') { checkSuggestionCount(); adminShowSuggestions(true); }
   else adminShowLp(_admCurTab);
 }
-const ADMIN_PANES = ['lpAdminCodes', 'lpAdminTerms', 'lpAdminUsers', 'admErrors', 'admNotice', 'admLog'];
+const ADMIN_PANES = ['lpAdminCodes', 'lpAdminTerms', 'lpAdminUsers', 'admErrors', 'admNotice', 'admLog', 'admPay'];
 function adminHideLp() { ADMIN_PANES.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('on'); }); }
 const _LP_ADMIN_NOTE = '<div class="lp-banner" style="margin:0"><strong>Preview.</strong> Codes and term dates are saved on this computer only, until the Worker side is built. They work in the launch preview so you can try them.</div>';
 async function lpRenderCodes(msg, kind) {
@@ -15757,7 +15761,7 @@ async function acctRenderUsers(msg, kind) {
   if (r.status !== 200) { w.innerHTML = '<div class="lp-msg err">' + escHtml(r.json.error || 'Couldn’t load the email accounts.') + '</div>'; return; }
   const users = (r.json.users || []).slice().sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   const plan = a => a.plan === 'lifetime' ? 'Lifetime' : a.state === 'free' ? 'Free launch' : a.state === 'trial' ? 'Trial · ' + a.daysLeft + 'd left' : a.state === 'paid' ? (a.plan === 'semester' ? 'Semester' : 'Year') + ' to ' + _lpDate(a.until) : 'Ended';
-  w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Email accounts (${users.length})</span><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
+  w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Email and Google accounts (${users.length})</span><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
     ${users.length ? `<div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>Email</th><th>Access</th><th>Classes</th><th>Last used</th><th></th></tr></thead><tbody>
     ${users.map(u => `<tr><td style="overflow-wrap:anywhere">${escHtml(u.email)}${u.paused ? ' <span class="adm-paused">Paused</span>' : ''}${u.legacy ? `<div style="font-size:12px;color:var(--t2)">was ${escHtml(u.legacy)}</div>` : ''}</td>
       <td style="white-space:nowrap">${escHtml(plan(u.access || {}))}</td>
@@ -15766,7 +15770,7 @@ async function acctRenderUsers(msg, kind) {
       <td style="text-align:right;white-space:nowrap"><button type="button" class="settings-action-btn" data-acpause="${escHtml(u.id)}">${u.paused ? 'Resume' : 'Pause'}</button>
         <button type="button" class="settings-action-btn" data-acreset="${escHtml(u.id)}">Send reset link</button>
         <button type="button" class="settings-action-btn" data-acdel="${escHtml(u.id)}" style="color:var(--red);border-color:var(--red)">Delete</button></td></tr>`).join('')}
-    </tbody></table></div>` : '<div class="lp-msg">No email accounts yet.</div>'}`;
+    </tbody></table></div>` : '<div class="lp-msg">No email or Google accounts yet.</div>'}`;
   // v3.22.0: pause, download and restore for email accounts too
   w.querySelectorAll('[data-acpause]').forEach(b => b.onclick = () => { const u = users.find(x => x.id === b.dataset.acpause); adminSetPaused('/admin/users/' + u.id + '/pause', {}, u.email, !u.paused); });
   w.querySelectorAll('[data-acdl]').forEach(b => b.onclick = () => { const [id, y] = b.dataset.acdl.split('|'); const u = users.find(x => x.id === id); adminDownloadClass('/admin/users/' + id + '/class/' + y, u.email, y); });
@@ -15783,6 +15787,27 @@ async function acctRenderUsers(msg, kind) {
     const x = await _adminCall('DELETE', '/admin/users/' + u.id);
     acctRenderUsers(x.status === 200 ? u.email + ' deleted.' : (x.json.error || 'Couldn’t delete it.'), x.status === 200 ? 'ok' : 'err');
   });
+}
+// v3.22.31: Payments (admin). Paid, refunded, or needing attention (a payment Complete Comments couldn't match to a pass)
+async function adminPayCount() {
+  const b = document.getElementById('adminPayBtn'); if (!b) return;
+  const r = await _adminCall('GET', '/admin/payments');
+  const n = r.status === 200 ? r.json.attention || 0 : 0;
+  b.textContent = n ? 'Payments (' + n + ' to check)' : 'Payments';
+}
+async function renderAdminPayments() {
+  const w = document.getElementById('admPay'); if (!w) return;
+  w.innerHTML = '<div class="lp-msg">Loading…</div>';
+  const r = await _adminCall('GET', '/admin/payments');
+  if (r.status !== 200) { w.innerHTML = '<div class="lp-msg err">' + escHtml(r.json.error || 'Couldn’t load payments. The Worker may need updating.') + '</div>'; return; }
+  const list = r.json.payments || [];
+  const money = p => '$' + ((p.amount || 0) / 100).toFixed(2) + ' ' + String(p.currency || '').toUpperCase();
+  const st = p => p.status === 'attention' ? '<span class="adm-pay-attn">Check: ' + escHtml(p.problem) + '</span>' : p.status === 'refunded' ? 'Refunded ' + escHtml(new Date(p.refunded).toLocaleDateString('en-AU')) : 'Paid';
+  w.innerHTML = `<div class="lp-row" style="align-items:center"><span style="font-size:15px;font-weight:700;flex:1 1 auto">Payments (${list.length})</span></div>
+    ${r.json.attention ? '<div class="lp-banner" style="margin:0">' + r.json.attention + ' payment' + (r.json.attention === 1 ? '' : 's') + ' couldn’t be matched to a pass. Give the pass with a code, or refund it in Stripe.</div>' : ''}
+    ${list.length ? `<div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>Date</th><th>Email</th><th>Pass</th><th>Amount</th><th>Status</th></tr></thead><tbody>
+    ${list.map(p => `<tr><td style="white-space:nowrap">${escHtml(new Date(p.at).toLocaleDateString('en-AU'))}</td><td style="overflow-wrap:anywhere">${escHtml(p.email || '—')}</td><td>${escHtml(p.pass === 'year' ? 'Year' : p.pass === 'semester' ? 'Semester' : p.pass || '—')}</td><td style="white-space:nowrap">${escHtml(money(p))}</td><td>${st(p)}</td></tr>`).join('')}
+    </tbody></table></div>` : '<div class="lp-msg">No payments yet.</div>'}`;
 }
 document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 
@@ -19477,7 +19502,7 @@ loadTheme(); loadScheme();
         <div class="adm-tabs" role="group" aria-label="Admin sections">
           <button type="button" class="adm-tab on" data-adm-tab="accounts" aria-pressed="true" onclick="adminRefresh()">Accounts</button>
           <button type="button" class="adm-tab" data-adm-tab="suggest" aria-pressed="false" onclick="adminShowSuggestions()" id="adminFbBtn">Suggestions</button>
-          <button type="button" class="adm-tab" data-adm-tab="lpAdminUsers" aria-pressed="false" id="adminUsersBtn" hidden onclick="adminShowLp('lpAdminUsers')">Email accounts</button>
+          <button type="button" class="adm-tab" data-adm-tab="admPay" aria-pressed="false" id="adminPayBtn" hidden onclick="adminShowLp('admPay')">Payments</button>
           <button type="button" class="adm-tab" data-adm-tab="admErrors" aria-pressed="false" onclick="adminShowLp('admErrors')" id="adminErrBtn">Errors</button>
           <button type="button" class="adm-tab" data-adm-tab="admNotice" aria-pressed="false" onclick="adminShowLp('admNotice')">Notice</button>
           <button type="button" class="adm-tab" data-adm-tab="admLog" aria-pressed="false" onclick="adminShowLp('admLog')">Log</button>
@@ -19489,6 +19514,8 @@ loadTheme(); loadScheme();
       </div>
       <div id="adminWorkerNote" class="adm-note" hidden></div>
       <div id="adminMsg" class="adm-msg" hidden role="status" aria-live="polite"></div>
+      <!-- v3.22.31: email and Google accounts sit on the Accounts screen, above the username + PIN list -->
+      <div class="lp-admin adm-users-top" id="lpAdminUsers"></div>
       <!-- Loading state -->
       <div id="adminLoading" style="padding:32px;text-align:center;color:var(--t2);font-size:13px">Loading accounts…</div>
       <!-- Table -->
@@ -19510,7 +19537,7 @@ loadTheme(); loadScheme();
       <div id="adminFbWrap" style="display:none;overflow-y:auto;flex:1;padding:14px 20px;flex-direction:column;gap:10px"></div>
       <div class="lp-admin" id="lpAdminCodes"></div>
       <div class="lp-admin" id="lpAdminTerms"></div>
-      <div class="lp-admin" id="lpAdminUsers"></div>
+      <div class="lp-admin" id="admPay"></div>
       <div class="lp-admin" id="admErrors"></div>
       <div class="lp-admin" id="admNotice"></div>
       <div class="lp-admin" id="admLog"></div>
