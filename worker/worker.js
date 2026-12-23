@@ -26,6 +26,8 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
+// Version 2026-12-30 (app v3.22.33): everyone who joins during the free launch (PRICES off) is free for life, with no
+// trial. A username + PIN made during the launch also gets lifetime when it moves across.
 // Version 2026-12-29 (app v3.22.31): account clean-up (D9). Teachers can download everything and delete their own account.
 // Unused accounts: a reminder email after 12 months, deletion at 18 (only after a reminder was sent at least 30 days
 // earlier). Runs from a Cron Trigger (Cloudflare → Worker → Settings → Triggers, e.g. weekly) only when CLEANUP = "on";
@@ -265,8 +267,8 @@ function nextMonthStart() {
 //   GOOGLE_CLIENT_ID  the app's client ID from Google Cloud (ends .apps.googleusercontent.com). Not a secret. Without it
 //                   the app shows no Google button. The matching client secret is not needed anywhere.
 //   LEGACY_UNTIL    last day of username + PIN sign-in, default 2027-03-31
-//   PRICES          "on" when charging starts. Off = free launch: no prices, trial or pass messages, and new accounts'
-//                   7-day trial waits until PRICES is on. Plan: claude/pricing-launch-plan.md
+//   PRICES          "on" when charging starts. Off = free launch: no prices, trial or pass messages, and everyone who
+//                   joins (or makes a username + PIN) while it is off is free for life. Plan: claude/pricing-launch-plan.md
 //   GST             "registered" to show "GST included" beside prices (only if registered for GST)
 //   ABN             shown in the site footer once PRICES is on
 //   CLEANUP         "on" lets the weekly Cron Trigger send unused-account reminders and delete accounts unused 18 months
@@ -323,8 +325,8 @@ function semesterEnd(now, terms) {
 }
 function accessOf(user, now) {
   if (!user) return { state: 'none' };
+  if (user.launch) return { state: 'free', plan: 'free' };   // joined during the free launch: free for life, shown as free until PRICES
   if (user.plan === 'lifetime') return { state: 'paid', plan: 'lifetime' };
-  if (user.launch) return { state: 'free', plan: 'free' };   // joined during the free launch; the trial waits for PRICES
   if (user.until && user.until > now) {
     return user.plan === 'trial'
       ? { state: 'trial', plan: 'trial', until: user.until, daysLeft: Math.max(1, Math.ceil((user.until - now) / DAY_MS)) }
@@ -424,9 +426,9 @@ async function stripeRefund(KV, ch, reply) {
   return reply({ received: true });
 }
 
-// A new account's plan: the 7-day trial, or (free launch, PRICES off) no clock yet
+// A new account's plan: the 7-day trial, or (free launch, PRICES off) free for life
 function newPlan(env, now, hadTrial) {
-  if (env.PRICES !== 'on') return { plan: 'trial', until: null, launch: hadTrial ? 'hadTrial' : 'yes' };
+  if (env.PRICES !== 'on') return { plan: 'lifetime', until: null, launch: 'yes' };
   return { plan: 'trial', until: hadTrial ? now - 1 : now + TRIAL_DAYS * DAY_MS };
 }
 function codeNorm(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
@@ -451,10 +453,9 @@ async function sessionUser(KV, request, env, at) {
   if (!s) return null;
   const user = await getUser(KV, s.uid);
   if (!user || (user.authEpoch && s.at < user.authEpoch)) return null;   // a password reset ends older sessions
-  // Joined during the free launch: the trial starts the first time they come back after PRICES goes on
-  if (user.launch && user.plan !== 'lifetime' && env && env.PRICES === 'on') {
-    const now = at || Date.now();   // the same clock reading as the request, so a new trial shows 7 days, not 8
-    Object.assign(user, { launch: undefined, plan: 'trial', until: user.launch === 'hadTrial' ? now - 1 : now + TRIAL_DAYS * DAY_MS });
+  // Joined during the free launch: free for life. Once PRICES is on, the account simply shows as Lifetime.
+  if (user.launch && env && env.PRICES === 'on') {
+    Object.assign(user, { launch: undefined, plan: 'lifetime', until: null });
     await putUser(KV, user);
   }
   if (Date.now() - (s.seen || 0) > DAY_MS) {
@@ -1408,8 +1409,9 @@ export default {
           }
           await bump(env.SESSIONS, rlNew, 86400);
           await env.SESSIONS.put('acct:' + await sha(token), '1');
-          // Made after email accounts were switched on: it works, but moving it across won't give lifetime access
-          if (env.ACCOUNTS === 'on') await env.SESSIONS.put('late:' + await sha(token), '1');
+          // Made after prices start: it works, but moving it across won't give lifetime access. One made during the
+          // free launch (PRICES off) counts as an early joiner and still does.
+          if (env.ACCOUNTS === 'on' && env.PRICES === 'on') await env.SESSIONS.put('late:' + await sha(token), '1');
         }
         await env.SESSIONS.put(key, body, {
           metadata: summaryOf(body)   // the count, app version and progress save the admin list a read

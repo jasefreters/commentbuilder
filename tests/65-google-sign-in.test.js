@@ -164,7 +164,7 @@ test('free launch: only Google is offered, and no trial, price or pass words app
   await until(page, () => !!document.querySelector('#lpGoogle button'));
   let t = await page.textContent('#lpAccount');
   assert.ok(!(await page.$('#lpEmail')), 'no email form until email is set up');
-  assert.match(t, /free to use while we launch/);
+  assert.match(t, /free while we launch\. Sign up now and it stays free for you, for life/);
   assert.ok(!/trial|pass\b|A\$/i.test(t), t);
   await page.click('#lpGoogle >> text=Continue with Google');
   await until(page, () => /Free to use/.test(document.getElementById('lpAccount').textContent) && /Your account is ready/.test(document.getElementById('lpAccount').textContent));
