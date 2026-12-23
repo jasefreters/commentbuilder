@@ -1,5 +1,6 @@
-// Only username + PIN accounts made before email accounts were switched on get lifetime access when they move
-// across. One made afterwards still works, but moving it across gives the ordinary new account (handover, Dec 2026).
+// Username + PIN accounts made before prices start (before ACCOUNTS went on, or during the free launch) get lifetime
+// access when they move across. One made after prices start still works, but moving it across gives the ordinary
+// new account (handover, Dec 2026; free launch joiners, 24 Dec 2026).
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { world, cls } = require('./worker-harness');
@@ -44,4 +45,13 @@ test('an older teacher saving a new year after the switch keeps lifetime', async
   await w.call('PUT', '/session', { token: 'kim:5555', year: 2027, body: cls(1) });
   const a = await signup(w, 'kim@school.edu.au', 'long-enough-5');
   assert.strictEqual((await w.call('POST', '/auth/link', { bearer: a.token, token: 'kim:5555' })).json.access.plan, 'lifetime');
+});
+
+test('a PIN account made during the free launch (prices off) counts as an early joiner and gets lifetime', async () => {
+  const w = world({ ...ON, PRICES: 'off' });
+  await w.call('PUT', '/session', { token: 'launch:6666', body: cls(3) });
+  w.env.PRICES = 'on';   // prices start before this teacher moves across
+  const a = await signup(w, 'e@school.edu.au', 'long-enough-6', 'launch:6666');
+  assert.strictEqual(a.access.plan, 'lifetime');
+  assert.strictEqual((await w.call('GET', '/class', { bearer: a.token })).json.session.students.length, 3);
 });

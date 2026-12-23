@@ -13854,7 +13854,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.32';
+const APP_VERSION = 'v3.22.33';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15349,7 +15349,7 @@ function renderLaunchPreview() {
         <button type="button" class="lp-link" onclick="_lpView='forgot';_lpSay('')">Forgot password?</button>` : `${msg}${_acctCfg.google ? '' : '<div class="lp-msg">Sign-in opens soon. Until then, cloud sync with a username and PIN works as before.</div>'}`}
         ${live && _legacyToken() ? (acctEmailOn() ? '<div class="lp-msg">Already made an email account? Sign in with it, and your username and PIN account moves into it.</div>' : '')
           : !live || acctPrices() ? `<div class="lp-msg">New accounts get a ${LP_TRIAL_DAYS}-day free trial with full access. No card needed.</div>`
-          : '<div class="lp-msg">Complete Comments is free to use while we launch. No card needed.</div>'}
+          : '<div class="lp-msg">Complete Comments is free while we launch. Sign up now and it stays free for you, for life. No card needed.</div>'}
         <a class="lp-link" href="https://jasefreters.github.io/commentbuilder/privacy.html" target="_blank" rel="noopener">How we look after your class’s details</a>
       </div>`;
   }
