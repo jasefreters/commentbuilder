@@ -89,9 +89,9 @@ test('a shared link shows the name, a line about it and the picture', () => {
   assert.deepStrictEqual([String(png.readUInt32BE(16)), String(png.readUInt32BE(20))], [og('image:width'), og('image:height')]);
 });
 
-test('the draft terms of sale: not indexed, keeps consumer law rights, no card stored, refund window stated', () => {
+test('the draft terms of sale: not indexed, keeps consumer law rights, no card stored, no change-of-mind refunds', () => {
   const t = fs.readFileSync(path.join(__dirname, '..', 'terms.html'), 'utf8');
   assert.match(t, /<meta name="robots" content="noindex/);
-  assert.match(t, /Australian Consumer Law/); assert.match(t, /never store your card/); assert.match(t, /within 14 days/);
+  assert.match(t, /Australian Consumer Law/); assert.match(t, /never store your card/); assert.match(t, /don’t give refunds for a change of mind/); assert.ok(!/14 days/.test(t));
   assert.match(t, /A\$29/); assert.match(t, /A\$49/);
 });
