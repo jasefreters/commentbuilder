@@ -598,7 +598,7 @@ async function accountsRoute(request, env, path, reply) {
   const KV = env.SESSIONS;
   const on = env.ACCOUNTS === 'on';
   if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, prices: env.PRICES === 'on', legacyUntil: env.LEGACY_UNTIL || '2027-03-31', gst: env.PRICES === 'on' && env.GST === 'registered', abn: (env.PRICES === 'on' && env.ABN) || '', payments: payOn(env), google: (on && env.GOOGLE_CLIENT_ID) || '' });
-  const mine = /^\/(auth|me|class|codes|pay|account)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms|housekeeping)(\/|$)/.test(path);
+  const mine = /^\/(auth|me|class|codes|pay|account)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms|housekeeping|payments)(\/|$)/.test(path);
   if (!mine) return null;
   if (!on) return reply({ error: 'Not found' }, 404);
   if (path === '/pay/webhook' && request.method === 'POST') return stripeWebhook(request, env, reply);
@@ -914,6 +914,18 @@ async function adminAccountsRoute(request, env, path, reply, now) {
     if (!user) return reply({ error: 'Not found' }, 404);
     await deleteAccount(KV, user, 'delete', user.email);
     return reply({ ok: true });   // their sessions stop working because the account is gone; trialused stays
+  }
+  // Payments (newest first): paid, refunded, or needing attention (no account, or no term dates for a semester pass)
+  if (path === '/admin/payments' && request.method === 'GET') {
+    const list = [];
+    for (const k of await listAll(KV, 'paid:')) {
+      const p = await KV.get(k.name, 'json'); if (!p) continue;
+      const u = p.uid ? await getUser(KV, p.uid) : null;
+      list.push({ session: k.name.slice(5), email: (u && u.email) || p.email || '', pass: p.kind || '', amount: p.amount || 0, currency: p.currency || 'aud', at: p.at || 0,
+        status: p.problem ? 'attention' : p.refunded ? 'refunded' : 'paid', problem: p.problem || '', refunded: p.refunded || null });
+    }
+    list.sort((a, b) => b.at - a.at);
+    return reply({ payments: list.slice(0, 500), attention: list.filter(p => p.status === 'attention').length });
   }
   // What the unused-account clean-up would do now (POST with {act:true} to run it, as the weekly trigger does)
   if (path === '/admin/housekeeping' && (request.method === 'GET' || request.method === 'POST')) {
