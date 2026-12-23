@@ -28,6 +28,17 @@ class FakeKV {
   }
 }
 
+// A stand-in for Google: its public key, and signed notes (ID tokens) like the ones its button gives the app
+const { generateKeyPairSync, createSign } = require('crypto');
+const G = generateKeyPairSync('rsa', { modulusLength: 2048 }), G_OTHER = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const GOOGLE_ID = 'app-1.apps.googleusercontent.com';
+const googleCerts = { keys: [{ ...G.publicKey.export({ format: 'jwk' }), kid: 'k1', alg: 'RS256', use: 'sig' }] };
+function googleNote(claims = {}, { kid = 'k1', alg = 'RS256', forged = false } = {}) {
+  const now = Math.floor(Date.now() / 1000), part = o => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const text = part({ alg, kid, typ: 'JWT' }) + '.' + part({ iss: 'https://accounts.google.com', aud: GOOGLE_ID, sub: '1001', email: 'ava@gmail.com', email_verified: true, iat: now, exp: now + 3600, ...claims });
+  return text + '.' + createSign('RSA-SHA256').update(text).sign((forged ? G_OTHER : G).privateKey).toString('base64url');
+}
+
 // A fresh Worker world: storage, settings, and a record of emails sent and AI requests made
 function world(settings = {}) {
   const w = { env: { SESSIONS: new FakeKV(), ADMIN_KEY: 'correct-horse-battery', ANTHROPIC_API_KEY: 'sk-test', ...settings }, emails: [], ai: [] };
@@ -36,6 +47,7 @@ function world(settings = {}) {
       w.emails.push(JSON.parse(init.body));
       return new Response('{"id":"e1"}', { status: 200 });
     }
+    if (String(url) === 'https://www.googleapis.com/oauth2/v3/certs') return new Response(JSON.stringify(googleCerts), { status: 200 });
     w.ai.push(JSON.parse(init.body));
     return new Response(JSON.stringify({ content: [{ type: 'text', text: 'ok' }], usage: { input_tokens: 100, output_tokens: 50 } }), { status: 200 });
   };
@@ -58,4 +70,4 @@ function world(settings = {}) {
 }
 const cls = n => ({ students: Array.from({ length: n }, (_, i) => ({ name: 'S' + i })) });
 
-module.exports = { loadWorker, FakeKV, world, cls };
+module.exports = { loadWorker, FakeKV, world, cls, googleNote, GOOGLE_ID };

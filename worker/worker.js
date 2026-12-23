@@ -26,9 +26,12 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
+// Version 2026-12-24 (app v3.22.26): Sign in with Google, off until ACCOUNTS = "on" and GOOGLE_CLIENT_ID is set.
+// - POST /auth/google takes the signed note Google gives the app, checks it, and signs that teacher in or makes their account.
+//   New stored key: google:<Google's id for the person> → account id. Accounts gain an optional `google` field. Nothing else changes.
 
-const WORKER_VERSION = '2026-12-23';
-const WORKER_FEATURES = ['summary', 'pin-reset', 'pause', 'backup', 'notice', 'errors', 'feedback-replies', 'audit'];
+const WORKER_VERSION = '2026-12-24';
+const WORKER_FEATURES = ['summary', 'pin-reset', 'pause', 'backup', 'notice', 'errors', 'feedback-replies', 'audit', 'google'];
 const ALLOWED_ORIGIN = 'https://jasefreters.github.io';
 
 const CORS = {
@@ -250,6 +253,8 @@ function nextMonthStart() {
 //   RESEND_API_KEY  (secret) sends sign-up codes and reset links; without it sign-up says email isn't set up
 //   EMAIL_FROM      e.g. "Complete Comments <hello@completecomments.com.au>"
 //   APP_URL         the app's address, for reset links
+//   GOOGLE_CLIENT_ID  the app's client ID from Google Cloud (ends .apps.googleusercontent.com). Not a secret. Without it
+//                   the app shows no Google button. The matching client secret is not needed anywhere.
 //   LEGACY_UNTIL    last day of username + PIN sign-in, default 2027-03-31
 
 // Password scrambling rounds. Kept low so sign-in fits the free plan's 10 ms of computer time a request.
@@ -375,6 +380,47 @@ async function moveLegacy(KV, legacyToken, user) {
   return moved;
 }
 
+// ── Sign in with Google (2026-12-24) ──
+// Google hands the app a signed note (an ID token). Checked here as Google asks: its signature against Google's public
+// keys, that it was made for this app, by Google, and hasn't expired. A note older than 10 minutes is refused too.
+let googleKeys = null, googleKeysAt = 0;
+async function googleKey(kid) {
+  const find = () => (googleKeys || []).find(k => k.kid === kid);
+  // Kept for an hour. An unknown key means Google has changed them, so look again, but not more than once a minute.
+  const age = Date.now() - googleKeysAt;
+  if (age > 3600000 || (!find() && age > 60000)) {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+    if (!r.ok) throw new Error('Google keys ' + r.status);
+    googleKeys = (await r.json()).keys; googleKeysAt = Date.now();
+  }
+  return find();
+}
+const unb64url = s => unb64(s.replace(/-/g, '+').replace(/_/g, '/'));
+// The person in the note, or null if the note isn't good. Throws if Google's keys can't be fetched.
+async function googlePerson(idToken, clientId) {
+  let head, claims, sig, signed;
+  try {
+    const parts = String(idToken || '').split('.');
+    if (parts.length !== 3 || idToken.length > 8192) return null;
+    head = JSON.parse(new TextDecoder().decode(unb64url(parts[0])));
+    claims = JSON.parse(new TextDecoder().decode(unb64url(parts[1])));
+    sig = unb64url(parts[2]); signed = enc.encode(parts[0] + '.' + parts[1]);
+  } catch { return null; }
+  if (!head || !claims || head.alg !== 'RS256') return null;
+  const now = Date.now() / 1000;
+  if (claims.aud !== clientId || !['accounts.google.com', 'https://accounts.google.com'].includes(claims.iss)) return null;
+  if (!(claims.exp > now) || !(claims.iat > now - 600) || !(claims.iat < now + 300)) return null;
+  if (typeof claims.sub !== 'string' || !/^\d{1,64}$/.test(claims.sub)) return null;
+  const jwk = await googleKey(head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e }, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['verify']);
+  if (!(await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sig, signed))) return null;
+  const email = normEmail(claims.email);
+  // Google only vouches for who owns an address today when it runs the mailbox: Gmail, or a school or work Google account (hd)
+  const owns = claims.email_verified === true && okEmail(email) && (email.endsWith('@gmail.com') || !!claims.hd);
+  return { sub: claims.sub, email, owns };
+}
+
 async function sendEmail(env, to, subject, text) {
   if (!env.RESEND_API_KEY || !env.EMAIL_FROM) return false;
   try {
@@ -399,7 +445,7 @@ async function sendReset(env, KV, user) {
 async function accountsRoute(request, env, path, reply) {
   const KV = env.SESSIONS;
   const on = env.ACCOUNTS === 'on';
-  if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS });
+  if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, google: (on && env.GOOGLE_CLIENT_ID) || '' });
   const mine = /^\/(auth|me|class|codes)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms)(\/|$)/.test(path);
   if (!mine) return null;
   if (!on) return reply({ error: 'Not found' }, 404);
@@ -477,6 +523,39 @@ async function accountsRoute(request, env, path, reply) {
     if (user.pw.rounds < PW_ROUNDS) user.pw = await pwMake(String(b.password));   // stronger scrambling, now it's allowed
     user.lastSeen = now; await putUser(KV, user);
     return reply({ ok: true, token: await newSession(KV, user, b.device), access: accessOf(user, now) });
+  }
+
+  // ── sign in with Google: the same account by Google id, then by email; otherwise a new account and its trial ──
+  if (path === '/auth/google' && request.method === 'POST') {
+    if (!env.GOOGLE_CLIENT_ID) return reply({ error: 'Sign in with Google isn\'t set up. Use your email and password.' }, 503);
+    const b = await body();
+    const rl = 'rl:google:' + ipKey;
+    if (parseInt((await KV.get(rl)) || '0', 10) >= 30) return reply({ error: 'Too many attempts. Wait an hour and try again.' }, 429);
+    let g;
+    try { g = await googlePerson(b.credential, env.GOOGLE_CLIENT_ID); }
+    catch { return reply({ error: 'Google couldn\'t be reached. Try again, or use your email and password.' }, 502); }
+    if (!g) { await bump(KV, rl, 3600); return reply({ error: 'Google sign-in didn\'t work. Try again.' }, 401); }
+    const gKey = 'google:' + g.sub;
+    let user = await getUser(KV, await KV.get(gKey));
+    let isNew = false, hadTrial = false;
+    if (!user) {
+      if (!g.owns) return reply({ error: 'Google can\'t confirm that email address is yours. Use your email and a password instead.' }, 403);
+      user = await getUser(KV, await KV.get('email:' + g.email));
+      // A school can give an old address to someone new. A different Google account never opens the first one's classes.
+      if (user && user.google && user.google !== g.sub) return reply({ error: 'That email\'s account belongs to a different Google account. Sign in with your email and password.' }, 409);
+      if (!user) {
+        isNew = true;
+        const trialKey = 'trialused:' + await sha(g.email);
+        hadTrial = !!(await KV.get(trialKey));
+        user = { id: randomHex(16), email: g.email, verified: true, pw: null, created: now, plan: 'trial', until: hadTrial ? now - 1 : now + TRIAL_DAYS * DAY_MS };
+        await KV.put('email:' + g.email, user.id);
+        if (!hadTrial) await KV.put(trialKey, '1');
+      }
+      user.google = g.sub;
+      await KV.put(gKey, user.id);
+    }
+    user.lastSeen = now; await putUser(KV, user);
+    return reply({ ok: true, token: await newSession(KV, user, b.device), email: user.email, access: accessOf(user, now), isNew, hadTrial });
   }
 
   if (path === '/auth/forgot' && request.method === 'POST') {
@@ -649,6 +728,7 @@ async function adminAccountsRoute(request, env, path, reply, now) {
     if (!user) return reply({ error: 'Not found' }, 404);
     for (const k of await listAll(KV, 'class:' + user.id + ':')) await KV.delete(k.name);
     await KV.delete('email:' + user.email);
+    if (user.google) await KV.delete('google:' + user.google);
     await KV.delete('user:' + user.id);
     await audit(KV, 'delete', user.email, '');
     return reply({ ok: true });   // their sessions stop working because the account is gone; trialused stays

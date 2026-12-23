@@ -29,13 +29,13 @@ async function fakeWorker(page, routes) {
   }, routes);
 }
 const LIST = {
-  total: 3, teachers: 2, aiLimitUsd: 2, worker: '2026-12-01', accounts: [
+  total: 3, teachers: 2, aiLimitUsd: 2, worker: '2026-12-24', accounts: [
     { id: 'a'.repeat(32), acct: '1'.repeat(32), user: 'jason', year: 2026, username: 'jason', lastSaved: '2026-11-30T08:44:00Z', students: 24, aiUsd: 0.4, appVersion: 'v99.0.0', progress: { sem: 2, n: 24, g: 18, e: 10, m: 12 }, paused: false },
     { id: 'b'.repeat(32), acct: '1'.repeat(32), user: 'jason', year: 2027, username: 'jason (2027)', lastSaved: '2026-11-29T08:44:00Z', students: 1, aiUsd: 0.4, appVersion: 'v3.21.0', progress: { sem: 1, n: 1, g: 0, e: 0, m: 0 }, paused: false },
     { id: 'c'.repeat(32), acct: '2'.repeat(32), user: 'brad', year: 2026, username: 'brad', lastSaved: '2026-11-17T11:07:00Z', students: 29, aiUsd: 0, appVersion: 'v3.19.0', progress: null, paused: true },
   ]
 };
-const BASE = { 'GET /admin/accounts': [200, LIST], 'GET /version': [200, { worker: '2026-12-01' }], 'GET /admin/feedback': [200, { items: [] }], 'GET /admin/errors': [200, { items: [] }] };
+const BASE = { 'GET /admin/accounts': [200, LIST], 'GET /version': [200, { worker: '2026-12-24' }], 'GET /admin/feedback': [200, { items: [] }], 'GET /admin/errors': [200, { items: [] }] };
 
 test('each teacher shows the app version, progress and a paused pill; an old version is marked', async () => {
   const page = await openApp();
