@@ -139,7 +139,7 @@ test('a class can be downloaded and restored; the replaced copy is kept 30 days;
 });
 
 test('email accounts: pause stops /class, restore gives a new version, the list has version and progress', async () => {
-  const w = world({ ACCOUNTS: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'CC <a@b.c>' });
+  const w = world({ ACCOUNTS: 'on', PRICES: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'CC <a@b.c>' });
   await w.call('POST', '/auth/signup', { body: { email: 'kim@school.nsw.edu.au', password: 'a long pass phrase' } });
   const v = await w.call('POST', '/auth/verify', { body: { email: 'kim@school.nsw.edu.au', code: w.codeFor('kim@school.nsw.edu.au') } });
   const tok = v.json.token;

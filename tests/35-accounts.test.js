@@ -5,7 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const { world, cls } = require('./worker-harness');
 
-const ON = { ACCOUNTS: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Complete Comments <hello@example.com>', APP_URL: 'https://app.example/' };
+const ON = { ACCOUNTS: 'on', PRICES: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Complete Comments <hello@example.com>', APP_URL: 'https://app.example/' };
 const DAY = 86400000;
 
 async function signup(w, email = 'ava@school.edu.au', password = 'blue-kangaroo-7', opts = {}) {

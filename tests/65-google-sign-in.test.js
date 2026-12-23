@@ -6,7 +6,7 @@ const { browser, closeBrowser, APP } = require('./helpers');
 const { world, loadWorker, cls, googleNote, GOOGLE_ID } = require('./worker-harness');
 after(closeBrowser);
 
-const ON = { ACCOUNTS: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Complete Comments <hello@example.com>', GOOGLE_CLIENT_ID: GOOGLE_ID };
+const ON = { ACCOUNTS: 'on', PRICES: 'on', RESEND_API_KEY: 're_test', EMAIL_FROM: 'Complete Comments <hello@example.com>', GOOGLE_CLIENT_ID: GOOGLE_ID };
 const google = (w, claims, opts, more) => w.call('POST', '/auth/google', { body: { credential: googleNote(claims, opts), device: 'iPad' }, ...more });
 const users = w => [...w.env.SESSIONS.m.entries()].filter(([k]) => k.startsWith('user:')).map(([, e]) => JSON.parse(e.v));
 async function signup(w, email, password) {
@@ -152,5 +152,43 @@ test('the app: no button when it isn\'t set up or a school blocks Google, and em
 test('the app: ?account=1 opens the sign-in form (the home page\'s sign-up button uses it)', async () => {
   const page = await open(world(ON), { note: googleNote(), query: '?account=1' });
   await until(page, () => _kbVisible(document.getElementById('lpEmail')));
+  await page.context().close();
+});
+
+// ── the free launch (v3.22.27): PRICES off, email not set up ──
+const FREE = { ACCOUNTS: 'on', GOOGLE_CLIENT_ID: GOOGLE_ID, LEGACY_UNTIL: '2027-06-30' };
+test('free launch: only Google is offered, and no trial, price or pass words appear before or after signing in', async () => {
+  const w = world(FREE), page = await open(w, { note: googleNote() });
+  await page.evaluate(() => toggleSettings('account'));
+  await until(page, () => !!document.querySelector('#lpGoogle button'));
+  let t = await page.textContent('#lpAccount');
+  assert.ok(!(await page.$('#lpEmail')), 'no email form until email is set up');
+  assert.match(t, /free to use while we launch/);
+  assert.ok(!/trial|pass\b|A\$/i.test(t), t);
+  await page.click('#lpGoogle >> text=Continue with Google');
+  await until(page, () => /Free to use/.test(document.getElementById('lpAccount').textContent) && /Your account is ready/.test(document.getElementById('lpAccount').textContent));
+  t = await page.textContent('#lpAccount');
+  assert.ok(!/trial|Choose a pass|A\$/i.test(t), t);
+  assert.deepStrictEqual(page.errors, []);
+  await page.context().close();
+});
+
+test('free launch: a PIN teacher is told their PIN still works, with the PIN end date from the Worker, and gets one note a week', async () => {
+  const w = world({ ...FREE, ACCOUNTS: 'off' });
+  await w.call('PUT', '/session', { token: 'jason:4821', body: { ...cls(3), savedAt: '2026-11-20T00:00:00.000Z' } });
+  w.env.ACCOUNTS = 'on';
+  const pin = () => { localStorage.setItem('rcb_cloud_user', JSON.stringify('jason')); localStorage.setItem('rcb_cloud_pin', JSON.stringify('4821')); };
+  const page = await open(w, { note: googleNote(), init: pin });
+  await until(page, () => students.length === 3);
+  await until(page, () => /sign in with Google\. Your PIN still works/.test(document.body.textContent));
+  await page.evaluate(() => { _lpView = 'signin'; toggleSettings('account'); });
+  const t = await page.textContent('#lpAccount');
+  assert.match(t, /Your PIN still works/); assert.match(t, /30 June 2027/);
+  assert.ok(!/Add your email and a password/.test(t));
+  await page.reload();
+  await page.waitForFunction(() => typeof _stateLoaded !== 'undefined' && _stateLoaded && acctLive(), null, { timeout: 15000 });
+  await new Promise(r => setTimeout(r, 500));
+  assert.ok(!/sign in with Google\. Your PIN still works/.test(await page.evaluate(() => (document.querySelector('.toast, #toast') || {}).textContent || '')), 'not again the same week');
+  assert.deepStrictEqual(page.errors, []);
   await page.context().close();
 });

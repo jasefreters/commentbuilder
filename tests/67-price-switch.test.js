@@ -35,8 +35,8 @@ test('accounts off, or the Worker out of reach: nothing changes', async () => {
   }
 });
 
-test('accounts on: prices and the trial show, no "Free to use" or "Free forever", and sign-up opens the app', async () => {
-  const page = await open({ accounts: true }), r = await seen(page);
+test('accounts and prices on: prices and the trial show, no "Free to use" or "Free forever", and sign-up opens the app', async () => {
+  const page = await open({ accounts: true, prices: true }), r = await seen(page);
   assert.ok(r.prices);
   assert.match(r.text, /A\$29/); assert.match(r.text, /A\$49/); assert.match(r.text, /Start free trial/);
   assert.ok(!/Free to use|Free forever|Create (a )?free account/i.test(r.text));
@@ -48,9 +48,35 @@ test('accounts on: prices and the trial show, no "Free to use" or "Free forever"
   await page.waitForURL(/report-comment-builder\.html\?account=1$/);
   assert.deepStrictEqual(page.errors, []);
   await page.context().close();
-  const demo = await open({ accounts: true }, '#signup');   // the demo's sign-up link
+  const demo = await open({ accounts: true, prices: true }, '#signup');   // the demo's sign-up link
   await demo.waitForURL(/\?account=1$/);
   await demo.context().close();
+});
+
+test('free launch (accounts on, prices off): "Free to use" stays, no prices or GST, sign-up and sign-in go to the app', async () => {
+  const page = await open({ accounts: true, prices: false, gst: true, abn: '12 345 678 901' }), r = await seen(page);
+  assert.strictEqual(r.prices, false);
+  assert.match(r.text, /Free to use/); assert.match(r.text, /Create free account/);
+  assert.ok(!/A\$|GST|ABN|trial/i.test(r.text));
+  assert.match(r.desc, /Free to use\.$/);
+  await page.evaluate(() => openLogin());
+  assert.ok(await page.isVisible('#loginModal >> text=Sign in here'));
+  await page.evaluate(() => closeModal('loginModal'));
+  await page.click('.hero-cta .btn-primary');
+  await page.waitForURL(/\?account=1$/);
+  assert.deepStrictEqual(page.errors, []);
+  await page.context().close();
+});
+
+test('prices on: GST wording and the ABN follow the Worker settings', async () => {
+  let page = await open({ accounts: true, prices: true, gst: false, abn: '' });
+  let t = await page.evaluate(() => document.body.innerText);
+  assert.ok(!/GST|ABN/.test(t)); assert.match(t, /Prices in Australian dollars\./);
+  await page.context().close();
+  page = await open({ accounts: true, prices: true, gst: true, abn: '12 345 678 901' });
+  t = await page.evaluate(() => document.body.innerText);
+  assert.match(t, /Australian dollars, GST included\./); assert.match(t, /ABN 12 345 678 901/);
+  await page.context().close();
 });
 
 test('a shared link shows the name, a line about it and the picture', () => {

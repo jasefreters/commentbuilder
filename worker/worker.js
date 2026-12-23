@@ -26,6 +26,8 @@
 // Version 2026-12-23: sign-in hardening, no change to how classes are stored.
 // - A wrong username + PIN now counts towards the sign-in limits on every route that takes one (AI, saving, deleting
 //   and linking an account), not only on loading a class. Before this, those routes could be used to try PINs without limit.
+// Version 2026-12-25 (app v3.22.27): PRICES setting. Off = free launch: no trial clock, no prices; a teacher who joins
+// during it gets the 7-day trial from the first time they come back after PRICES goes on.
 // Version 2026-12-24 (app v3.22.26): Sign in with Google, off until ACCOUNTS = "on" and GOOGLE_CLIENT_ID is set.
 // - POST /auth/google takes the signed note Google gives the app, checks it, and signs that teacher in or makes their account.
 //   New stored key: google:<Google's id for the person> → account id. Accounts gain an optional `google` field. Nothing else changes.
@@ -256,6 +258,10 @@ function nextMonthStart() {
 //   GOOGLE_CLIENT_ID  the app's client ID from Google Cloud (ends .apps.googleusercontent.com). Not a secret. Without it
 //                   the app shows no Google button. The matching client secret is not needed anywhere.
 //   LEGACY_UNTIL    last day of username + PIN sign-in, default 2027-03-31
+//   PRICES          "on" when charging starts. Off = free launch: no prices, trial or pass messages, and new accounts'
+//                   7-day trial waits until PRICES is on. Plan: claude/pricing-launch-plan.md
+//   GST             "registered" to show "GST included" beside prices (only if registered for GST)
+//   ABN             shown in the site footer once PRICES is on
 
 // Password scrambling rounds. Kept low so sign-in fits the free plan's 10 ms of computer time a request.
 // Raise this (to 100,000, the most Workers allows) once on Workers Paid: each password records its own rounds,
@@ -306,6 +312,7 @@ function semesterEnd(now, terms) {
 function accessOf(user, now) {
   if (!user) return { state: 'none' };
   if (user.plan === 'lifetime') return { state: 'paid', plan: 'lifetime' };
+  if (user.launch) return { state: 'free', plan: 'free' };   // joined during the free launch; the trial waits for PRICES
   if (user.until && user.until > now) {
     return user.plan === 'trial'
       ? { state: 'trial', plan: 'trial', until: user.until, daysLeft: Math.max(1, Math.ceil((user.until - now) / DAY_MS)) }
@@ -315,7 +322,8 @@ function accessOf(user, now) {
 }
 function grant(user, kind, days, now, terms) {
   if (user.plan === 'lifetime') return { ok: true, user };
-  if (kind === 'lifetime') return { ok: true, user: { ...user, plan: 'lifetime', until: null } };
+  if (kind === 'lifetime') return { ok: true, user: { ...user, plan: 'lifetime', until: null, launch: undefined } };
+  if (user.launch) user = { ...user, launch: undefined, until: null };
   const from = Math.max(now, user.until || 0);
   let until;
   if (kind === 'semester') { until = semesterEnd(now, terms); if (!until) return { ok: false, msg: 'Term dates for that semester are not set yet.' }; }
@@ -324,6 +332,11 @@ function grant(user, kind, days, now, terms) {
   if (user.until && user.until > until) until = user.until;
   const paidNow = accessOf(user, now).state === 'paid';
   return { ok: true, user: { ...user, plan: kind === 'trial' ? (paidNow ? user.plan : 'trial') : kind, until } };
+}
+// A new account's plan: the 7-day trial, or (free launch, PRICES off) no clock yet
+function newPlan(env, now, hadTrial) {
+  if (env.PRICES !== 'on') return { plan: 'trial', until: null, launch: hadTrial ? 'hadTrial' : 'yes' };
+  return { plan: 'trial', until: hadTrial ? now - 1 : now + TRIAL_DAYS * DAY_MS };
 }
 function codeNorm(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 async function termsOf(KV) { return { ...TERMS_DEFAULT, ...((await KV.get('config:terms', 'json')) || {}) }; }
@@ -339,7 +352,7 @@ async function newSession(KV, user, device) {
 }
 // The signed-in account for a request (Authorization: Bearer <token>), or null. Keeps a used session alive for
 // another 60 days, writing at most once a day.
-async function sessionUser(KV, request) {
+async function sessionUser(KV, request, env) {
   const m = /^Bearer ([0-9a-f]{64})$/.exec(request.headers.get('Authorization') || '');
   if (!m) return null;
   const key = 'sess:' + await sha(m[1]);
@@ -347,6 +360,12 @@ async function sessionUser(KV, request) {
   if (!s) return null;
   const user = await getUser(KV, s.uid);
   if (!user || (user.authEpoch && s.at < user.authEpoch)) return null;   // a password reset ends older sessions
+  // Joined during the free launch: the trial starts the first time they come back after PRICES goes on
+  if (user.launch && user.plan !== 'lifetime' && env && env.PRICES === 'on') {
+    const now = Date.now();
+    Object.assign(user, { launch: undefined, plan: 'trial', until: user.launch === 'hadTrial' ? now - 1 : now + TRIAL_DAYS * DAY_MS });
+    await putUser(KV, user);
+  }
   if (Date.now() - (s.seen || 0) > DAY_MS) {
     s.seen = Date.now();
     await KV.put(key, JSON.stringify(s), { expirationTtl: SESSION_DAYS * 86400 });
@@ -445,7 +464,7 @@ async function sendReset(env, KV, user) {
 async function accountsRoute(request, env, path, reply) {
   const KV = env.SESSIONS;
   const on = env.ACCOUNTS === 'on';
-  if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, google: (on && env.GOOGLE_CLIENT_ID) || '' });
+  if (path === '/auth/config') return reply({ accounts: on, email: !!(env.RESEND_API_KEY && env.EMAIL_FROM), enforce: env.ENFORCE_ACCESS === 'on', trialDays: TRIAL_DAYS, prices: env.PRICES === 'on', legacyUntil: env.LEGACY_UNTIL || '2027-03-31', gst: env.PRICES === 'on' && env.GST === 'registered', abn: (env.PRICES === 'on' && env.ABN) || '', google: (on && env.GOOGLE_CLIENT_ID) || '' });
   const mine = /^\/(auth|me|class|codes)(\/|$)/.test(path) || /^\/admin\/(users|codes|terms)(\/|$)/.test(path);
   if (!mine) return null;
   if (!on) return reply({ error: 'Not found' }, 404);
@@ -495,7 +514,7 @@ async function accountsRoute(request, env, path, reply) {
     if (await KV.get('email:' + email)) { await KV.delete('verify:' + email); return reply({ error: 'That email already has an account. Sign in instead.' }, 409); }
     const trialKey = 'trialused:' + await sha(email);
     const hadTrial = !!(await KV.get(trialKey));
-    let user = { id: randomHex(16), email, verified: true, pw: v.pw, created: now, lastSeen: now, plan: 'trial', until: hadTrial ? now - 1 : now + TRIAL_DAYS * DAY_MS };
+    let user = { id: randomHex(16), email, verified: true, pw: v.pw, created: now, lastSeen: now, ...newPlan(env, now, hadTrial) };
     await KV.put('email:' + email, user.id);
     if (!hadTrial) await KV.put(trialKey, '1');
     if (v.legacy) {
@@ -547,7 +566,7 @@ async function accountsRoute(request, env, path, reply) {
         isNew = true;
         const trialKey = 'trialused:' + await sha(g.email);
         hadTrial = !!(await KV.get(trialKey));
-        user = { id: randomHex(16), email: g.email, verified: true, pw: null, created: now, plan: 'trial', until: hadTrial ? now - 1 : now + TRIAL_DAYS * DAY_MS };
+        user = { id: randomHex(16), email: g.email, verified: true, pw: null, created: now, ...newPlan(env, now, hadTrial) };
         await KV.put('email:' + g.email, user.id);
         if (!hadTrial) await KV.put(trialKey, '1');
       }
@@ -589,7 +608,7 @@ async function accountsRoute(request, env, path, reply) {
     if (denied) return denied;
     return adminAccountsRoute(request, env, path, reply, now);
   }
-  const who = await sessionUser(KV, request);
+  const who = await sessionUser(KV, request, env);
   if (!who) return reply({ error: 'Sign in again.', signin: true }, 401);
   let user = who.user;
 
@@ -1232,7 +1251,7 @@ export default {
       // An email account (Bearer session, when accounts are on) or a username + PIN account
       let aiWho = null;
       if (env.ACCOUNTS === 'on' && /^Bearer /.test(request.headers.get('Authorization') || '')) {
-        const s = await sessionUser(env.SESSIONS, request);
+        const s = await sessionUser(env.SESSIONS, request, env);
         if (!s) return aiError('sign_in_required', 'Sign in again to use the AI features.', 401);
         if (s.user.paused) return aiError('paused', PAUSED_MSG, 423);
         if (env.ENFORCE_ACCESS === 'on' && accessOf(s.user, Date.now()).state === 'ended') return aiError('access_ended', 'Your trial or pass has ended.', 402);
