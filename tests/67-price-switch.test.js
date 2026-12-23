@@ -58,6 +58,7 @@ test('free launch (accounts on, prices off): "Free to use" stays, no prices or G
   assert.strictEqual(r.prices, false);
   assert.match(r.text, /Free to use/); assert.match(r.text, /Create free account/);
   assert.ok(!/A\$|GST|ABN|trial/i.test(r.text));
+  assert.ok(!(await page.isVisible('footer >> text=Terms of sale')), 'no terms of sale while it is free');
   assert.match(r.desc, /Free to use\.$/);
   await page.evaluate(() => openLogin());
   assert.ok(await page.isVisible('#loginModal >> text=Sign in here'));
@@ -76,6 +77,7 @@ test('prices on: GST wording and the ABN follow the Worker settings', async () =
   page = await open({ accounts: true, prices: true, gst: true, abn: '12 345 678 901' });
   t = await page.evaluate(() => document.body.innerText);
   assert.match(t, /Australian dollars, GST included\./); assert.match(t, /ABN 12 345 678 901/);
+  assert.ok(await page.isVisible('footer >> text=Terms of sale'));
   await page.context().close();
 });
 
@@ -85,4 +87,11 @@ test('a shared link shows the name, a line about it and the picture', () => {
   assert.ok(!/free/i.test(og('title') + og('description')));
   const png = fs.readFileSync(path.join(__dirname, '..', og('image').split('/commentbuilder/')[1]));
   assert.deepStrictEqual([String(png.readUInt32BE(16)), String(png.readUInt32BE(20))], [og('image:width'), og('image:height')]);
+});
+
+test('the draft terms of sale: not indexed, keeps consumer law rights, no card stored, no change-of-mind refunds', () => {
+  const t = fs.readFileSync(path.join(__dirname, '..', 'terms.html'), 'utf8');
+  assert.match(t, /<meta name="robots" content="noindex/);
+  assert.match(t, /Australian Consumer Law/); assert.match(t, /never store your card/); assert.match(t, /don’t give refunds for a change of mind/); assert.ok(!/14 days/.test(t));
+  assert.match(t, /A\$29/); assert.match(t, /A\$49/);
 });
