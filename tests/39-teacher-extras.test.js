@@ -253,8 +253,10 @@ test('a paused account: one message, the work stays, no repeated saves; a reset 
     let seen = [];
     const toastEl = document.getElementById('toast');
     new MutationObserver(() => { const t = toastEl.innerText; if (t && seen[seen.length - 1] !== t) seen.push(t); }).observe(toastEl, { childList: true, characterData: true, subtree: true });
+    // The message arrives a moment after the save ends, and later still on a slow computer: wait for it, not for a set time.
+    const until = async re => { for (let i = 0; i < 100 && !seen.some(t => re.test(t)); i++) await new Promise(res => setTimeout(res, 50)); };
     await cloudSave(true);
-    await new Promise(res => setTimeout(res, 50));
+    await until(/paused by your school admin/);
     const t1 = seen.join(' | ') || toastEl.innerText;
     const n1 = sessionCalls();
     await cloudSave(false); await cloudSave(false);
@@ -265,7 +267,7 @@ test('a paused account: one message, the work stays, no repeated saves; a reset 
     seen = [];
     window.__routes['PUT /session'] = [410, { error: 'Your PIN was changed by your school admin. Sign in with the new PIN they gave you.', pinReset: true }];
     await cloudSave(true);
-    await new Promise(res => setTimeout(res, 50));
+    await until(/Your PIN was changed/);
     return { t1, n1, n2, kept, t2: seen.join(' | ') || toastEl.innerText, token: getCloudToken() };
   });
   assert.match(r.t1, /paused by your school admin/);

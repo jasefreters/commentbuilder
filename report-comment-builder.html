@@ -13734,13 +13734,28 @@ function _pcToastMsg(r) {
   if (r.fromSet) bits.push(r.fromSet + ' to ' + r.toSet);
   return 'Changed ' + bits.join(' and ') + '.' + (r.unsure ? ' ' + (r.unsure === 1 ? 'One "her" is' : r.unsure + ' "her"s are') + ' underlined for you to choose.' : '');
 }
-function showToastAction(msg, label, fn, ms) {
+// v3.22.35: `stillTrue` marks an important account message (paused, PIN changed, signed out). A short message can cover it for a
+// moment, then it comes back for its remaining time (at least 5 seconds), unless its button was pressed or stillTrue() says no.
+let _toastKept = null;
+function _toastEnds(ms) {   // one timer for every message, so an earlier message cannot hide a later one
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => {
+    document.getElementById('toast').classList.remove('show', 'act');
+    const k = _toastKept; if (!k) return;
+    _toastKept = null;
+    if (!k.showing && k.stillTrue()) showToastAction(k.msg, k.label, k.fn, Math.max(5000, k.until - Date.now()), k.stillTrue);
+  }, ms);
+}
+function showToastAction(msg, label, fn, ms, stillTrue) {
   const t = document.getElementById('toast'); if (!t) return;
+  ms = ms || 9000;
+  if (stillTrue) _toastKept = { msg, label, fn, stillTrue, until: Date.now() + ms, showing: true };
+  else if (_toastKept) _toastKept.showing = false;
   t.textContent = msg + ' ';
   const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-btn'; b.textContent = label;
-  b.addEventListener('click', () => { t.classList.remove('show', 'act'); fn(); });
+  b.addEventListener('click', () => { if (stillTrue) _toastKept = null; t.classList.remove('show', 'act'); fn(); });
   t.appendChild(b); t.classList.add('show', 'act');
-  clearTimeout(showToastAction._t); showToastAction._t = setTimeout(() => t.classList.remove('show', 'act'), ms || 9000);
+  _toastEnds(ms);
 }
 function _pasteConvert(e, stu) {
   const cd = e && (e.clipboardData || window.clipboardData); if (!cd) return;
@@ -14753,8 +14768,9 @@ function exportAll() {
 
 function showToast(msg) {
   const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 2200);
+  if (_toastKept) _toastKept.showing = false;
+  t.textContent = msg; t.classList.remove('act'); t.classList.add('show');
+  _toastEnds(2200);
 }
 
 // ── LIVE INPUT ────────────────────────────────────────────────────
@@ -15623,7 +15639,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.34';
+const APP_VERSION = 'v3.22.35';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17464,7 +17480,7 @@ async function _cloudFetch(method, body, y) {
   if (res.status === 410) {   // moved to email sign-in, or username + PIN has ended
     let d = {}; try { d = await res.clone().json(); } catch (e) {}
     setCloudUser(''); setCloudPin(''); updateCloudStatus();
-    showToastAction(d.error || 'Sign in with your email instead.', 'Sign in', () => toggleSettings('account'), 20000);
+    showToastAction(d.error || 'Sign in with your email instead.', 'Sign in', () => toggleSettings('account'), 20000, () => !_legacyOrAcct());
   }
   return res;
 }
@@ -17477,12 +17493,12 @@ async function _cloudPausedNow(res) {
   if (_cloudPaused) return;
   _cloudPaused = true;
   let d = {}; try { d = await res.clone().json(); } catch (e) {}
-  showToastAction(d.error || 'Your account is paused by your school admin. Your work is still saved on this device.', 'OK', () => {}, 20000);
+  showToastAction(d.error || 'Your account is paused by your school admin. Your work is still saved on this device.', 'OK', () => {}, 20000, () => _cloudPaused);
 }
 function acctSessionEnded() {
   try { localStorage.removeItem('rcb_acct_token'); } catch (e) {}
   _acctMe = null; updateCloudStatus(); renderLaunchPreview();
-  showToastAction('You’ve been signed out. Sign in again to keep syncing.', 'Sign in', () => toggleSettings('account'), 20000);
+  showToastAction('You’ve been signed out. Sign in again to keep syncing.', 'Sign in', () => toggleSettings('account'), 20000, () => !_legacyOrAcct());
 }
 
 // ── signing up, in and out ──
@@ -17714,6 +17730,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.35', date: '30 December 2026', items: [
+    'Important messages about your account, such as being signed out, no longer disappear when another message pops up.'
+  ]},
   { v: 'v3.22.34', date: '30 December 2026', items: [
     'Below Expectations comments now say "below year-level expectations" instead of "stage" or "grade" expectations. Comments you have already built keep their wording.'
   ]},
