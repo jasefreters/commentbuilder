@@ -15,6 +15,9 @@ async function openEditBox(page) {
   await page.waitForSelector('#synDropdown', { state: 'visible' });
   await page.click('#synTabEdit');
   await page.waitForSelector('#synEditArea');
+  // The app puts the cursor at the end of the box a moment (50 ms) after it opens. A person cannot type before that, but this test
+  // could: the cursor move undid its "select all", so the new sentence was added after the old one, now and then.
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'synEditArea');
   return { idx, before };
 }
 async function applyEdit(page, text) { await page.fill('#synEditArea', text); await page.click('.syn-rewrite-btn.apply'); }
