@@ -187,3 +187,60 @@ test('Review: Undo paste puts the sentence back, ✕ keeps the paste, and a past
   assert.ok(!none.shown);
   await page.context().close();
 });
+
+test('Undo paste keeps the paragraph break when the paste sat between two paragraphs', async () => {
+  const page = await open();
+  const r = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    switchStu(students.findIndex(s => s.name === 'Ava')); setSubject('general'); setView('build'); render();
+    const el = document.getElementById('outEditable'); el.innerText = 'Ava is a kind student.\n\nAva always tries her best.'; onDraftInput();
+    el.focus();
+    const tn = [...el.childNodes].find(n => n.nodeType === 3 && /kind student/.test(n.nodeValue)) || el.firstChild;
+    const rg = document.createRange(); rg.setStart(tn, tn.nodeValue.length); rg.collapse(true); getSelection().removeAllRanges(); getSelection().addRange(rg);
+    const text = '\n\nShe works well with Tom.';
+    const dt = new DataTransfer(); dt.setData('text/plain', text);
+    const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(ev);
+    if (!ev.defaultPrevented) document.execCommand('insertText', false, text);
+    onDraftInput(); await wait(400);
+    const mid = el.innerText;
+    return { mid, after: await press('Undo paste') };
+  });
+  assert.match(r.mid, /She works well with Tom/);
+  assert.strictEqual(r.after.draft, 'Ava is a kind student.\n\nAva always tries her best.');
+  await page.context().close();
+});
+
+test('Review: Undo paste puts back what the paste replaced and keeps words typed after it', async () => {
+  const page = await open();
+  await openEditBox(page, 'english');
+  const start = await page.evaluate(() => document.getElementById('synEditArea').value);
+  await pasteInBox(page, 'Ava works with Tom on reading tasks.');
+  const r = await page.evaluate(() => {
+    const ta = document.getElementById('synEditArea'); ta.value = ta.value + ' She reads every night.';
+    [...document.querySelectorAll('#synPasteWarn button')].find(b => b.textContent === 'Undo paste').click();
+    return ta.value;
+  });
+  assert.strictEqual(r, start + ' She reads every night.');
+  await page.context().close();
+});
+
+test('Undo paste in the draft puts back the words the paste replaced', async () => {
+  const page = await open();
+  const r = await page.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    switchStu(students.findIndex(s => s.name === 'Ava')); setSubject('general'); setView('build'); render();
+    const el = document.getElementById('outEditable'); el.innerText = 'Ava is a kind student. Ava always tries her best.'; onDraftInput();
+    el.focus();
+    const tn = el.firstChild, at = tn.nodeValue.indexOf('Ava always');
+    const rg = document.createRange(); rg.setStart(tn, at); rg.setEnd(tn, tn.nodeValue.length); getSelection().removeAllRanges(); getSelection().addRange(rg);
+    const text = 'She works well with Tom.';
+    const dt = new DataTransfer(); dt.setData('text/plain', text);
+    const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }); el.dispatchEvent(ev);
+    if (!ev.defaultPrevented) document.execCommand('insertText', false, text);
+    onDraftInput(); await wait(400);
+    return { mid: el.innerText, after: await press('Undo paste') };
+  });
+  assert.strictEqual(r.mid.trim(), 'Ava is a kind student. She works well with Tom.');
+  assert.strictEqual(r.after.draft, 'Ava is a kind student. Ava always tries her best.');
+  await page.context().close();
+});

@@ -12188,12 +12188,13 @@ document.addEventListener('keydown', e => {
 });
 function onDraftPaste(e) {
   const stu = cur(), subj = currentSubject;
-  let pasted = '';
+  let pasted = '', replaced = '';
   try { const cd = e && (e.clipboardData || window.clipboardData); pasted = cd ? String(cd.getData('text/plain') || cd.getData('text') || '') : ''; } catch (err) {}
+  try { replaced = String(getSelection().toString() || ''); } catch (err) {}   // text the paste goes over, for Undo paste
   let conv = null;
   try { if (e && flagOn('pasteConvert')) conv = _pasteConvert(e, stu); } catch (err) { /* converting is a convenience: it must never get in the way of pasting */ }
   const inserted = conv && conv.changed ? conv.text : pasted.replace(/\r\n?/g, '\n');
-  if (pasted.trim()) setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteNameWarn(stu, subj, inserted); } catch (err) { /* a warning must never get in the way of pasting */ } }, 120);
+  if (pasted.trim()) setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteNameWarn(stu, subj, inserted, replaced); } catch (err) { /* a warning must never get in the way of pasting */ } }, 120);
   if (!flagOn('pasteTick')) return;   // v3.16.22: Settings > Comments
   setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteTick(stu, subj); } catch (e) { /* ticking is a convenience: it must never get in the way of pasting */ } }, 80);
 }
@@ -12219,11 +12220,11 @@ function _pwConvert(w, stu, from) {
   const r = _convertCore(w, stu, from, fromSet);
   return (r && r.changed ? r.text : w).replace(_pwRe(from), cn(stu) || String(stu.name).trim().split(/\s+/)[0]);
 }
-function pasteNameWarn(stu, subj, inserted) {
+function pasteNameWarn(stu, subj, inserted, replaced) {
   const el = document.getElementById('outEditable'); if (!el) return [];
   const still = _pasteNames(stu, subj, inserted, el.innerText || '');
   if (!still.length) return [];
-  _pw = { stu, subj, names: still, inserted };
+  _pw = { stu, subj, names: still, inserted, replaced: replaced || '' };
   _pwShow();
   _pwMark(el, still);
   return still;
@@ -12269,12 +12270,19 @@ function _pwClose() {
   _pw = null;
 }
 function pwKeep() { _pwClose(); }
+// Takes the paste out of the text (when it replaced nothing). A paragraph break on either side of it stays a paragraph break.
+function _pwCut(t, i, w) {
+  const before = t.slice(0, i), after = t.slice(i + w.length);
+  const gap = /\n/.test((before.match(/\s*$/) || [''])[0] + (after.match(/^\s*/) || [''])[0]) ? '\n\n' : ' ';
+  const a = before.replace(/\s+$/, ''), b = after.replace(/^\s+/, '');
+  return (a && b ? a + gap + b : a + b).trim();
+}
 function pwUndo() {
   const el = document.getElementById('outEditable'); if (!el || !_pw || cur() !== _pw.stu) { _pwClose(); return; }
   _pwUnmark(el);
   const { t, i, w } = _pwFind(el);
   if (i === -1) { showToast('That paste has been edited, so it cannot be undone.'); _pwClose(); return; }
-  el.innerText = (t.slice(0, i).replace(/\s+$/, '') + ' ' + t.slice(i + w.length).replace(/^\s+/, '')).trim();
+  el.innerText = _pw.replaced.trim() ? t.slice(0, i) + _pw.replaced + t.slice(i + w.length) : _pwCut(t, i, w);
   try { onDraftInput(); } catch (err) {}
   _pwClose();
   showToast('Paste taken out.');
@@ -17417,7 +17425,7 @@ function showEditPanel() {
 }
 // v3.22.37 · Paste guard in Review's editing box: the same check as the draft. A textarea can't mark words, so the bar names them.
 function synEditPaste(e) {
-  const ta = e.target, before = ta.value, stu = cur(), subj = currentSubject;
+  const ta = e.target, stu = cur(), subj = currentSubject, replaced = ta.value.slice(ta.selectionStart, ta.selectionEnd);
   let pasted = '';
   try { const cd = e.clipboardData || window.clipboardData; pasted = cd ? String(cd.getData('text/plain') || cd.getData('text') || '') : ''; } catch (err) {}
   if (!pasted.trim()) return;
@@ -17435,7 +17443,11 @@ function synEditPaste(e) {
       if (i === -1) { showToast('That paste has been edited, so change the name in the box.'); close(); return; }
       ta.value = ta.value.slice(0, i) + _pwConvert(w, stu, names[0]) + ta.value.slice(i + w.length); close();
     });
-    btn('Undo paste', 'pw-undo', () => { ta.value = before; close(); });
+    btn('Undo paste', 'pw-undo', () => {   // swaps only the paste back for what it replaced, so anything typed since stays
+      const i = ta.value.indexOf(w);
+      if (i === -1) { showToast('That paste has been edited, so it cannot be undone.'); close(); return; }
+      ta.value = replaced.trim() ? ta.value.slice(0, i) + replaced + ta.value.slice(i + w.length) : _pwCut(ta.value, i, w); close();
+    });
     btn('✕', 'pw-x', close, 'Keep the paste as it is');
     bar.hidden = false;
   } catch (err) { /* a warning must never get in the way of pasting */ } }, 0);
