@@ -19206,12 +19206,10 @@ function loadScheme() {
 function setScheme(sc) { lsSet('rcb_scheme', sc === 'classic' ? 'classic' : 'pastel'); loadScheme(); }
 // v3.22.9: display settings, this device only
 function _setAttr(k, v) { if (v) document.documentElement.setAttribute(k, v); else document.documentElement.removeAttribute(k); }
-// v3.22.36: fonts/fonts.css declares Atkinson Hyperlegible, and the browser downloads it only once the easy-read font is used
-function _ensureEasyFont() {}
 function loadDisplay() {
   const ts = lsGet('rcb_textsize', ''), easy = lsGet('rcb_font', '') === 'easy', hc = lsGet('rcb_contrast', '') === 'high';
   _setAttr('data-textsize', /^(s|l|xl)$/.test(ts) ? ts : '');
-  _setAttr('data-font', easy ? 'easy' : ''); if (easy) _ensureEasyFont();
+  _setAttr('data-font', easy ? 'easy' : '');   // v3.22.36: fonts/fonts.css declares the easy-read font; it downloads only once used
   _setAttr('data-contrast', hc ? 'high' : '');
   const mark = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => b.setAttribute('aria-checked', b.getAttribute(attr) === val ? 'true' : 'false'));
   mark('[data-ts]', 'data-ts', /^(s|l|xl)$/.test(ts) ? ts : '');

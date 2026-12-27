@@ -56,3 +56,22 @@ for (const f of PAGES) {
     await ctx.close();
   });
 }
+
+test('names with Vietnamese and other accented letters are drawn in the hosted fonts too', async () => {
+  const b = await browser();
+  const ctx = await b.newContext();
+  await ctx.route(/^https?:\/\//, route => route.abort());
+  const page = await ctx.newPage();
+  await page.goto('file://' + path.join(ROOT, 'report-comment-builder.html'));
+  const r = await page.evaluate(async () => {
+    const out = {};
+    for (const [fam, text] of [['Public Sans', 'Nguyễn Łucja'], ['Newsreader', 'Nguyễn Łucja']]) {
+      const faces = await document.fonts.load('400 16px "' + fam + '"', text);
+      // the Vietnamese and Latin Extended faces must be among those loaded for these letters
+      out[fam] = faces.length >= 2 && faces.every(x => x.status === 'loaded');
+    }
+    return out;
+  });
+  assert.deepStrictEqual(r, { 'Public Sans': true, 'Newsreader': true });
+  await ctx.close();
+});
