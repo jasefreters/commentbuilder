@@ -19,9 +19,8 @@
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <script>try{if(JSON.parse(localStorage.getItem("rcb_scheme"))==="classic")document.documentElement.setAttribute("data-scheme","classic")}catch(e){}</script>
-<script>try{var _d=document.documentElement,_g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};var _ts=_g("rcb_textsize");if(_ts==="s"||_ts==="l"||_ts==="xl")_d.setAttribute("data-textsize",_ts);if(_g("rcb_font")==="easy"){_d.setAttribute("data-font","easy");var _l=document.createElement("link");_l.rel="stylesheet";_l.id="easyFontLink";_l.href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap";document.head.appendChild(_l)}if(_g("rcb_contrast")==="high")_d.setAttribute("data-contrast","high")}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>try{var _d=document.documentElement,_g=function(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};var _ts=_g("rcb_textsize");if(_ts==="s"||_ts==="l"||_ts==="xl")_d.setAttribute("data-textsize",_ts);if(_g("rcb_font")==="easy"){_d.setAttribute("data-font","easy")}if(_g("rcb_contrast")==="high")_d.setAttribute("data-contrast","high")}catch(e){}</script>
+<link href="fonts/fonts.css" rel="stylesheet">
 <style>
   /* v3.17.0: two colour schemes, each with a light and a dark version.
      Soft pastel is the default. Classic is chosen in Settings > Appearance (html[data-scheme="classic"]).
@@ -13870,7 +13869,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.35';
+const APP_VERSION = 'v3.22.36';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16931,12 +16930,8 @@ function loadScheme() {
 function setScheme(sc) { lsSet('rcb_scheme', sc === 'classic' ? 'classic' : 'pastel'); loadScheme(); }
 // v3.22.9: display settings, this device only
 function _setAttr(k, v) { if (v) document.documentElement.setAttribute(k, v); else document.documentElement.removeAttribute(k); }
-function _ensureEasyFont() {
-  if (document.getElementById('easyFontLink')) return;
-  const l = document.createElement('link'); l.rel = 'stylesheet'; l.id = 'easyFontLink';
-  l.href = 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap';
-  document.head.appendChild(l);
-}
+// v3.22.36: fonts/fonts.css declares Atkinson Hyperlegible, and the browser downloads it only once the easy-read font is used
+function _ensureEasyFont() {}
 function loadDisplay() {
   const ts = lsGet('rcb_textsize', ''), easy = lsGet('rcb_font', '') === 'easy', hc = lsGet('rcb_contrast', '') === 'high';
   _setAttr('data-textsize', /^(s|l|xl)$/.test(ts) ? ts : '');
