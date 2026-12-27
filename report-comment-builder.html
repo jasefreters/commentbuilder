@@ -215,6 +215,18 @@
   .pub-side .hl-key { margin: 0; }
   .pub-side .pub-side-btn { width: 100%; justify-content: center; }
   .pub-bar-gap { flex: 1; }
+  .gc-box { display: flex; flex-direction: column; gap: 8px; }
+  .gc-box[hidden] { display: none; }
+  .gc-card { background: var(--blue-bg); border: 1px solid var(--blue-border); border-radius: 12px; padding: 12px 14px; font-size: 13px; line-height: 1.45; color: var(--t0); }
+  .gc-card h3 { margin: 0 0 4px; font-size: 14px; color: var(--accent); }
+  .gc-card p { margin: 0; }
+  .gc-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .gc-acts button, .gc-alt { font: inherit; font-size: 13px; border-radius: 8px; border: 1px solid var(--accent-bd); background: var(--bg-1); color: var(--t0); padding: 6px 10px; cursor: pointer; min-height: 32px; }
+  .gc-acts button.gc-show { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+  .gc-alts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .gc-alts-h { font-weight: 700; margin-top: 8px; }
+  .gc-alt { text-align: left; font-family: var(--serif); font-size: 15px; line-height: 1.45; }
+  #pubContent span[data-gc] { background: var(--blue-bg); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .copy-split { position: relative; display: inline-flex; }
   .copy-split .copy-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
   .copy-split .copy-more { width: auto; padding-left: 10px; padding-right: 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
@@ -2052,6 +2064,7 @@
         <aside class="pub-side" id="pubSide" aria-labelledby="pubSideH">
           <h2 class="pub-side-h" id="pubSideH">Checks</h2>
           <div class="pub-checks" id="pubChecks"></div>
+          <div class="gc-box" id="gradeCheck" hidden></div>
           <div class="hl-key" id="hlKey" role="group" aria-label="Key to the highlights in this comment" hidden></div>
           <button class="btn btn-purple pub-side-btn" id="checkBtn" onclick="runCheck()">
             <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.4"/></svg>
@@ -15804,7 +15817,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.39';
+const APP_VERSION = 'v3.22.40';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17896,6 +17909,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.40', date: '27 December 2026', items: [
+    'Review checks that English and Maths comments match the grades: a sentence usually used for a grade two or more away from the student\u2019s grade is pointed out, with sentences for the right grade to swap in. Strands with no grade are skipped.'
+  ]},
   { v: 'v3.22.39', date: '27 December 2026', items: [
     'Review has a new layout: the checks for each comment sit in a column beside it, and the Previous and Next buttons name the student they go to.',
     'The arrow beside Copy in Review copies all subjects for a student at once.'
@@ -18738,7 +18754,7 @@ function runFinalCheck() {
     visibleSubjects().forEach(subj => {
       if (subjState(stu, subj) === 'none') return;
       let t = ''; try { t = commentText(stu, subj); } catch (e) {}
-      finalCheck(stu, subj, t, others).concat(fcOverlaps(subj, t), fcNoName(stu, subj, t), fcS1(stu, subj)).forEach(it => items.push(Object.assign({ stuIdx: i, uid: stu.uid || stu.name, subj, key: i + '|' + subj + '|' + it.sentence }, it)));
+      finalCheck(stu, subj, t, others).concat(fcOverlaps(subj, t), fcNoName(stu, subj, t), fcS1(stu, subj), fcGrade(stu, subj)).forEach(it => items.push(Object.assign({ stuIdx: i, uid: stu.uid || stu.name, subj, key: i + '|' + subj + '|' + it.sentence }, it)));
     });
   });
   _fc = { ran: true, items, ignored: _fc.ignored, msg: '' };
@@ -18751,7 +18767,7 @@ function renderFinalCheck() {
   const live = (_fc.ran ? _fc.items : []).concat(_ai.items).filter(x => !_fc.ignored.has(x.key));
   const nPron = live.filter(x => !x.ai && x.kinds.includes('pronoun') && x.fixed && !x.partial).length;
   const nSp = live.filter(x => !x.ai && x.kinds.length === 1 && x.kinds[0] === 'spacing' && x.fixed).length;
-  const label = { pronoun: 'Pronoun', name: 'Name', othername: 'Other student', spacing: 'Spacing', verb: 'Verb', doubled: 'Repeated word', ending: 'Full stop', overlap: 'Same idea twice', s1: 'Semester 1', noname: 'Name missing', ai: 'AI suggestion' };
+  const label = { pronoun: 'Pronoun', name: 'Name', othername: 'Other student', spacing: 'Spacing', verb: 'Verb', doubled: 'Repeated word', ending: 'Full stop', overlap: 'Same idea twice', s1: 'Semester 1', grade: 'Grade', noname: 'Name missing', ai: 'AI suggestion' };
   const subjName = { general: 'General', english: 'English', maths: 'Maths' };
   const rows = live.map(x => {
     const s = students[x.stuIdx]; if (!s) return '';
@@ -21073,7 +21089,7 @@ function _pubHtmlClean(pubEl) {
   let html;
   if (pubEl.querySelector('mark.jg-mark')) { const c = pubEl.cloneNode(true); c.querySelectorAll('mark.jg-mark').forEach(m => m.replaceWith(...m.childNodes)); html = c.innerHTML; }
   else html = pubEl.innerHTML;
-  return html.replace(/ data-th="[^"]*"/g, '').replace(/ data-s1j?="[^"]*"/g, '').replace(/ title="Semester 1: [^"]*"/g, '');   // v3.22.25: Semester 1 marks are never saved
+  return html.replace(/ data-th="[^"]*"/g, '').replace(/ data-s1j?="[^"]*"/g, '').replace(/ data-gc="[^"]*"/g, '').replace(/ title="Semester 1: [^"]*"/g, '');   // v3.22.25: Semester 1 marks are never saved
 }
 function jgFind(k) {
   const x = _jgHits[k], pub = document.getElementById('pubContent'); if (!x || !pub) return;
@@ -21094,10 +21110,110 @@ function jgFocusRow(term) {
   if (row) { row.classList.remove('jg-row-flash'); void row.offsetWidth; row.classList.add('jg-row-flash'); setTimeout(() => row.classList.remove('jg-row-flash'), 1300); }
 }
 
+// ══ v3.22.40 · Grade and comment check (Jason approved the mock-up, 27 Dec) ═══════════════════════════════════
+// English and Maths: a sentence the bank offers only for grades two or more away from the student's grade for that strand
+// (at the student's year) is flagged, either way. One grade apart is normal. A strand with no grade entered is skipped, as are
+// Introduction wording with no grade list, Below Expectations, future directions and sentences the bank doesn't hold.
+// Only the teacher's view changes: nothing is saved with the comment. "It's right, leave it" is kept on this device.
+const _GC_SKIP = new Set(['Below Expectations', 'Future Directions']);
+function _gcOffered(cat, key) {   // the grades this sentence is offered under, for cur() at its year (bank sentences only)
+  const bank = getBank()[cat]; if (!bank) return [];
+  return GRADE_ORDER.filter(g => bankSentsForGrade(bank, g).includes(key));
+}
+function _gcIgnored() { const v = lsGet('rcb_gcIgnore', []); return Array.isArray(v) ? v : []; }
+function _gcId(stu, subj, key) { return (stu.uid || stu.name || '') + '|' + currentSemester + '|' + subj + '|' + key; }
+function gradeMismatches(stu, subj) {
+  if (!stu || (subj !== 'english' && subj !== 'maths') || stu !== cur()) return [];
+  if (!yearGradingActive()) return [];
+  const sel = (subj === 'english' ? stu.engSelected : stu.mathSelected) || {}, grades = effGrades(stu, subj);
+  const text = commentText(stu, subj) || '', ign = new Set(_gcIgnored()), out = [];
+  (subj === 'english' ? ENGLISH_CATS : MATHS_CATS).forEach(cat => {
+    if (_GC_SKIP.has(cat) || !catOn(subj, cat)) return;
+    const gs = normaliseGradeVal(grades[cat]).filter(g => GRADE_ORDER.includes(g)); if (!gs.length) return;   // no grade entered: skipped
+    (sel[cat] || []).forEach(key => {
+      if (ign.has(_gcId(stu, subj, key))) return;
+      const off = _gcOffered(cat, key); if (!off.length) return;
+      let best = null;
+      gs.forEach(g => off.forEach(o => { const d = Math.abs(GRADE_ORDER.indexOf(g) - GRADE_ORDER.indexOf(o)); if (!best || d < best.d) best = { d, g, o }; }));
+      if (!best || best.d < 2) return;
+      const m = _draftMatches(stu, subj, [key], text).get(key); if (!m || m.status === 'gone') return;   // taken out or rewritten since
+      out.push({ cat, key, grade: best.g, usual: best.o, from: m.from, to: m.to });
+    });
+  });
+  return out;
+}
+// Final check: the same check for every student. The bank's year rules read the current student, so each is looked at in turn.
+function fcGrade(stu, subj) {
+  if (subj !== 'english' && subj !== 'maths') return [];
+  const i = students.indexOf(stu); if (i < 0) return [];
+  const oi = currentIdx, os = currentSubject;
+  currentIdx = i; currentSubject = subj;
+  try {
+    const sents = splitSentences(commentText(stu, subj) || '');
+    return gradeMismatches(stu, subj).map(x => ({ kinds: ['grade'], sentence: sents.slice(x.from, x.to).join(' ') || x.key, fixed: null, partial: true,
+      note: x.cat + ' grade is ' + x.grade + ', but this sentence is usually used for ' + _gcA(x.usual) + ' at this year level. Open Review to swap it.' }));
+  } catch (e) { return []; }
+  finally { currentIdx = oi; currentSubject = os; }
+}
+const _gcA = g => (/^[AE]$/.test(g) ? 'an ' : 'a ') + g;   // "an A", "a C", "an E"
+let _gcOpen = null;   // the key whose card is open
+function _gcSpan(key) {   // the Review sentence that still reads as this bank sentence
+  const spans = Array.from(document.querySelectorAll('#pubContent p.pub-para:not(.fd-para) > span[data-si]'));
+  return spans.find(sp => _swapFind(cur(), sp) === key) || null;
+}
+function paintGradeCheck() {
+  const box = document.getElementById('gradeCheck'); if (!box) return;
+  document.querySelectorAll('#pubContent span[data-gc]').forEach(x => x.removeAttribute('data-gc'));
+  const stu = cur(), subj = currentSubject;
+  const list = currentView === 'publish' ? gradeMismatches(stu, subj) : [];
+  box.textContent = '';
+  if (!list.length) { box.hidden = true; _gcOpen = null; return; }
+  box.hidden = false;
+  const nm = cn(stu) || 'This student';
+  list.forEach(x => {
+    const card = document.createElement('section'); card.className = 'gc-card'; card.setAttribute('aria-label', 'Grade and comment check');
+    const h = document.createElement('h3'); h.textContent = 'Grade and comment don\u2019t match'; card.appendChild(h);
+    const p = document.createElement('p'); p.textContent = nm + '\u2019s ' + x.cat + ' grade is ' + x.grade + ', but this sentence is usually used for ' + _gcA(x.usual) + ' at this year level.'; card.appendChild(p);
+    const acts = document.createElement('div'); acts.className = 'gc-acts'; card.appendChild(acts);
+    const btn = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; if (cls) b.className = cls; b.textContent = label; b.addEventListener('click', fn); acts.appendChild(b); return b; };
+    const open = _gcOpen === x.key;
+    if (!open) btn('Show me', 'gc-show', () => { _gcOpen = x.key; paintGradeCheck(); const sp = _gcSpan(x.key); if (sp) { try { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } });
+    else {
+      const sp = _gcSpan(x.key); if (sp) sp.setAttribute('data-gc', '1');
+      const tr = (() => { let t = null, k = x.key, n = 0; while (k !== undefined && !t && n++ < 6) { t = SUBJ_SENT_TRAIT[subj][k] || null; if (!t) k = SUBJ_ALIASES[k]; } return t ? SUBJ_TRAITS[subj][t.cat].find(y => y.id === t.id) : null; })();
+      const alts = sp && tr ? quickSubjCandidates(stu, x.cat, tr, false).filter(k => _gcOffered(x.cat, k).some(o => Math.abs(GRADE_ORDER.indexOf(o) - GRADE_ORDER.indexOf(x.grade)) < 2)).slice(0, 2) : [];
+      btn('Change the grade', '', () => { _gcOpen = null; setView('build'); currentTab = x.cat; render(); try { openGradeEntry(); } catch (e) {} });
+      btn('It\u2019s right, leave it', '', () => { const v = _gcIgnored(); v.push(_gcId(stu, subj, x.key)); lsSet('rcb_gcIgnore', v.slice(-500)); _gcOpen = null; paintGradeCheck(); });
+      if (alts.length) {
+        const ah = document.createElement('div'); ah.className = 'gc-alts-h'; ah.textContent = x.grade + ' sentences for the same skill'; card.appendChild(ah);
+        const box2 = document.createElement('div'); box2.className = 'gc-alts'; card.appendChild(box2);
+        alts.forEach(k => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'gc-alt';
+          const nt = _swapNewText(stu, subj, k, sp.textContent.trim()); b.textContent = nt;
+          b.addEventListener('click', () => {
+            const sp2 = _gcSpan(x.key); if (!sp2) { showToast('That sentence has changed. Open Show me again.'); _gcOpen = null; paintGradeCheck(); return; }
+            const oldTxt = sp2.textContent.trim(), t2 = _swapNewText(stu, subj, k, oldTxt);
+            _swapMoveLayout(stu, _paraSig(oldTxt, stu), _paraSig(t2, stu));
+            _swapReplaceKey(stu, x.key, k);
+            sp2.textContent = t2; sp2.removeAttribute('data-gc');
+            try { enforceAlternationDOM(document.getElementById('pubContent')); } catch (e) {}
+            _gcOpen = null;
+            _afterReviewEdit();
+            renderReviewInfo();
+            showToast('Changed to ' + x.grade + ' wording.');
+          });
+          box2.appendChild(b);
+        });
+      } else { const n = document.createElement('p'); n.className = 'gc-alts-h'; n.style.fontWeight = '400'; n.textContent = 'No ' + x.grade + ' sentence for this skill is in the bank, so change it in Build or leave it.'; card.appendChild(n); }
+    }
+    box.appendChild(card);
+  });
+}
 function renderReviewInfo() {
   const box = document.getElementById('pubChecks');
   const pub = document.getElementById('pubContent');
   if (!box || !pub || !cur()) return;
+  try { paintGradeCheck(); } catch (e) { console.warn('grade check', e); }   // v3.22.40
   const spans = Array.from(pub.querySelectorAll('span[data-si]'));
   if (!spans.length) { box.innerHTML = ''; return; }
   const limit = getSubjWordLimit(currentSubject);   // v3.16.0: each subject's own limit
