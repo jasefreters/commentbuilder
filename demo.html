@@ -234,7 +234,7 @@
   .gc-acts button, .gc-alt { font: inherit; font-size: 13px; border-radius: 8px; border: 1px solid var(--accent-bd); background: var(--bg-1); color: var(--t0); padding: 6px 10px; cursor: pointer; min-height: 32px; }
   .gc-acts button.gc-show { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
   .gc-alts { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
-  .gc-alts-h { font-weight: 700; margin-top: 8px; }
+  .gc-card .gc-alts-h { font-weight: 700; margin-top: 8px; }
   .gc-alt { text-align: left; font-family: var(--serif); font-size: 15px; line-height: 1.45; }
   #pubContent span[data-gc] { background: var(--blue-bg); box-shadow: inset 0 -2px 0 var(--accent); border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .copy-split { position: relative; display: inline-flex; }
@@ -754,6 +754,22 @@
   .app-confirm .modal-box { max-width: 440px; padding: 20px 22px 16px; }
   .app-confirm .ac-msg { margin: 0 0 16px; font-size: 14px; line-height: 1.55; color: var(--t0); white-space: pre-line; }
   .app-confirm .ac-row { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+  .find-replace .modal-box { max-width: 680px; width: calc(100vw - 32px); box-sizing: border-box; max-height: 90vh; overflow-y: auto; gap: 10px; text-align: left; }
+  .fr-fields { display: flex; flex-wrap: wrap; gap: 10px; }
+  .fr-fields label { flex: 1 1 200px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--t0); }
+  .fr-fields input { font: inherit; font-size: 15px; padding: 9px 11px; border: 1px solid var(--border-h); border-radius: 10px; background: var(--bg-1); color: var(--t0); }
+  .fr-subj { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; color: var(--t0); }
+  .fr-subj legend { font-size: 13px; font-weight: 600; padding: 0; margin-bottom: 6px; }
+  .fr-subj label { display: flex; gap: 6px; align-items: center; }
+  .fr-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px; font-size: 13px; color: var(--t1); border-top: 1px solid var(--border); padding-top: 10px; }
+  .fr-head strong { color: var(--t0); font-size: 14px; }
+  .fr-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .fr-list label { display: flex; gap: 10px; align-items: flex-start; background: var(--bg-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; cursor: pointer; }
+  .fr-who { display: block; font-size: 13px; font-weight: 700; color: var(--t0); }
+  .fr-snip { display: block; font-family: var(--serif); font-size: 15px; line-height: 1.5; color: var(--t0); }
+  .fr-snip del { color: var(--red); }
+  .fr-snip ins { text-decoration: none; background: var(--green-bg); border-radius: 3px; }
+  .fr-note { font-size: 13px; color: var(--t1); margin: 0; }
   .class-paste .modal-box { max-width: 520px; width: calc(100vw - 32px); box-sizing: border-box; max-height: 90vh; overflow-y: auto; gap: 10px; }
   .cp-title { margin: 0; font: 700 17px var(--font); color: var(--t0); }
   .cp-help, .cp-note { margin: 0; font-size: 13px; color: var(--t1); line-height: 1.5; }
@@ -2098,6 +2114,7 @@
           <div class="pub-checks" id="pubChecks"></div>
           <div class="gc-box" id="gradeCheck" hidden></div>
           <div class="hl-key" id="hlKey" role="group" aria-label="Key to the highlights in this comment" hidden></div>
+          <button class="btn btn-ghost pub-side-btn" id="frOpenBtn" type="button">Find and replace across the class</button>
           <button class="btn btn-purple pub-side-btn" id="checkBtn" onclick="runCheck()">
             <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.4"/></svg>
             Check for issues
@@ -13033,6 +13050,106 @@ function _cpPlan(text, fallbackPronoun) {
   });
   return { add: add.slice(0, 60), skipped, tooMany: add.length > 60 };
 }
+// ══ v3.22.41 · Find and replace across the class (Jason approved the mock-up, 27 Dec) ═══════════════════════════════
+// Changes a word or phrase in comments already built, for the subjects ticked, whole words only (as "Change it in all" does),
+// keeping the capital letter at the start of a sentence. Each student's old version is kept in History first, and Undo puts
+// back exactly what each changed comment held. It goes through replaceInStudent, the same path as the jargon swap.
+function _frFind(word, subjects) {
+  const out = [], w = String(word || '').trim(); if (!w) return out;
+  students.forEach((stu, i) => subjects.forEach(subj => {
+    if (!subjOn(subj)) return;
+    let t = ''; try { t = commentText(stu, subj) || ''; } catch (e) {}
+    const re = _jargonRe(w), hits = [...t.matchAll(re)];
+    if (hits.length) out.push({ i, subj, n: hits.length, text: t, at: hits[0].index + hits[0][1].length, len: hits[0][2].length, found: hits[0][2] });
+  }));
+  return out;
+}
+const _FR_KEYS = ['pubEditGeneral', 'pubEditEnglish', 'pubEditMaths', 'draftOverride', 'engDraft', 'engDraftEdited', 'mathDraft', 'mathDraftEdited', 'engFD', 'mathFD'];
+let _frUndo = null;
+function openFindReplace() {
+  try { savePublishEdits(); saveCur(); } catch (e) {}
+  const L = { general: 'General', english: 'English', maths: 'Maths' };
+  const subs = visibleSubjects();
+  const ov = document.createElement('div'); ov.className = 'modal-overlay app-confirm find-replace'; ov.style.display = 'flex';
+  ov.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="frTitle">
+    <h2 id="frTitle" class="cp-title">Find and replace across the class</h2>
+    <p class="fr-note">Changes comments you’ve already built. Each student’s old version is kept in History.</p>
+    <div class="fr-fields"><label>Find<input type="text" id="frFind" autocomplete="off" spellcheck="false"></label><label>Replace with<input type="text" id="frTo" autocomplete="off" spellcheck="false"></label></div>
+    <fieldset class="fr-subj"><legend>In</legend>${subs.map(sj => `<label><input type="checkbox" data-frs="${sj}" checked> ${L[sj]}</label>`).join('')}</fieldset>
+    <p class="fr-note">Whole words only. A capital letter at the start of a sentence stays a capital.</p>
+    <div class="fr-head" id="frHead" aria-live="polite"></div>
+    <ul class="fr-list" id="frList"></ul>
+    <div class="ac-row"><button type="button" class="ac-btn" id="frNo">Cancel</button><button type="button" class="ac-btn ac-yes" id="frYes" disabled>Replace</button></div>
+  </div>`;
+  const $ = q => ov.querySelector(q), find = $('#frFind'), to = $('#frTo'), list = $('#frList'), head = $('#frHead'), yes = $('#frYes');
+  const close = () => { document.removeEventListener('keydown', onKey, true); ov.remove(); };
+  const onKey = e => { if (e.key === 'Escape' && document.body.contains(ov)) { e.preventDefault(); e.stopPropagation(); close(); } };
+  let hits = [];
+  const ticked = () => [...list.querySelectorAll('input[data-fri]')].filter(x => x.checked).map(x => hits[+x.dataset.fri]);
+  const count = () => { const n = ticked().length, ok = n && to.value.trim() !== find.value.trim(); yes.disabled = !ok; yes.textContent = n ? 'Replace in ' + n + ' comment' + (n === 1 ? '' : 's') : 'Replace'; };
+  const paint = () => {
+    const subjects = [...ov.querySelectorAll('[data-frs]')].filter(x => x.checked).map(x => x.dataset.frs);
+    hits = _frFind(find.value, subjects);
+    list.textContent = '';
+    if (!find.value.trim()) head.textContent = 'Type a word or phrase to find.';
+    else if (!hits.length) head.textContent = 'Not found in any comment.';
+    else {
+      head.innerHTML = '<strong>Found in ' + hits.length + ' comment' + (hits.length === 1 ? '' : 's') + '</strong><span>Untick any you want to keep as they are</span>';
+      hits.forEach((h, k) => {
+        const li = document.createElement('li'), lab = document.createElement('label'), cb = document.createElement('input');
+        cb.type = 'checkbox'; cb.checked = true; cb.dataset.fri = k; cb.addEventListener('change', count);
+        const body = document.createElement('span');
+        const who = document.createElement('span'); who.className = 'fr-who'; who.textContent = (students[h.i].name || 'Student ' + (h.i + 1)) + ' · ' + L[h.subj] + (h.n > 1 ? ' · ' + h.n + ' times' : '');
+        const sn = document.createElement('span'); sn.className = 'fr-snip';
+        const a = Math.max(0, h.at - 40), b = Math.min(h.text.length, h.at + h.len + 40);
+        sn.append((a > 0 ? '…' : '') + h.text.slice(a, h.at));
+        const del = document.createElement('del'); del.textContent = h.found; sn.append(del);
+        if (to.value.trim()) { const ins = document.createElement('ins'); ins.textContent = _jgCase(h.found, to.value.trim()); sn.append(' ', ins); }
+        sn.append(h.text.slice(h.at + h.len, b) + (b < h.text.length ? '…' : ''));
+        body.append(who, sn); lab.append(cb, body); li.append(lab); list.append(li);
+      });
+    }
+    count();
+  };
+  find.addEventListener('input', paint); to.addEventListener('input', paint);
+  ov.querySelectorAll('[data-frs]').forEach(x => x.addEventListener('change', paint));
+  $('#frNo').onclick = close;
+  ov.addEventListener('mousedown', e => { if (e.target === ov) close(); });
+  yes.onclick = () => { const word = find.value.trim(), rep = to.value.trim(), pick = ticked(); close(); applyFindReplace(word, rep, pick); };
+  document.addEventListener('keydown', onKey, true);
+  document.body.appendChild(ov);
+  paint();
+  find.focus();
+}
+function applyFindReplace(word, to, pick) {
+  if (!word || !pick || !pick.length) return 0;
+  try { savePublishEdits(); } catch (e) {}
+  snapshotAll('Before replacing “' + word + '” across the class');
+  const undo = [];
+  let n = 0;
+  pick.forEach(h => {
+    const stu = students[h.i]; if (!stu) return;
+    const before = {}; _FR_KEYS.forEach(k => { before[k] = Object.prototype.hasOwnProperty.call(stu, k) ? JSON.parse(JSON.stringify(stu[k] === undefined ? null : stu[k])) : undefined; });
+    if (replaceInStudent(stu, h.subj, word, to)) { n++; undo.push({ stu, before }); }
+  });
+  _frUndo = undo;
+  _frRefresh();
+  showToastAction('Replaced “' + word + '” in ' + n + ' comment' + (n === 1 ? '' : 's') + '. Earlier versions are in History.', 'Undo', undoFindReplace, 12000);
+  return n;
+}
+function undoFindReplace() {
+  if (!_frUndo) return;
+  _frUndo.forEach(({ stu, before }) => _FR_KEYS.forEach(k => { if (before[k] === undefined) delete stu[k]; else stu[k] = before[k]; }));
+  _frUndo = null;
+  _frRefresh();
+  showToast('Put back as they were.');
+}
+function _frRefresh() {
+  try { loadCur(); } catch (e) {}
+  autoSave();
+  if (currentView === 'publish') { try { renderPublish(); } catch (e) {} } else { try { render(); } catch (e) {} }
+}
+document.addEventListener('DOMContentLoaded', () => { const b = document.getElementById('frOpenBtn'); if (b) b.addEventListener('click', openFindReplace); });
 function openClassPaste() {
   const ov = document.createElement('div'); ov.className = 'modal-overlay app-confirm class-paste'; ov.style.display = 'flex';
   ov.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cpTitle">
@@ -14048,7 +14165,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.40';
+const APP_VERSION = 'v3.22.41';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
