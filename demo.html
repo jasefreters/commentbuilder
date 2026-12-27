@@ -263,6 +263,13 @@
   .toast { position: fixed; bottom: calc(5rem + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%) translateY(8px); background: var(--bg-4); border: 1px solid var(--border-h); color: var(--t0); font-size: 13px; padding: 9px 18px; border-radius: 999px; opacity: 0; transition: all .22s; pointer-events: none; z-index: 999; white-space: nowrap; }
   .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   .toast.act { pointer-events: auto; }
+  .paste-warn { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin: 8px 12px 0; padding: 8px 10px; border: 1px solid var(--red-bd); background: var(--red-bg); color: var(--red); border-radius: 10px; font-size: 0.85rem; line-height: 1.35; }
+  .paste-warn[hidden] { display: none; }
+  .paste-warn .pw-msg { flex: 1 1 200px; }
+  .paste-warn button { font: inherit; font-size: 0.8rem; padding: 4px 10px; border-radius: 8px; border: 1px solid var(--red-bd); background: var(--bg-1); color: var(--red); cursor: pointer; }
+  .paste-warn button.pw-x { padding: 4px 8px; }
+  .paste-warn button:focus-visible { outline: 2px solid var(--red); outline-offset: 1px; }
+  mark.paste-name { background: var(--red-bg); color: inherit; box-shadow: 0 0 0 1px var(--red-bd); border-radius: 3px; }
   .her-ask { text-decoration: underline wavy var(--amber-line); text-underline-offset: 3px; background: var(--amber-bg); border-radius: 3px; cursor: pointer; }
   .her-ask-pop { position: absolute; z-index: 1000; background: var(--bg-2, #fff); color: var(--t0); border: 1px solid var(--border-h); border-radius: 10px; padding: 10px 12px; box-shadow: 0 6px 24px rgba(0,0,0,.18); font-size: 13px; max-width: calc(100vw - 16px); }
   .her-ask-q { margin-bottom: 8px; }
@@ -2004,6 +2011,7 @@
           </div>
           <div class="wc-bar-wrap"><div class="wc-bar" id="wcBar"></div></div>
         </div>
+        <div class="paste-warn" id="pasteWarn" role="alert" hidden></div>
         <div class="out-editable" id="outEditable" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Draft comment"
              data-placeholder="Pick sentences from the bank to build this student’s comment, or type here directly…"
              onblur="onDraftBlur()" oninput="onDraftInput()" onpaste="onDraftPaste(event)" onkeydown="onDraftKeydown(event)" onbeforeinput="onDraftBeforeInput(event)"></div>
@@ -12121,6 +12129,7 @@ function _pasteConvert(e, stu) {
     el.innerText = cur0.slice(0, i) + pasted + cur0.slice(i + r.text.length);
     try { onDraftInput(); } catch (err) {}
   });
+  return r;
 }
 // v3.17.51 · Draft marks: after a paste is changed, a "her" the reader could not decide stays "her", which is wrong for a boy or a
 // "they" student either way. It is underlined in the draft; tapping it offers the two words it could be. Marks are never saved
@@ -12179,9 +12188,115 @@ document.addEventListener('keydown', e => {
 });
 function onDraftPaste(e) {
   const stu = cur(), subj = currentSubject;
-  try { if (e && flagOn('pasteConvert')) _pasteConvert(e, stu); } catch (err) { /* converting is a convenience: it must never get in the way of pasting */ }
+  let pasted = '', replaced = '';
+  try { const cd = e && (e.clipboardData || window.clipboardData); pasted = cd ? String(cd.getData('text/plain') || cd.getData('text') || '') : ''; } catch (err) {}
+  try { replaced = String(getSelection().toString() || ''); } catch (err) {}   // text the paste goes over, for Undo paste
+  let conv = null;
+  try { if (e && flagOn('pasteConvert')) conv = _pasteConvert(e, stu); } catch (err) { /* converting is a convenience: it must never get in the way of pasting */ }
+  const inserted = conv && conv.changed ? conv.text : pasted.replace(/\r\n?/g, '\n');
+  if (pasted.trim()) setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteNameWarn(stu, subj, inserted, replaced); } catch (err) { /* a warning must never get in the way of pasting */ } }, 120);
   if (!flagOn('pasteTick')) return;   // v3.16.22: Settings > Comments
   setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteTick(stu, subj); } catch (e) { /* ticking is a convenience: it must never get in the way of pasting */ } }, 80);
+}
+// v3.22.37 · Paste guard (Jason, 27 Dec): pasted text that names another student in the class gets a warning straight away.
+// Only names that are still in the draft after the paste count, so a name the paste converter already changed is not flagged.
+// It only warns: the text is never changed. The "Check:" chip above the draft stays as well.
+// v3.22.37 (Jason, 27 Dec): a bar above the draft, with the name marked in the draft, and four choices:
+// Change to [this student] (one name only), Undo paste, Keep (✕), or carry on writing. Marks are never saved (the draft is saved as text).
+let _pw = null;   // { stu, subj, names, inserted }
+const _pwRe = n => new RegExp('(?<![A-Za-z0-9-])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9-])', 'g');
+// The other students a paste names that are still in the text now
+function _pasteNames(stu, subj, inserted, now) {
+  const items = nameChecks(stu, subj, inserted).filter(x => x.kinds.includes('othername'));
+  const names = [];
+  items.forEach(x => { const m = /^Mentions (.+?), who/.exec(x.note); if (m) m[1].split(' and ').forEach(n => { if (!names.includes(n)) names.push(n); }); });
+  return names.filter(n => _pwRe(n).test(now));
+}
+const _pwWho = n => n.length === 1 ? n[0] + ', another student in your class' : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ', other students in your class';
+// Change a pasted bit over to this student: the name, and the other student's pronouns
+function _pwConvert(w, stu, from) {
+  const src = students.find(x => String(x.name || '').trim().split(/\s+/)[0] === from);
+  const fromSet = src && PR[src.pronoun] && src.pronoun !== stu.pronoun ? src.pronoun : null;
+  const r = _convertCore(w, stu, from, fromSet);
+  return (r && r.changed ? r.text : w).replace(_pwRe(from), cn(stu) || String(stu.name).trim().split(/\s+/)[0]);
+}
+function pasteNameWarn(stu, subj, inserted, replaced) {
+  const el = document.getElementById('outEditable'); if (!el) return [];
+  const still = _pasteNames(stu, subj, inserted, el.innerText || '');
+  if (!still.length) return [];
+  _pw = { stu, subj, names: still, inserted, replaced: replaced || '' };
+  _pwShow();
+  _pwMark(el, still);
+  return still;
+}
+function _pwFind(el) {
+  // where the paste sits in the draft now, or -1 if it has since been edited
+  const t = el.innerText, w = String(_pw.inserted).trim();
+  return { t, i: w ? t.indexOf(w) : -1, w };
+}
+function _pwShow() {
+  const bar = document.getElementById('pasteWarn'); if (!bar || !_pw) return;
+  const n = _pw.names, own = cn(_pw.stu) || String(_pw.stu.name || '').trim().split(/\s+/)[0];
+  bar.textContent = '';
+  const msg = document.createElement('span'); msg.className = 'pw-msg'; msg.textContent = 'Check this paste: it mentions ' + _pwWho(n) + '.'; bar.appendChild(msg);
+  const btn = (label, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); bar.appendChild(b); return b; };
+  if (n.length === 1) btn('Change to ' + own, 'pw-change', pwChange);
+  btn('Undo paste', 'pw-undo', pwUndo);
+  btn('Review', 'pw-review', () => { pwKeep(); setView('publish'); });
+  btn('✕', 'pw-x', pwKeep, 'Keep the paste as it is');
+  bar.hidden = false;
+}
+function _pwMark(el, names) {
+  _pwUnmark(el);
+  const re = new RegExp(names.map(n => '(?<![A-Za-z0-9-])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9-])').join('|'), 'g');
+  const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT); const nodes = []; let nd;
+  while ((nd = walker.nextNode())) nodes.push(nd);
+  nodes.forEach(node => {
+    const v = node.nodeValue, hits = [...v.matchAll(re)]; if (!hits.length) return;
+    for (let k = hits.length - 1; k >= 0; k--) {
+      const at = hits[k].index, len = hits[k][0].length;
+      const tail = node.splitText(at); tail.splitText(len);
+      const m = document.createElement('mark'); m.className = 'paste-name';
+      tail.parentNode.replaceChild(m, tail); m.appendChild(tail);
+    }
+  });
+}
+function _pwUnmark(el) {
+  (el || document).querySelectorAll('mark.paste-name').forEach(m => { const p = m.parentNode; while (m.firstChild) p.insertBefore(m.firstChild, m); p.removeChild(m); p.normalize(); });
+}
+function _pwClose() {
+  const bar = document.getElementById('pasteWarn'); if (bar) { bar.hidden = true; bar.textContent = ''; }
+  _pwUnmark(document.getElementById('outEditable'));
+  _pw = null;
+}
+function pwKeep() { _pwClose(); }
+// Takes the paste out of the text (when it replaced nothing). A paragraph break on either side of it stays a paragraph break.
+function _pwCut(t, i, w) {
+  const before = t.slice(0, i), after = t.slice(i + w.length);
+  const gap = /\n/.test((before.match(/\s*$/) || [''])[0] + (after.match(/^\s*/) || [''])[0]) ? '\n\n' : ' ';
+  const a = before.replace(/\s+$/, ''), b = after.replace(/^\s+/, '');
+  return (a && b ? a + gap + b : a + b).trim();
+}
+function pwUndo() {
+  const el = document.getElementById('outEditable'); if (!el || !_pw || cur() !== _pw.stu) { _pwClose(); return; }
+  _pwUnmark(el);
+  const { t, i, w } = _pwFind(el);
+  if (i === -1) { showToast('That paste has been edited, so it cannot be undone.'); _pwClose(); return; }
+  el.innerText = _pw.replaced.trim() ? t.slice(0, i) + _pw.replaced + t.slice(i + w.length) : _pwCut(t, i, w);
+  try { onDraftInput(); } catch (err) {}
+  _pwClose();
+  showToast('Paste taken out.');
+}
+function pwChange() {
+  const el = document.getElementById('outEditable'); if (!el || !_pw || cur() !== _pw.stu || _pw.names.length !== 1) { _pwClose(); return; }
+  _pwUnmark(el);
+  const { t, i, w } = _pwFind(el);
+  if (i === -1) { showToast('That paste has been edited, so change the name in the draft.'); _pwClose(); return; }
+  const stu = _pw.stu, out = _pwConvert(w, stu, _pw.names[0]);
+  el.innerText = t.slice(0, i) + out + t.slice(i + w.length);
+  try { onDraftInput(); } catch (err) {}
+  _pwClose();
+  showToast('Changed to ' + (cn(stu) || stu.name) + '. Check the comment reads right.');
 }
 function scheduleReconcile(stu, subj, snap) {
   if (_reconTimer) clearTimeout(_reconTimer);
@@ -13869,7 +13984,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.36';
+const APP_VERSION = 'v3.22.37';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -14816,6 +14931,7 @@ function nameCheckSummary(items) {
   return bits.join(', ');
 }
 function updateNameChip() {
+  if (_pw && (cur() !== _pw.stu || currentSubject !== _pw.subj)) { try { _pwClose(); } catch (e) {} }   // v3.22.37
   const chip = document.getElementById('nameBadge'), el = document.getElementById('outEditable');
   if (!chip || !el || !cur()) return;
   const items = nameChecks(cur(), currentSubject, el.innerText || '');
@@ -17292,6 +17408,7 @@ function showEditPanel() {
   panel.innerHTML = `
     <div class="syn-rewrite-box">
       <div style="font-size:11px;color:var(--t2);margin-bottom:6px">Edit this sentence directly, then click Apply.</div>
+      <div class="paste-warn" id="synPasteWarn" role="alert" hidden></div>
       <textarea class="syn-rewrite-text" id="synEditArea" style="min-height:80px">${escHtml(sentence)}</textarea>
       <div class="syn-rewrite-actions">
         <button class="syn-rewrite-btn" onclick="closeSynDropdown()">Cancel</button>
@@ -17303,6 +17420,37 @@ function showEditPanel() {
     const ta = document.getElementById('synEditArea');
     if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   }, 50);
+  const ta0 = document.getElementById('synEditArea');
+  if (ta0) ta0.addEventListener('paste', synEditPaste);   // v3.22.37: the paste guard in Review
+}
+// v3.22.37 · Paste guard in Review's editing box: the same check as the draft. A textarea can't mark words, so the bar names them.
+function synEditPaste(e) {
+  const ta = e.target, stu = cur(), subj = currentSubject, replaced = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+  let pasted = '';
+  try { const cd = e.clipboardData || window.clipboardData; pasted = cd ? String(cd.getData('text/plain') || cd.getData('text') || '') : ''; } catch (err) {}
+  if (!pasted.trim()) return;
+  setTimeout(() => { try {
+    const bar = document.getElementById('synPasteWarn'); if (!bar || cur() !== stu) return;
+    const names = _pasteNames(stu, subj, pasted, ta.value);
+    if (!names.length) { bar.hidden = true; bar.textContent = ''; return; }
+    const own = cn(stu) || String(stu.name || '').trim().split(/\s+/)[0], w = pasted.replace(/\r\n?/g, '\n').trim();
+    const close = () => { bar.hidden = true; bar.textContent = ''; ta.focus(); };
+    bar.textContent = '';
+    const msg = document.createElement('span'); msg.className = 'pw-msg'; msg.textContent = 'Check this paste: it mentions ' + _pwWho(names) + '.'; bar.appendChild(msg);
+    const btn = (label, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); bar.appendChild(b); };
+    if (names.length === 1) btn('Change to ' + own, 'pw-change', () => {
+      const i = ta.value.indexOf(w);
+      if (i === -1) { showToast('That paste has been edited, so change the name in the box.'); close(); return; }
+      ta.value = ta.value.slice(0, i) + _pwConvert(w, stu, names[0]) + ta.value.slice(i + w.length); close();
+    });
+    btn('Undo paste', 'pw-undo', () => {   // swaps only the paste back for what it replaced, so anything typed since stays
+      const i = ta.value.indexOf(w);
+      if (i === -1) { showToast('That paste has been edited, so it cannot be undone.'); close(); return; }
+      ta.value = replaced.trim() ? ta.value.slice(0, i) + replaced + ta.value.slice(i + w.length) : _pwCut(ta.value, i, w); close();
+    });
+    btn('✕', 'pw-x', close, 'Keep the paste as it is');
+    bar.hidden = false;
+  } catch (err) { /* a warning must never get in the way of pasting */ } }, 0);
 }
 
 function applyEditSentence() {
