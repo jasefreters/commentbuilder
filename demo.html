@@ -12204,13 +12204,24 @@ function onDraftPaste(e) {
 // Change to [this student] (one name only), Undo paste, Keep (✕), or carry on writing. Marks are never saved (the draft is saved as text).
 let _pw = null;   // { stu, subj, names, inserted }
 const _pwRe = n => new RegExp('(?<![A-Za-z0-9-])' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-z0-9-])', 'g');
-function pasteNameWarn(stu, subj, inserted) {
-  const el = document.getElementById('outEditable'); if (!el) return [];
-  const now = el.innerText || '';
+// The other students a paste names that are still in the text now
+function _pasteNames(stu, subj, inserted, now) {
   const items = nameChecks(stu, subj, inserted).filter(x => x.kinds.includes('othername'));
   const names = [];
   items.forEach(x => { const m = /^Mentions (.+?), who/.exec(x.note); if (m) m[1].split(' and ').forEach(n => { if (!names.includes(n)) names.push(n); }); });
-  const still = names.filter(n => _pwRe(n).test(now));
+  return names.filter(n => _pwRe(n).test(now));
+}
+const _pwWho = n => n.length === 1 ? n[0] + ', another student in your class' : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ', other students in your class';
+// Change a pasted bit over to this student: the name, and the other student's pronouns
+function _pwConvert(w, stu, from) {
+  const src = students.find(x => String(x.name || '').trim().split(/\s+/)[0] === from);
+  const fromSet = src && PR[src.pronoun] && src.pronoun !== stu.pronoun ? src.pronoun : null;
+  const r = _convertCore(w, stu, from, fromSet);
+  return (r && r.changed ? r.text : w).replace(_pwRe(from), cn(stu) || String(stu.name).trim().split(/\s+/)[0]);
+}
+function pasteNameWarn(stu, subj, inserted) {
+  const el = document.getElementById('outEditable'); if (!el) return [];
+  const still = _pasteNames(stu, subj, inserted, el.innerText || '');
   if (!still.length) return [];
   _pw = { stu, subj, names: still, inserted };
   _pwShow();
@@ -12225,9 +12236,8 @@ function _pwFind(el) {
 function _pwShow() {
   const bar = document.getElementById('pasteWarn'); if (!bar || !_pw) return;
   const n = _pw.names, own = cn(_pw.stu) || String(_pw.stu.name || '').trim().split(/\s+/)[0];
-  const who = n.length === 1 ? n[0] + ', another student in your class' : n.slice(0, -1).join(', ') + ' and ' + n[n.length - 1] + ', other students in your class';
   bar.textContent = '';
-  const msg = document.createElement('span'); msg.className = 'pw-msg'; msg.textContent = 'Check this paste: it mentions ' + who + '.'; bar.appendChild(msg);
+  const msg = document.createElement('span'); msg.className = 'pw-msg'; msg.textContent = 'Check this paste: it mentions ' + _pwWho(n) + '.'; bar.appendChild(msg);
   const btn = (label, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); bar.appendChild(b); return b; };
   if (n.length === 1) btn('Change to ' + own, 'pw-change', pwChange);
   btn('Undo paste', 'pw-undo', pwUndo);
@@ -12274,12 +12284,7 @@ function pwChange() {
   _pwUnmark(el);
   const { t, i, w } = _pwFind(el);
   if (i === -1) { showToast('That paste has been edited, so change the name in the draft.'); _pwClose(); return; }
-  const from = _pw.names[0], stu = _pw.stu;
-  const src = students.find(x => String(x.name || '').trim().split(/\s+/)[0] === from);
-  const fromSet = src && PR[src.pronoun] && src.pronoun !== stu.pronoun ? src.pronoun : null;
-  const r = _convertCore(w, stu, from, fromSet);
-  let out = r && r.changed ? r.text : w;
-  out = out.replace(_pwRe(from), cn(stu) || String(stu.name).trim().split(/\s+/)[0]);   // a name the converter left (not the subject of a sentence)
+  const stu = _pw.stu, out = _pwConvert(w, stu, _pw.names[0]);
   el.innerText = t.slice(0, i) + out + t.slice(i + w.length);
   try { onDraftInput(); } catch (err) {}
   _pwClose();
@@ -17397,6 +17402,7 @@ function showEditPanel() {
   panel.innerHTML = `
     <div class="syn-rewrite-box">
       <div style="font-size:11px;color:var(--t2);margin-bottom:6px">Edit this sentence directly, then click Apply.</div>
+      <div class="paste-warn" id="synPasteWarn" role="alert" hidden></div>
       <textarea class="syn-rewrite-text" id="synEditArea" style="min-height:80px">${escHtml(sentence)}</textarea>
       <div class="syn-rewrite-actions">
         <button class="syn-rewrite-btn" onclick="closeSynDropdown()">Cancel</button>
@@ -17408,6 +17414,33 @@ function showEditPanel() {
     const ta = document.getElementById('synEditArea');
     if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }
   }, 50);
+  const ta0 = document.getElementById('synEditArea');
+  if (ta0) ta0.addEventListener('paste', synEditPaste);   // v3.22.37: the paste guard in Review
+}
+// v3.22.37 · Paste guard in Review's editing box: the same check as the draft. A textarea can't mark words, so the bar names them.
+function synEditPaste(e) {
+  const ta = e.target, before = ta.value, stu = cur(), subj = currentSubject;
+  let pasted = '';
+  try { const cd = e.clipboardData || window.clipboardData; pasted = cd ? String(cd.getData('text/plain') || cd.getData('text') || '') : ''; } catch (err) {}
+  if (!pasted.trim()) return;
+  setTimeout(() => { try {
+    const bar = document.getElementById('synPasteWarn'); if (!bar || cur() !== stu) return;
+    const names = _pasteNames(stu, subj, pasted, ta.value);
+    if (!names.length) { bar.hidden = true; bar.textContent = ''; return; }
+    const own = cn(stu) || String(stu.name || '').trim().split(/\s+/)[0], w = pasted.replace(/\r\n?/g, '\n').trim();
+    const close = () => { bar.hidden = true; bar.textContent = ''; ta.focus(); };
+    bar.textContent = '';
+    const msg = document.createElement('span'); msg.className = 'pw-msg'; msg.textContent = 'Check this paste: it mentions ' + _pwWho(names) + '.'; bar.appendChild(msg);
+    const btn = (label, cls, fn, aria) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; if (aria) b.setAttribute('aria-label', aria); b.addEventListener('click', fn); bar.appendChild(b); };
+    if (names.length === 1) btn('Change to ' + own, 'pw-change', () => {
+      const i = ta.value.indexOf(w);
+      if (i === -1) { showToast('That paste has been edited, so change the name in the box.'); close(); return; }
+      ta.value = ta.value.slice(0, i) + _pwConvert(w, stu, names[0]) + ta.value.slice(i + w.length); close();
+    });
+    btn('Undo paste', 'pw-undo', () => { ta.value = before; close(); });
+    btn('✕', 'pw-x', close, 'Keep the paste as it is');
+    bar.hidden = false;
+  } catch (err) { /* a warning must never get in the way of pasting */ } }, 0);
 }
 
 function applyEditSentence() {

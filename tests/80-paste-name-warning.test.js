@@ -122,3 +122,68 @@ test('no bar when the converter has already changed the name, or the paste names
   assert.deepStrictEqual(page.errors, []);
   await page.context().close();
 });
+
+// ── Review's editing box (Edit tab) ──
+async function openEditBox(page, subj) {
+  await page.evaluate(s => { switchStu(students.findIndex(x => x.name === 'Ava')); setSubject(s); setView('publish'); }, subj);
+  await page.waitForSelector('#pubContent span[data-pi][data-si]');
+  await page.waitForTimeout(250);
+  const idx = await page.evaluate(() => [...document.querySelectorAll('#pubContent span[data-si]')].findIndex(s => s.querySelector('mark.dup-word')));
+  assert.ok(idx >= 0, 'the comment has a highlighted word to click');
+  await page.locator('#pubContent span[data-si]').nth(idx).locator('mark.dup-word').first().click();
+  await page.waitForSelector('#synDropdown', { state: 'visible' });
+  await page.click('#synTabEdit');
+  await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'synEditArea');
+}
+// Replaces the box's text with a paste, as a person selecting all and pasting would.
+const pasteInBox = (page, text) => page.evaluate(async text => {
+  const ta = document.getElementById('synEditArea'); ta.focus(); ta.select();
+  const dt = new DataTransfer(); dt.setData('text/plain', text);
+  const ev = new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true });
+  ta.dispatchEvent(ev);
+  if (!ev.defaultPrevented) document.execCommand('insertText', false, text);
+  await new Promise(r => setTimeout(r, 100));
+  const bar = document.getElementById('synPasteWarn');
+  return { shown: !bar.hidden, msg: bar.hidden ? '' : bar.querySelector('.pw-msg').textContent, buttons: bar.hidden ? [] : [...bar.querySelectorAll('button')].map(b => b.textContent), value: ta.value };
+}, text);
+const pressBox = (page, label) => page.evaluate(label => {
+  [...document.querySelectorAll('#synPasteWarn button')].find(b => b.textContent === label || b.getAttribute('aria-label') === label).click();
+  const bar = document.getElementById('synPasteWarn');
+  return { shown: !bar.hidden, value: document.getElementById('synEditArea').value };
+}, label);
+
+test('Review: a paste in the editing box that names another student shows the bar, and Change to Ava fixes it', async () => {
+  const page = await open();
+  await openEditBox(page, 'english');
+  const r = await pasteInBox(page, 'Sam reads fluently and he explains his thinking clearly.');
+  assert.ok(r.shown);
+  assert.strictEqual(r.msg, 'Check this paste: it mentions Sam, another student in your class.');
+  assert.deepStrictEqual(r.buttons, ['Change to Ava', 'Undo paste', '✕']);
+  const c = await pressBox(page, 'Change to Ava');
+  assert.ok(!c.shown);
+  assert.strictEqual(c.value, 'Ava reads fluently and she explains her thinking clearly.');
+  await page.click('.syn-rewrite-btn.apply');
+  await page.waitForTimeout(300);
+  const saved = await page.evaluate(() => commentText(cur(), 'english'));
+  assert.match(saved, /Ava reads fluently and she explains her thinking clearly\./);
+  assert.doesNotMatch(saved, /Sam/);
+  assert.deepStrictEqual(page.errors, []);
+  await page.context().close();
+});
+
+test('Review: Undo paste puts the sentence back, ✕ keeps the paste, and a paste naming nobody else shows nothing', async () => {
+  const page = await open();
+  await openEditBox(page, 'maths');
+  const start = await page.evaluate(() => document.getElementById('synEditArea').value);
+  await pasteInBox(page, 'Ava works with Tom to solve problems.');
+  const u = await pressBox(page, 'Undo paste');
+  assert.ok(!u.shown);
+  assert.strictEqual(u.value, start);
+  await pasteInBox(page, 'Ava works with Tom to solve problems.');
+  const k = await pressBox(page, 'Keep the paste as it is');
+  assert.ok(!k.shown);
+  assert.strictEqual(k.value, 'Ava works with Tom to solve problems.');
+  const none = await pasteInBox(page, 'Ava solves problems with care.');
+  assert.ok(!none.shown);
+  await page.context().close();
+});
