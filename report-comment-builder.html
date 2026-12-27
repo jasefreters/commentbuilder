@@ -204,11 +204,30 @@
   .pub-view { display: none; flex-direction: column; flex: 1; min-height: 0; }
   .pub-view.active { display: flex; }
   .pub-scroll { flex: 1; overflow-y: auto; background: var(--bg-0); }
-  .pub-wrap { max-width: 800px; margin: 0 auto; padding: 2.5rem 2rem; }
-  /* v3.22.25: Semester 2 Review, the Semester 1 comment side by side */
-  .pub-wrap.s1on { max-width: 1240px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); column-gap: 28px; align-content: start; }
-  .pub-wrap.s1on > * { grid-column: 1; }
-  .pub-wrap.s1on > #s1Side { grid-column: 2; grid-row: 1 / span 20; align-self: start; position: sticky; top: 12px; }
+  /* v3.22.39: the comment, with the checks in a column beside it */
+  .pub-wrap { max-width: 1240px; margin: 0 auto; padding: 2.5rem 2rem; display: grid; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 28px; align-content: start; }
+  .pub-main { grid-column: 1; grid-row: 1; min-width: 0; }
+  .pub-side { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: 12px; display: flex; flex-direction: column; gap: 10px; font-family: var(--font); }
+  .pub-side-h { margin: 0; font-size: 15px; font-weight: 700; color: var(--t0); }
+  .pub-side .pub-checks { margin: 0; }
+  .pub-side .rv-row { flex-direction: column; align-items: stretch; }
+  .pub-side .rv-chip { border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.4; }
+  .pub-side .hl-key { margin: 0; }
+  .pub-side .pub-side-btn { width: 100%; justify-content: center; }
+  .pub-bar-gap { flex: 1; }
+  .copy-split { position: relative; display: inline-flex; }
+  .copy-split .copy-main { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+  .copy-split .copy-more { width: auto; padding-left: 10px; padding-right: 10px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid color-mix(in srgb, currentColor 30%, transparent); }
+  .copy-menu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 50; width: 280px; background: var(--bg-1); border: 1px solid var(--border-h); border-radius: 12px; box-shadow: var(--shadow-pop); padding: 6px; display: flex; flex-direction: column; }
+  .copy-menu[hidden] { display: none; }
+  @media (max-width: 600px) { .copy-menu { right: auto; left: 0; width: min(280px, calc(100vw - 24px)); } }
+  .copy-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; cursor: pointer; color: var(--t0); font: inherit; font-size: 14px; }
+  .copy-menu button span { font-size: 12px; color: var(--t1); }
+  .copy-menu button:hover, .copy-menu button:focus-visible { background: var(--accent-bg); outline: none; }
+  /* v3.22.25: Semester 2 Review, the Semester 1 comment side by side (the checks then go under the comment) */
+  .pub-wrap.s1on { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); }
+  .pub-wrap.s1on > .pub-side { grid-column: 1; grid-row: 2; position: static; margin-top: 18px; }
+  .pub-wrap.s1on > #s1Side { grid-column: 2; grid-row: 1 / span 2; align-self: start; position: sticky; top: 12px; }
   .s1-side { border: 1px solid var(--border-h); border-radius: var(--r-md, 10px); padding: 14px 16px; background: var(--bg-1); font-size: 14px; line-height: 1.6; color: var(--t1); }
   .s1-side h2 { font-size: 13px; font-weight: 700; margin: 0 0 8px; color: var(--t0); display: flex; justify-content: space-between; gap: 8px; align-items: center; }
   .s1-side .s1-key { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; margin: 0 0 10px; color: var(--t1); }
@@ -226,7 +245,7 @@
   .s1-key .k-close::before { background: repeating-linear-gradient(135deg, rgba(219, 39, 119, 0.3) 0 3px, transparent 3px 6px); }
   .s1-key .k-back::before { background: rgba(217, 119, 6, 0.3); }
   .s1-pair { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 3px; }
-  @media (max-width: 900px) { .pub-wrap.s1on { display: block; } .pub-wrap.s1on > #s1Side { position: static; margin-top: 18px; } }
+  @media (max-width: 900px) { .pub-wrap, .pub-wrap.s1on { display: block; } .pub-side { position: static; margin-top: 18px; } .pub-wrap.s1on > #s1Side { position: static; margin-top: 18px; } }
   .pub-name { font-size: 11px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--t2); margin-bottom: 1.75rem; }
   .pub-para { font-size: 15px; line-height: 2; color: var(--t0); margin-bottom: 1.5rem; }
   .pub-para:last-child { margin-bottom: 0; }
@@ -2020,47 +2039,53 @@
   <div class="pub-view" id="pubView" role="main" aria-label="Review">
     <div class="pub-scroll">
       <div class="pub-wrap">
+        <div class="pub-main">
         <div class="seg pub-subj" id="pubSubj" role="group" aria-label="Subject">
           <button data-pubsubj="general" class="on" onclick="setSubject('general')">General</button>
           <button data-pubsubj="english" onclick="setSubject('english')">English</button>
           <button data-pubsubj="maths" onclick="setSubject('maths')">Maths</button>
         </div>
         <div class="pub-name" id="pubName"></div>
-        <div class="pub-checks" id="pubChecks"></div>
-        <div class="hl-key" id="hlKey" role="group" aria-label="Key to the highlights in this comment" hidden></div>
         <div id="pubContent"></div>
+        </div>
+        <!-- v3.22.39: the checks sit in their own column beside the comment (Jason approved the mock-up, 27 Dec) -->
+        <aside class="pub-side" id="pubSide" aria-labelledby="pubSideH">
+          <h2 class="pub-side-h" id="pubSideH">Checks</h2>
+          <div class="pub-checks" id="pubChecks"></div>
+          <div class="hl-key" id="hlKey" role="group" aria-label="Key to the highlights in this comment" hidden></div>
+          <button class="btn btn-purple pub-side-btn" id="checkBtn" onclick="runCheck()">
+            <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.4"/></svg>
+            Check for issues
+          </button>
+        </aside>
         <aside id="s1Side" class="s1-side" aria-label="Semester 1 comment" hidden></aside>
       </div>
     </div>
     <div class="pub-bar">
-      <button class="btn btn-ghost" onclick="setView('build')" style="width:auto">
-        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 12L6 8l4-4"/></svg>
-        Back
-      </button>
       <button class="btn btn-ghost" id="pubPrevBtn" onclick="pubNavStudent(-1)" style="width:auto" title="Previous student">
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 12L6 8l4-4"/></svg>
-        Prev
+        <span class="pn-name">Prev</span>
       </button>
       <button class="btn btn-ghost" id="pubNextBtn" onclick="pubNavStudent(1)" style="width:auto" title="Next student">
-        Next
+        <span class="pn-name">Next</span>
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
       </button>
-      <button class="btn btn-green" onclick="newStudentFromPublish()" style="width:auto">
-        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
-        New student
-      </button>
-      <button class="btn btn-purple" id="checkBtn" onclick="runCheck()" style="width:auto">
-        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.4"/></svg>
-        Check for issues
-      </button>
+      <span class="pub-bar-gap"></span>
       <button class="btn btn-ghost polish-only" id="polishBtn" onclick="runPolish()" style="width:auto" title="AI-powered flow and cohesion rewrite">
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h8M8 4l4 4-4 4"/><path d="M2 4l1.5 1.5L2 7"/></svg>
         Polish
       </button>
-      <button class="btn btn-green" onclick="copyPublished()" style="width:auto">
+      <div class="copy-split">
+      <button class="btn btn-green copy-main" onclick="copyPublished()" style="width:auto">
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M3 11V3a1 1 0 011-1h8"/></svg>
         Copy
       </button>
+      <button class="btn btn-green copy-more" id="copyMoreBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="copyMenu" aria-label="More ways to copy"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
+      <div class="copy-menu" id="copyMenu" role="menu" aria-label="Ways to copy" hidden>
+        <button type="button" role="menuitem" data-copy="one"><b>Copy</b><span>This comment, as it reads on screen</span></button>
+        <button type="button" role="menuitem" data-copy="all"><b>Copy all subjects</b><span>Each subject's comment, one after the other</span></button>
+      </div>
+      </div>
 
       <div id="checkStatus"></div>
       <div class="flag-legend" id="flagLegend" style="display:none">
@@ -14742,18 +14767,12 @@ function updatePubNavBtns() {
   const next = document.getElementById('pubNextBtn');
   if (prev) prev.disabled = currentIdx === 0;
   if (next) next.disabled = currentIdx === students.length - 1;
+  // v3.22.39: the buttons name the student they go to
+  const nm = i => { const s = students[i]; return s ? (cn(s) || String(s.name || '').trim() || 'Student ' + (i + 1)) : ''; };
+  const set = (b, i, dflt, word) => { if (!b) return; const sp = b.querySelector('.pn-name'); const n = nm(i); if (sp) sp.textContent = n || dflt; b.title = n ? word + ': ' + n : word; };
+  set(prev, currentIdx - 1, 'Prev', 'Previous student'); set(next, currentIdx + 1, 'Next', 'Next student');
 }
 
-function newStudentFromPublish() {
-  addStu(() => {
-    setView('build');
-    // Focus the name input so the teacher can start typing immediately
-    setTimeout(() => {
-      const nameInput = document.getElementById('studentName');
-      if (nameInput) nameInput.focus();
-    }, 50);
-  });
-}
 function switchStu(i) {
   _releasePane();
   savePublishEdits(); // save any publish pane edits before switching students
@@ -14858,6 +14877,38 @@ function copyPublished() {
   navigator.clipboard.writeText(text).then(() => showToast('Copied!'));
 }
 
+// v3.22.39 · Copy ▾: more ways to copy. The menu opens above the button and closes with Escape or a click elsewhere.
+function copyAllSubjects() {
+  const stu = cur(); if (!stu) return;
+  savePublishEdits();
+  const parts = visibleSubjects().map(sj => {
+    const t = (sj === currentSubject ? (getPublishedPaneText() || commentText(stu, sj)) : commentText(stu, sj)) || '';
+    return t.trim() ? WIW_LABEL[sj] + '\n' + t.trim() : '';
+  }).filter(Boolean);
+  if (!parts.length) { showToast('Nothing to copy.'); return; }
+  navigator.clipboard.writeText(parts.join('\n\n')).then(() => showToast('Copied ' + (parts.length === 1 ? '1 subject' : parts.length + ' subjects') + '.'));
+}
+function _copyMenu(open) {
+  const m = document.getElementById('copyMenu'), b = document.getElementById('copyMoreBtn'); if (!m || !b) return;
+  m.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) { const f = m.querySelector('button'); if (f) f.focus(); }
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const b = document.getElementById('copyMoreBtn'), m = document.getElementById('copyMenu'); if (!b || !m) return;
+  b.addEventListener('click', e => { e.stopPropagation(); _copyMenu(m.hidden); });
+  m.addEventListener('click', e => {
+    const it = e.target.closest('[data-copy]'); if (!it) return;
+    _copyMenu(false); b.focus();
+    if (it.dataset.copy === 'all') copyAllSubjects(); else copyPublished();
+  });
+  m.addEventListener('keydown', e => {
+    const items = [...m.querySelectorAll('[role=menuitem]')], i = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); _copyMenu(false); b.focus(); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+  });
+  document.addEventListener('click', e => { if (!m.hidden && !e.target.closest('.copy-split')) _copyMenu(false); });
+});
 function _exportAllText() {
   if (!subjOn('general')) {   // v3.22.13: General hidden, so export the subjects that are shown, each with its name
     return students.map((stu, i) => {
@@ -15753,7 +15804,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.38';
+const APP_VERSION = 'v3.22.39';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17845,6 +17896,10 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.39', date: '27 December 2026', items: [
+    'Review has a new layout: the checks for each comment sit in a column beside it, and the Previous and Next buttons name the student they go to.',
+    'The arrow beside Copy in Review copies all subjects for a student at once.'
+  ]},
   { v: 'v3.22.37', date: '27 December 2026', items: [
     'If you paste text into a draft, or into the editing box in Review, that names another student in your class, a bar tells you straight away and the name is marked in the draft. You can change it to the student you are writing for, undo the paste, or keep it.'
   ]},
