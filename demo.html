@@ -245,6 +245,7 @@
   @media (max-width: 600px) { .copy-menu { right: auto; left: 0; width: min(280px, calc(100vw - 24px)); } }
   .copy-menu button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: none; border: 0; border-radius: 8px; padding: 10px 12px; cursor: pointer; color: var(--t0); font: inherit; font-size: 14px; }
   .copy-menu button span { font-size: 12px; color: var(--t1); }
+  .copy-menu button[hidden] { display: none; }
   .copy-menu button:hover, .copy-menu button:focus-visible { background: var(--accent-bg); outline: none; }
   /* v3.22.25: Semester 2 Review, the Semester 1 comment side by side (the checks then go under the comment) */
   .pub-wrap.s1on { grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr); }
@@ -2145,6 +2146,8 @@
       <button class="btn btn-green copy-more" id="copyMoreBtn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="copyMenu" aria-label="More ways to copy"><svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button>
       <div class="copy-menu" id="copyMenu" role="menu" aria-label="Ways to copy" hidden>
         <button type="button" role="menuitem" data-copy="one"><b>Copy</b><span>This comment, as it reads on screen</span></button>
+        <button type="button" role="menuitem" data-copy="sb"><b>Copy comment for School Bytes</b><span>Without the future directions, which go in their own box</span></button>
+        <button type="button" role="menuitem" data-copy="fd" data-fd-only><b>Copy future directions</b><span>Just the future directions, as they are set out now</span></button>
         <button type="button" role="menuitem" data-copy="all"><b>Copy all subjects</b><span>Each subject's comment, one after the other</span></button>
       </div>
       </div>
@@ -13364,9 +13367,37 @@ function copyAllSubjects() {
   if (!parts.length) { showToast('Nothing to copy.'); return; }
   navigator.clipboard.writeText(parts.join('\n\n')).then(() => showToast('Copied ' + (parts.length === 1 ? '1 subject' : parts.length + ' subjects') + '.'));
 }
+// v3.22.42 · Copy for School Bytes (Jason, 28 Dec): the comment and its future directions go in separate boxes there,
+// line breaks are kept, and pasting needs no clean-up. Some schools set a character limit, so it is an optional setting
+// (this device only); the message after copying says when the comment runs over it.
+function getSbLimit() { const n = parseInt(lsGet('rcb_sblimit', ''), 10); return n >= 50 && n <= 20000 ? n : 0; }
+function setSbLimit(v) {
+  const t = String(v || '').trim();
+  if (!t) { lsSet('rcb_sblimit', ''); showToast('No character limit.'); return; }
+  const n = parseInt(t, 10);
+  if (!(n >= 50 && n <= 20000)) { showToast('Enter a limit between 50 and 20,000 characters, or leave it empty.'); renderToolSettings(); return; }
+  lsSet('rcb_sblimit', String(n)); showToast('School Bytes limit: ' + n.toLocaleString('en-AU') + ' characters.');
+}
+function _sbParts(text) {
+  const lines = String(text || '').split('\n');
+  const fd = lines.filter(l => l.trim().startsWith('* ')).map(l => l.trim());
+  return { comment: stripFDLines(text) || '', fd: fd.join('\n') };
+}
+function copyForSchoolBytes(which) {
+  const stu = cur(); if (!stu) return;
+  savePublishEdits();
+  const parts = _sbParts(getPublishedPaneText() || commentText(stu, currentSubject) || '');
+  const t = which === 'fd' ? parts.fd : parts.comment;
+  if (!t.trim()) { showToast(which === 'fd' ? 'This comment has no future directions.' : 'Nothing to copy.'); return; }
+  const n = t.length, lim = which === 'fd' ? 0 : getSbLimit();
+  const what = which === 'fd' ? 'Future directions copied' : 'Copied for School Bytes';
+  const msg = what + ': ' + n.toLocaleString('en-AU') + ' characters.' + (lim && n > lim ? ' That is ' + (n - lim).toLocaleString('en-AU') + ' over your limit of ' + lim.toLocaleString('en-AU') + '.' : '');
+  navigator.clipboard.writeText(t).then(() => showToast(msg));
+}
 function _copyMenu(open) {
   const m = document.getElementById('copyMenu'), b = document.getElementById('copyMoreBtn'); if (!m || !b) return;
   m.hidden = !open; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+  m.querySelectorAll('[data-fd-only]').forEach(x => { x.hidden = currentSubject === 'general'; });   // General has no future directions
   if (open) { const f = m.querySelector('button'); if (f) f.focus(); }
 }
 document.addEventListener('DOMContentLoaded', () => {
@@ -13375,10 +13406,10 @@ document.addEventListener('DOMContentLoaded', () => {
   m.addEventListener('click', e => {
     const it = e.target.closest('[data-copy]'); if (!it) return;
     _copyMenu(false); b.focus();
-    if (it.dataset.copy === 'all') copyAllSubjects(); else copyPublished();
+    if (it.dataset.copy === 'all') copyAllSubjects(); else if (it.dataset.copy === 'sb') copyForSchoolBytes('comment'); else if (it.dataset.copy === 'fd') copyForSchoolBytes('fd'); else copyPublished();
   });
   m.addEventListener('keydown', e => {
-    const items = [...m.querySelectorAll('[role=menuitem]')], i = items.indexOf(document.activeElement);
+    const items = [...m.querySelectorAll('[role=menuitem]')].filter(x => !x.hidden), i = items.indexOf(document.activeElement);
     if (e.key === 'Escape') { e.preventDefault(); _copyMenu(false); b.focus(); }
     else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
@@ -14165,7 +14196,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.41';
+const APP_VERSION = 'v3.22.42';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -19335,6 +19366,7 @@ function renderToolSettings() {
   let h = `<div class="settings-row"><label class="settings-row-label" for="wordLimitInput">General comment word limit</label><input class="settings-num" id="wordLimitInput" type="number" min="20" max="2000" value="${getWordLimit()}" onchange="setWordLimit(this.value)"></div>`;
   h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitEng">English comment word limit</label><input class="settings-num" id="wordLimitEng" type="number" min="20" max="2000" value="${getSubjWordLimit('english')}" onchange="setSubjWordLimit('english', this.value)"></div>`;
   h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitMath">Maths comment word limit</label><input class="settings-num" id="wordLimitMath" type="number" min="20" max="2000" value="${getSubjWordLimit('maths')}" onchange="setSubjWordLimit('maths', this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="sbLimitInput">School Bytes character limit<span class="sw-help">Leave empty if your school has none. Copy for School Bytes tells you when a comment runs over.</span></label><input class="settings-num" id="sbLimitInput" type="number" min="50" max="20000" placeholder="None" value="${getSbLimit() || ''}" onchange="setSbLimit(this.value)"></div>`;
   h += `<div class="settings-row"><label class="settings-row-label" for="longLimitInput">Flag sentences longer than (words)</label><input class="settings-num" id="longLimitInput" type="number" min="5" max="100" value="${getLongLimit()}" onchange="setLongLimit(this.value)"></div>`;
   box.innerHTML = h;
   try { renderJgIgnoreSettings(); } catch (e) {}   // v3.16.9

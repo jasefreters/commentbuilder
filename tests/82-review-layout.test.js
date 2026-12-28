@@ -56,7 +56,9 @@ test('the Copy menu opens, works by keyboard, and copies all subjects with their
   assert.ok(await page.isVisible('#copyMenu'));
   assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.copy), 'one', 'focus goes into the menu');
   await page.keyboard.press('ArrowDown');
-  assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.copy), 'all');
+  assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.copy), 'sb', 'v3.22.42: Copy for School Bytes comes next');
+  await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+  assert.strictEqual(await page.evaluate(() => document.activeElement.dataset.copy), 'all', 'the arrows wrap round to the last item');
   await page.keyboard.press('Escape');
   assert.ok(!(await page.isVisible('#copyMenu')));
   assert.strictEqual(await page.evaluate(() => document.activeElement.id), 'copyMoreBtn', 'focus comes back to the arrow');
