@@ -1582,6 +1582,14 @@
   /* v3.17.1: the subject colour runs through the tab strip, the draft pane and its buttons, so the draft you are typing into is obvious */
   body { --sc-fill: var(--subj-general-fill); --sc-on: var(--subj-general-on); --sc-tint: var(--subj-general-tint); --sc-ink: var(--subj-general-ink); --sc-line: var(--subj-general); --sc-btn: var(--subj-general-btn); --sc-btnon: var(--subj-general-btnon); }
   body[data-subject="english"] { --sc-fill: var(--subj-english-fill); --sc-on: var(--subj-english-on); --sc-tint: var(--subj-english-tint); --sc-ink: var(--subj-english-ink); --sc-line: var(--subj-english); --sc-btn: var(--subj-english-btn); --sc-btnon: var(--subj-english-btnon); }
+  :root { --subj-custom-fill: #F3DDEB; --subj-custom-on: #6E2B57; --subj-custom-tint: #FBF1F7; --subj-custom-ink: #6E2B57; --subj-custom: #CF93B9; --subj-custom-btn: #8E3A70; --subj-custom-btnon: #FFFFFF; }
+  html.dark { --subj-custom-fill: #5A2A4A; --subj-custom-on: #FFE1F2; --subj-custom-tint: #331B2B; --subj-custom-ink: #F7C5E2; --subj-custom: #C47AA8; --subj-custom-btn: #F0A8D2; --subj-custom-btnon: #14121C; }
+  html[data-scheme="classic"] { --subj-custom-fill: #9D2B6B; --subj-custom-on: #FFFFFF; --subj-custom-tint: #FBEAF3; --subj-custom-ink: #6B1E49; --subj-custom: #9D2B6B; --subj-custom-btn: #9D2B6B; --subj-custom-btnon: #FFFFFF; }
+  html.dark[data-scheme="classic"] { --subj-custom-fill: #F07BBE; --subj-custom-on: #0B1118; --subj-custom-tint: #2E1626; --subj-custom-ink: #FFB7DD; --subj-custom: #F07BBE; --subj-custom-btn: #F07BBE; --subj-custom-btnon: #0B1118; }
+  body[data-subject="custom"] { --sc-fill: var(--subj-custom-fill); --sc-on: var(--subj-custom-on); --sc-tint: var(--subj-custom-tint); --sc-ink: var(--subj-custom-ink); --sc-line: var(--subj-custom); --sc-btn: var(--subj-custom-btn); --sc-btnon: var(--subj-custom-btnon); }
+  .stu-subj-tab.active.custom { background: var(--sc-fill); color: var(--sc-on); border-bottom-color: var(--sc-line); border-radius: 10px 10px 0 0; margin-bottom: -3px; box-shadow: inset 0 0 0 1.5px var(--sc-line); }
+  #doneBtn[hidden], #quickBtn[hidden], #cTools[hidden], .stu-subj-tab[hidden] { display: none; }
+  .cust-note { font-size: 13px; color: var(--t1); padding: 10px 12px; line-height: 1.5; }
   body[data-subject="maths"] { --sc-fill: var(--subj-maths-fill); --sc-on: var(--subj-maths-on); --sc-tint: var(--subj-maths-tint); --sc-ink: var(--subj-maths-ink); --sc-line: var(--subj-maths); --sc-btn: var(--subj-maths-btn); --sc-btnon: var(--subj-maths-btnon); }
   .stu-subj-tabs { border-bottom: 3px solid var(--sc-line); }
   .stu-subj-tab.active, .stu-subj-tab.active.english, .stu-subj-tab.active.maths { background: var(--sc-fill); color: var(--sc-on); border-bottom-color: var(--sc-line); border-radius: 10px 10px 0 0; margin-bottom: -3px; box-shadow: inset 0 0 0 1.5px var(--sc-line); }
@@ -2034,6 +2042,7 @@
           <button class="stu-subj-tab active" id="tabGeneral" role="tab" onclick="setSubject('general')">General</button>
           <button class="stu-subj-tab english" id="tabEnglish" role="tab" onclick="setSubject('english')">English</button>
           <button class="stu-subj-tab maths" id="tabMaths" role="tab" onclick="setSubject('maths')">Maths</button>
+          <button class="stu-subj-tab custom" id="tabCustom" role="tab" type="button" hidden>Custom</button>
         </div>
         <nav class="sidebar" id="sidebar" aria-label="Category"></nav>
         <div class="c-tools" id="cTools">
@@ -5228,7 +5237,7 @@ function getPublishedTextRaw(stu) {
 let currentSubject = 'general'; // 'general' | 'english' | 'maths'
 
 function setSubject(subj) {
-  if (!subjOn(subj)) subj = visibleSubjects()[0];   // v3.22.13: a hidden subject can't be opened
+  if (subj === 'custom' ? !custOn() : !subjOn(subj)) subj = visibleSubjects()[0] || (custOn() ? 'custom' : 'general');   // v3.22.13: a hidden subject can't be opened (v3.22.45: Custom only while it has topics)
   // Save publish edits for the CURRENT subject BEFORE changing currentSubject
   // (savePublishEdits/saveCur use currentSubject to determine which key to write to)
   if (currentView === 'publish') savePublishEdits();
@@ -5253,11 +5262,13 @@ function setSubject(subj) {
   document.getElementById('tabGeneral').className = 'stu-subj-tab' + (subj === 'general' ? ' active' : '');
   document.getElementById('tabEnglish').className = 'stu-subj-tab english' + (subj === 'english' ? ' active' : '');
   document.getElementById('tabMaths').className = 'stu-subj-tab maths' + (subj === 'maths' ? ' active' : '');
+  { const tc = document.getElementById('tabCustom'); if (tc) tc.className = 'stu-subj-tab custom' + (subj === 'custom' ? ' active' : ''); }
 
   // Switch to first category for this subject
-  currentTab = visibleCats(subj)[0];   // v3.22.14: the first category shown
+  currentTab = subj === 'custom' ? custSettings().topics[0] : visibleCats(subj)[0];   // v3.22.14: the first category shown
   // Stay in whatever view we're in — if Publish, re-render for new subject
-  if (currentView === 'publish') {
+  if (currentView === 'publish' && subj === 'custom') { setView('build'); render(); }   // shortcut: Review has no Custom comment until Phase 4
+  else if (currentView === 'publish') {
     renderPublish();
   } else {
     if (currentView !== 'build') setView('build');
@@ -5329,6 +5340,125 @@ function moveCustTopic(topic, dir) {
   t[i] = t[j]; t[j] = topic; return setCustSettings({ topics: t });
 }
 function _custLabel(topic) { const i = topic.indexOf(':'); return WIW_LABEL[topic.slice(0, i)] + ': ' + topic.slice(i + 1); }
+// v3.22.45 (Phase 3a): the Custom tab on Build. Its picks are its own (custSelected, by topic; custOrdered, in pick order);
+// grades, year, name and pronouns are the student's, the same the other tabs use. Nothing here writes General, English or Maths.
+function custTopicParts(t) { const i = String(t).indexOf(':'); return [t.slice(0, i), t.slice(i + 1)]; }
+function custChipLabel(t) { const cat = custTopicParts(t)[1]; return custSettings().topics.some(o => o !== t && custTopicParts(o)[1] === cat) ? _custLabel(t) : cat; }
+function custPicks(stu, t) { const s = stu && stu.custSelected; return s && Array.isArray(s[t]) ? s[t] : []; }
+function custGrades(stu, t) { const [sj, cat] = custTopicParts(t); return sj === 'general' ? [] : normaliseGradeVal(effGrades(stu, sj)[cat]); }
+function custToggle(t, key) {
+  const stu = cur(), sel = Object.assign({}, stu.custSelected || {}), list = (sel[t] || []).slice(), i = list.indexOf(key);
+  if (i === -1) list.push(key); else list.splice(i, 1);
+  if (list.length) sel[t] = list; else delete sel[t];
+  const ord = (stu.custOrdered || []).filter(k => k !== key);
+  if (i === -1) ord.push(key);
+  if (Object.keys(sel).length) stu.custSelected = sel; else delete stu.custSelected;   // empty fields stay absent (sync fingerprints)
+  if (ord.length) stu.custOrdered = ord; else delete stu.custOrdered;
+  delete stu.pubEditCustom; delete stu.pubEditCustom_fdHash; delete stu.pubEditCustom_subject;
+  render();
+}
+// the comment: topics in the teacher's order, a new paragraph where the home subject changes; name and pronouns take turns across it all
+function custBuiltText(stu) {
+  const p = stu && PR[stu.pronoun]; if (!p) return '';
+  const name = cn(stu) || '[Name]', counter = { value: 0 }, paras = [];
+  let last = null;
+  custSettings().topics.forEach(t => {
+    const sj = custTopicParts(t)[0], picks = custPicks(stu, t); if (!picks.length) return;
+    const yr = sj === 'general' ? (stu.year || '') : yrA(stu, sj);
+    if (sj !== last) paras.push([]);
+    last = sj;
+    picks.forEach(k => paras[paras.length - 1].push(applyAlternation(resolveKey(k, stu), name, p, counter, yr)));
+  });
+  return paras.length ? enforceAltText(stu, paras.map(x => x.join(' ')).join('\n\n')) : '';
+}
+// the bank helpers (year and stage rules, syllabus tags) read currentSubject, so they run as the home subject for a moment
+function custAsSubj(sj, cat, fn) {
+  const keepS = currentSubject, keepT = currentTab;
+  currentSubject = sj; currentTab = cat;
+  try { return fn(); } finally { currentSubject = keepS; currentTab = keepT; }
+}
+function custSetGrade(t, g) {   // the student's own strand grade, as the English or Maths tab sets it
+  const [sj, cat] = custTopicParts(t);
+  custAsSubj(sj, cat, () => setCurGrade(cat, g));
+  render();
+}
+function renderCustSidebar() {
+  const el = document.getElementById('sidebar'); if (!el) return;
+  el.innerHTML = '<div class="s-label">Topics</div>';
+  custSettings().topics.forEach(t => {
+    const n = custPicks(cur(), t).length, b = document.createElement('button');
+    b.type = 'button'; b.className = 'cat-btn' + (currentTab === t ? ' active' : '') + (n ? ' has-sel' : ''); b.dataset.custTab = t;
+    const nm = document.createElement('span'); nm.className = 'cat-name'; nm.textContent = custChipLabel(t); b.appendChild(nm);
+    b.insertAdjacentHTML('beforeend', gradeDotsHtml(custGrades(cur(), t)));
+    if (n) { const c = document.createElement('span'); c.className = 'cat-count'; c.textContent = String(n); b.appendChild(c); }
+    b.addEventListener('click', () => { currentTab = t; render(); });
+    el.appendChild(b);
+  });
+}
+function renderCustOpts() {
+  const grid = document.getElementById('optsGrid'), gradeSel = document.getElementById('gradeSelWrap'), stu = cur(), t = currentTab;
+  grid.innerHTML = '';
+  const note = (txt, id) => { const d = document.createElement('div'); d.className = 'cust-note'; if (id) d.id = id; d.textContent = txt; grid.appendChild(d); };
+  if (!t || !stu) { document.getElementById('cTitle').textContent = custSettings().name; gradeSel.style.display = 'none'; note('Tick the topics your ' + custSettings().name + ' comment covers in Settings \u203a Comments.'); return; }
+  document.getElementById('cTitle').textContent = custChipLabel(t);
+  const [sj, cat] = custTopicParts(t), picks = custPicks(stu, t), name = cn(stu) || '[Name]', p = PR[stu.pronoun];
+  const divider = (label, cls) => { const d = document.createElement('div'); d.className = cls + '-divider'; d.innerHTML = '<div class="' + cls + '-divider-line"></div><span class="' + cls + '-divider-label"></span><div class="' + cls + '-divider-line"></div>'; d.querySelector('span').textContent = label; grid.appendChild(d); };
+  const add = (key, yr) => {
+    const on = picks.includes(key), b = document.createElement('button');
+    b.type = 'button'; b.className = 'opt' + (on ? ' sel' : ''); b.setAttribute('aria-pressed', String(on));
+    b.textContent = applyRaw(key, name, p, yr); addSylTag(b, key);
+    b.addEventListener('click', () => custToggle(t, key));
+    grid.appendChild(b);
+  };
+  if (sj === 'general') {
+    gradeSel.style.display = 'none';
+    const bank = RAW[cat] || [], bounds = TIER_BOUNDARIES[cat] || {}, labels = { strong: 'Positive', average: 'Average', developing: 'Developing' };
+    let last = null;
+    bank.filter(k => inSemester(k) || picks.includes(k)).forEach(k => {
+      const tier = bounds.average == null ? null : _tierOfRaw(cat, k);
+      if (tier && tier !== last) { divider(labels[tier], 'tier'); last = tier; }
+      add(k, stu.year || '');
+    });
+    picks.filter(k => !bank.includes(k)).forEach(k => add(k, stu.year || ''));   // a pick the bank no longer has stays, so it can be taken out
+    return;
+  }
+  const grades = custGrades(stu, t);
+  gradeSel.style.display = 'flex'; gradeSel.innerHTML = '';
+  const gl = document.createElement('span'); gl.className = 'grade-sel-label'; gl.textContent = 'Grade:'; gradeSel.appendChild(gl);
+  GRADE_ORDER.forEach(g => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'grade-btn' + (grades.includes(g) ? ' active-' + g : ''); b.dataset.custGrade = g;
+    b.textContent = g + ' '; const l = document.createElement('span'); l.className = 'grade-btn-lbl'; l.textContent = GRADE_LABELS[g]; b.appendChild(l);
+    b.addEventListener('click', () => custSetGrade(t, g)); gradeSel.appendChild(b);
+  });
+  const bank = (sj === 'english' ? ENGLISH_BANK : MATHS_BANK)[cat] || {}, yr = yrA(stu, sj);
+  if (bank.U && bank.U.length && !stu.year) note('Choose this student\u2019s year to see the Kindergarten to Year 6 comments for this topic.', 'noYearHint');
+  if (!grades.length) note('No grade set, so every grade is shown. The grade is the same one the ' + WIW_LABEL[sj] + ' tab uses.');
+  const shown = new Set();
+  custAsSubj(sj, cat, () => {
+    const all = grades.length ? null : yearAllGrades(bank);
+    (grades.length ? grades : GRADE_ORDER).forEach(g => {
+      const list = (grades.length ? bankSentsForGrade(bank, g) : (all[g] || [])).filter(k => !shown.has(k));
+      if (!list.length) return;
+      divider(g + ' \u00b7 ' + GRADE_LABELS[g], 'grade');
+      list.forEach(k => { shown.add(k); add(k, yr); });
+    });
+    const rest = picks.filter(k => !shown.has(k));   // a pick not offered at this grade stays, so it can be taken out
+    if (rest.length) { divider('Already in the comment', 'grade'); rest.forEach(k => add(k, yr)); }
+  });
+}
+function renderCustOut() {
+  const el = document.getElementById('outEditable'), stu = cur(); if (!el || !stu) return;
+  _paneOwner = null;   // shortcut: the Custom draft can't be typed in until Phase 3b, and nothing reads this pane back into a comment
+  el.setAttribute('contenteditable', 'false');
+  const text = stu.custDraftEdited && stu.custDraft ? stu.custDraft : custBuiltText(stu);
+  el.innerText = text;
+  const words = text.trim().split(/\s+/).filter(Boolean).length, lim = custSettings().words;
+  const badge = document.getElementById('wcBadge'), bar = document.getElementById('wcBar'), eb = document.getElementById('draftEditBar');
+  if (badge) { badge.textContent = words + ' / ' + lim; badge.className = words > lim ? 'wc over' : 'wc'; }
+  if (bar) { bar.style.width = Math.min(100, words / lim * 100) + '%'; bar.className = words > lim ? 'wc-bar over' : 'wc-bar'; }
+  if (eb) eb.className = 'draft-edit-bar';
+  updateSubjTabIndicators();
+}
 function subjOn(subj) { return !hideSettings().subjects.includes(subj); }
 function visibleSubjects() { return WIW_SUBJECTS.filter(subjOn); }
 function catOn(subj, cat) { return !(hideSettings().cats[subj] || []).includes(cat); }
@@ -5351,12 +5481,19 @@ function applySubjVisibility() {
     if (tab) { tab.hidden = !on; tab.setAttribute('aria-hidden', on ? 'false' : 'true'); }
     document.querySelectorAll('[data-pubsubj="' + sj + '"]').forEach(b => { b.hidden = !on; });
   });
-  const one = visibleSubjects().length === 1;
+  const tc = document.getElementById('tabCustom');
+  if (tc) { tc.hidden = !custOn(); tc.setAttribute('aria-hidden', custOn() ? 'false' : 'true'); if (!tc._bound) { tc._bound = true; tc.addEventListener('click', () => setSubject('custom')); } }
+  const one = visibleSubjects().length + (custOn() ? 1 : 0) === 1;
   const tabs = document.getElementById('stuSubjTabs'); if (tabs) tabs.hidden = one;
   const pub = document.getElementById('pubSubj'); if (pub) pub.hidden = one;
 }
 function _ensureVisibleSubject() {
-  if (!subjOn(currentSubject) && visibleSubjects().length) setSubject(visibleSubjects()[0]);   // shortcut: with only Custom on there's no tab to move to until Phase 3 adds it
+  if (currentSubject === 'custom') {   // v3.22.45
+    if (!custOn()) setSubject(visibleSubjects()[0] || 'general');
+    else if (!custSettings().topics.includes(currentTab)) currentTab = custSettings().topics[0];
+    return;
+  }
+  if (!subjOn(currentSubject)) setSubject(visibleSubjects()[0] || (custOn() ? 'custom' : 'general'));
   else if (currentTab && !catOn(currentSubject, currentTab)) currentTab = visibleCats(currentSubject)[0];   // v3.22.14: the open category was hidden
 }
 function _wiwChanged() {
@@ -7711,6 +7848,7 @@ function render() {
   renderOut();
   renderStuBar();
   paintQuickBtn();   // v3.17.28
+  { const qb = document.getElementById('quickBtn'); if (qb) qb.hidden = currentSubject === 'custom'; }   // shortcut: Quick mode comes to Custom in Phase 3c
 }
 
 function paintChipScroll() {
@@ -7744,6 +7882,7 @@ function paintChipScroll() {
 window.addEventListener('resize', () => paintChipScroll());
 
 function renderSidebar() {
+  if (currentSubject === 'custom') return renderCustSidebar();   // v3.22.45
   const el = document.getElementById('sidebar');
   el.innerHTML = '<div class="s-label">Categories</div>';
   const cats = getCatList();
@@ -8786,7 +8925,8 @@ function addSportTpl(id) {
 }
 const TIER_BOUNDARIES = {"Emotional Wellbeing":{"average":10,"developing":10},"Personality":{"average":1,"developing":2},"Effort & Work Habits":{"average":1,"developing":2},"Reflection & Goal Setting":{"average":10,"developing":10},"Communication & Collaboration":{"average":1,"developing":2},"Social Skills":{"average":1,"developing":2},"Leadership":{"average":1,"developing":null},"Roles & Responsibilities":{"average":null,"developing":null},"Independence":{"average":1,"developing":2},"Semester KLAs":{"average":null,"developing":null},"Interests & Passions":{"average":null,"developing":null},"Sport & Extracurricular":{"average":null,"developing":null},"EAL/D":{"average":null,"developing":null},"Attendance":{"average":1,"developing":2},"Closing Statement":{"average":1,"developing":null}};
 
-function renderOpts() { try { applyGeneralLevel(); } catch (e) {} _renderOptsCore(); markLongOpts(); scrollListToTop(); }   // v3.14.0: Personality level
+function renderOpts() { { const ct = document.getElementById('cTools'); if (ct) ct.hidden = currentSubject === 'custom'; }   // shortcut: own sentences and the level filter come to Custom later
+  if (currentSubject === 'custom') { renderCustOpts(); markLongOpts(); return; } try { applyGeneralLevel(); } catch (e) {} _renderOptsCore(); markLongOpts(); scrollListToTop(); }   // v3.14.0: Personality level
 // v3.16.13: a new category (or student, subject or semester) opens at the top of the list, so the Semester 1 sentence is in view.
 // Choosing a sentence, or any other redraw of the same list, keeps the place. Settings can turn this off.
 let _scrollKey = null;
@@ -9657,7 +9797,7 @@ function _releasePane() {   // while currentIdx still points at the student whos
   const el = document.getElementById('outEditable');
   if (el && document.activeElement === el) el.blur();
 }
-function renderOut() { _renderOutCore(); updateSentChip(); }
+function renderOut() { if (currentSubject === 'custom') { renderCustOut(); return; } document.getElementById('outEditable').setAttribute('contenteditable', 'true'); _renderOutCore(); updateSentChip(); }
 function _renderOutCore() {
   const el = document.getElementById('outEditable');
   const editBar = document.getElementById('draftEditBar');
@@ -9938,13 +10078,14 @@ function paintStudentChrome() {
   const prev = document.getElementById('stuPrevBtn'), next = document.getElementById('stuNextBtn');
   if (prev) prev.disabled = currentIdx === 0;
   if (next) next.disabled = currentIdx >= students.length - 1;
-  const subjName = { general: 'General', english: 'English', maths: 'Maths' }[currentSubject] || 'General';
+  const subjName = currentSubject === 'custom' ? escHtml(custSettings().name) : ({ general: 'General', english: 'English', maths: 'Maths' }[currentSubject] || 'General');
   const t = document.getElementById('draftTitle');
   if (t) t.innerHTML = `<span class="p-sub">${subjName} draft</span><span class="p-name">${escHtml((stu.name && stu.name.trim()) || 'New student')}${stu.year ? ' · Year ' + escHtml(String(stu.year)) : ''}</span>`;
-  const cl = document.getElementById('copyBtnLabel'); if (cl) cl.textContent = `Copy ${subjName} comment`;
+  const cl = document.getElementById('copyBtnLabel'); if (cl) cl.textContent = currentSubject === 'custom' ? 'Copy ' + custSettings().name + ' comment' : `Copy ${subjName} comment`;
   const done = subjState(stu, currentSubject) === 'done';
   const db = document.getElementById('doneBtn');
-  if (db) {
+  if (db) db.hidden = currentSubject === 'custom';   // shortcut: Custom's Done tick comes with the class board (Phase 5)
+  if (db && currentSubject !== 'custom') {
     db.classList.toggle('on', done);
     db.setAttribute('aria-pressed', done ? 'true' : 'false');
     db.textContent = done ? `✓ ${subjName} done` : `Mark ${subjName} as done`;
@@ -9963,6 +10104,7 @@ function stepStu(dir) {
   switchStu(i);
 }
 function toggleDone() {
+  if (currentSubject === 'custom') return;   // never marks General done from the Custom tab
   const stu = cur();
   const subj = currentSubject;
   const key = subj === 'english' ? 'engPublished' : subj === 'maths' ? 'mathPublished' : 'published';
@@ -10008,6 +10150,8 @@ function updateSubjTabIndicators() {
     tab.innerHTML = label + `<span class="st-badge ${st}">${STATE_LABEL[st]}</span>`;
     tab.setAttribute('aria-selected', currentSubject === subj ? 'true' : 'false');
   });
+  const tc = document.getElementById('tabCustom');   // v3.22.45
+  if (tc) { const st = subjState(cur(), 'custom'); tc.className = 'stu-subj-tab custom' + (currentSubject === 'custom' ? ' active' : ''); tc.textContent = custSettings().name; const b = document.createElement('span'); b.className = 'st-badge ' + st; b.textContent = STATE_LABEL[st]; tc.appendChild(b); tc.setAttribute('aria-selected', currentSubject === 'custom' ? 'true' : 'false'); }
   applySubjVisibility();   // v3.22.13
 }
 
@@ -10078,6 +10222,7 @@ function insertPlaceholder(i) {
   ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function toggleComposer() {
+  if (currentSubject === 'custom') return;   // never writes General's own sentences from the Custom tab
   _composerOpen = !_composerOpen;
   renderOpts();
   if (_composerOpen) { const ta = document.getElementById('customInput'); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'nearest' }); } }
@@ -10872,8 +11017,7 @@ function _subjOrder(stu, subj, text) {
 function getSubjectPublishText(stu, subj) {
   // subj can be passed explicitly (from renderPublish snapshot) or falls back to global
   const subject = subj || currentSubject;
-  // shortcut: Custom reads only its hand-edited draft until Phase 3 builds it from its picks (claude/custom-comment-plan.md)
-  if (subject === 'custom') return stu.custDraftEdited && stu.custDraft ? stu.custDraft : '';
+  if (subject === 'custom') return stu.custDraftEdited && stu.custDraft ? stu.custDraft : custBuiltText(stu);   // v3.22.45
   // Returns the correct published text depending on the active subject
   if (subject === 'english') {
     const name = cn(stu) || '[Name]';
@@ -11883,6 +12027,7 @@ function _reviewToDraftIfChanged() {
   } catch (e) { console.warn('review to draft', e); }
 }
 function setView(v) {
+  if (v === 'publish' && currentSubject === 'custom') { showToast('Review for the ' + custSettings().name + ' comment is coming soon.'); return; }   // shortcut: until Phase 4
   if (v !== 'publish') { try { closeSynDropdown(); } catch (e) {} }
   document.body.dataset.view = v;   // v3.16.29: lets the version tag step aside on Review
   if (currentView === 'build') flushDraftPane(); // sync draft pane before leaving Build
@@ -13118,7 +13263,10 @@ function resolveKey(key, stu) {
 
 function clearCurrent() {
   saveCur(); snapshotStudent(cur(), 'Before clearing', true);   // v3.16.0
-  if (currentSubject === 'english') {
+  if (currentSubject === 'custom') {   // v3.22.45: only the Custom comment; General, English and Maths are never touched from its tab
+    ['custSelected', 'custOrdered', 'custLayout', 'custDraft', 'custDraftEdited', 'custFD', 'pubEditCustom', 'pubEditCustom_fdHash', 'pubEditCustom_subject'].forEach(k => { delete cur()[k]; });
+    showToast(custSettings().name + ' comment cleared.');
+  } else if (currentSubject === 'english') {
     cur().engSelected = {}; cur().engOrdered = []; cur().engDraft = null; cur().engFD = [];
     showToast('English comment cleared.');
   } else if (currentSubject === 'maths') {
@@ -14325,7 +14473,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.44';
+const APP_VERSION = 'v3.22.45';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15323,6 +15471,7 @@ function _startFromCandidates(subj) {
   return students.map((s, i) => ({ s, i })).filter(({ s, i }) => i !== currentIdx && subjState(s, subj) !== 'none' && String(commentText(s, subj) || '').trim());
 }
 function openStartFrom() {
+  if (currentSubject === 'custom') { showToast('Starting from another student comes to the ' + custSettings().name + ' comment later.'); return; }   // shortcut: Phase 3b
   saveCur();
   try { flushDraftPane(); } catch (e) {}
   const subj = currentSubject, L = { general: 'General', english: 'English', maths: 'Maths' }[subj];
@@ -18975,6 +19124,7 @@ function renderMoreSettings() {
 function getWordLimit() { const n = parseInt(lsGet('rcb_wordlimit', '200'), 10); return n >= 20 && n <= 2000 ? n : 200; }
 // v3.16.0: English and Maths have their own limits (125 words unless changed in Settings)
 function getSubjWordLimit(subj) {
+  if (subj === 'custom') return custSettings().words;   // v3.22.45
   if (subj === 'english' || subj === 'maths') { const n = parseInt(lsGet(subj === 'english' ? 'rcb_wordlimit_eng' : 'rcb_wordlimit_math', '125'), 10); return n >= 20 && n <= 2000 ? n : 125; }
   return getWordLimit();
 }
