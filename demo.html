@@ -1588,6 +1588,7 @@
   html.dark[data-scheme="classic"] { --subj-custom-fill: #F07BBE; --subj-custom-on: #0B1118; --subj-custom-tint: #2E1626; --subj-custom-ink: #FFB7DD; --subj-custom: #F07BBE; --subj-custom-btn: #F07BBE; --subj-custom-btnon: #0B1118; }
   body[data-subject="custom"] { --sc-fill: var(--subj-custom-fill); --sc-on: var(--subj-custom-on); --sc-tint: var(--subj-custom-tint); --sc-ink: var(--subj-custom-ink); --sc-line: var(--subj-custom); --sc-btn: var(--subj-custom-btn); --sc-btnon: var(--subj-custom-btnon); }
   .stu-subj-tab.active.custom { background: var(--sc-fill); color: var(--sc-on); border-bottom-color: var(--sc-line); border-radius: 10px 10px 0 0; margin-bottom: -3px; box-shadow: inset 0 0 0 1.5px var(--sc-line); }
+  #doneBtn[hidden], #quickBtn[hidden], #cTools[hidden], .stu-subj-tab[hidden] { display: none; }
   .cust-note { font-size: 13px; color: var(--t1); padding: 10px 12px; line-height: 1.5; }
   body[data-subject="maths"] { --sc-fill: var(--subj-maths-fill); --sc-on: var(--subj-maths-on); --sc-tint: var(--subj-maths-tint); --sc-ink: var(--subj-maths-ink); --sc-line: var(--subj-maths); --sc-btn: var(--subj-maths-btn); --sc-btnon: var(--subj-maths-btnon); }
   .stu-subj-tabs { border-bottom: 3px solid var(--sc-line); }
@@ -5449,7 +5450,7 @@ function renderCustOut() {
   const el = document.getElementById('outEditable'), stu = cur(); if (!el || !stu) return;
   _paneOwner = null;   // shortcut: the Custom draft can't be typed in until Phase 3b, and nothing reads this pane back into a comment
   el.setAttribute('contenteditable', 'false');
-  const text = getSubjectPublishText(stu, 'custom');
+  const text = stu.custDraftEdited && stu.custDraft ? stu.custDraft : custBuiltText(stu);
   el.innerText = text;
   const words = text.trim().split(/\s+/).filter(Boolean).length, lim = custSettings().words;
   const badge = document.getElementById('wcBadge'), bar = document.getElementById('wcBar'), eb = document.getElementById('draftEditBar');
@@ -8924,7 +8925,8 @@ function addSportTpl(id) {
 }
 const TIER_BOUNDARIES = {"Emotional Wellbeing":{"average":10,"developing":10},"Personality":{"average":1,"developing":2},"Effort & Work Habits":{"average":1,"developing":2},"Reflection & Goal Setting":{"average":10,"developing":10},"Communication & Collaboration":{"average":1,"developing":2},"Social Skills":{"average":1,"developing":2},"Leadership":{"average":1,"developing":null},"Roles & Responsibilities":{"average":null,"developing":null},"Independence":{"average":1,"developing":2},"Semester KLAs":{"average":null,"developing":null},"Interests & Passions":{"average":null,"developing":null},"Sport & Extracurricular":{"average":null,"developing":null},"EAL/D":{"average":null,"developing":null},"Attendance":{"average":1,"developing":2},"Closing Statement":{"average":1,"developing":null}};
 
-function renderOpts() { if (currentSubject === 'custom') { renderCustOpts(); markLongOpts(); return; } try { applyGeneralLevel(); } catch (e) {} _renderOptsCore(); markLongOpts(); scrollListToTop(); }   // v3.14.0: Personality level
+function renderOpts() { { const ct = document.getElementById('cTools'); if (ct) ct.hidden = currentSubject === 'custom'; }   // shortcut: own sentences and the level filter come to Custom later
+  if (currentSubject === 'custom') { renderCustOpts(); markLongOpts(); return; } try { applyGeneralLevel(); } catch (e) {} _renderOptsCore(); markLongOpts(); scrollListToTop(); }   // v3.14.0: Personality level
 // v3.16.13: a new category (or student, subject or semester) opens at the top of the list, so the Semester 1 sentence is in view.
 // Choosing a sentence, or any other redraw of the same list, keeps the place. Settings can turn this off.
 let _scrollKey = null;
@@ -10220,6 +10222,7 @@ function insertPlaceholder(i) {
   ta.dispatchEvent(new Event('input', { bubbles: true }));
 }
 function toggleComposer() {
+  if (currentSubject === 'custom') return;   // never writes General's own sentences from the Custom tab
   _composerOpen = !_composerOpen;
   renderOpts();
   if (_composerOpen) { const ta = document.getElementById('customInput'); if (ta) { ta.focus(); ta.scrollIntoView({ block: 'nearest' }); } }
@@ -13260,7 +13263,10 @@ function resolveKey(key, stu) {
 
 function clearCurrent() {
   saveCur(); snapshotStudent(cur(), 'Before clearing', true);   // v3.16.0
-  if (currentSubject === 'english') {
+  if (currentSubject === 'custom') {   // v3.22.45: only the Custom comment; General, English and Maths are never touched from its tab
+    ['custSelected', 'custOrdered', 'custLayout', 'custDraft', 'custDraftEdited', 'custFD', 'pubEditCustom', 'pubEditCustom_fdHash', 'pubEditCustom_subject'].forEach(k => { delete cur()[k]; });
+    showToast(custSettings().name + ' comment cleared.');
+  } else if (currentSubject === 'english') {
     cur().engSelected = {}; cur().engOrdered = []; cur().engDraft = null; cur().engFD = [];
     showToast('English comment cleared.');
   } else if (currentSubject === 'maths') {
@@ -15465,6 +15471,7 @@ function _startFromCandidates(subj) {
   return students.map((s, i) => ({ s, i })).filter(({ s, i }) => i !== currentIdx && subjState(s, subj) !== 'none' && String(commentText(s, subj) || '').trim());
 }
 function openStartFrom() {
+  if (currentSubject === 'custom') { showToast('Starting from another student comes to the ' + custSettings().name + ' comment later.'); return; }   // shortcut: Phase 3b
   saveCur();
   try { flushDraftPane(); } catch (e) {}
   const subj = currentSubject, L = { general: 'General', english: 'English', maths: 'Maths' }[subj];

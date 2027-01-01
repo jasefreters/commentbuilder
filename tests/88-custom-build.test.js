@@ -18,7 +18,7 @@ const others = (stu) => JSON.stringify(Object.keys(stu).filter(k => !_isSubjKey(
 test('the tab shows only while Custom is on with topics, with its name and topics', async () => {
   const page = await openApp();
   const r = await page.evaluate((s) => {
-    const out = { hiddenAtStart: document.getElementById('tabCustom').hidden };
+    const out = { hiddenAtStart: getComputedStyle(document.getElementById('tabCustom')).display === 'none' };
     eval(s)();
     const tab = document.getElementById('tabCustom');
     out.shown = !tab.hidden; out.label = tab.firstChild.textContent;
@@ -65,6 +65,10 @@ test('picks build the Custom comment only: paragraphs by subject, names take tur
     document.querySelectorAll('#optsGrid .opt.sel')[0].click();   // take one out again
     out.afterOut = stu.custSelected['english:Oral Language & Communication'].length;
     out.ava = Object.keys(students[1]).filter(k => _isSubjKey('custom', k));
+    const gBefore = JSON.stringify([stu.selected, stu.ordered, stu.engSelected, stu.mathSelected]);
+    clearCurrent();
+    out.cleared = Object.keys(stu).filter(k => _isSubjKey('custom', k));
+    out.othersKept = JSON.stringify([stu.selected, stu.ordered, stu.engSelected, stu.mathSelected]) === gBefore;
     return out;
   }, setup.toString());
   assert.strictEqual(r.sel['general:Personality'].length, 1);
@@ -82,6 +86,8 @@ test('picks build the Custom comment only: paragraphs by subject, names take tur
   assert.strictEqual(r.selBtn, 2);
   assert.strictEqual(r.afterOut, 1);
   assert.deepStrictEqual(r.ava, [], 'another student is untouched');
+  assert.deepStrictEqual(r.cleared, [], 'Clear this comment on the Custom tab clears only Custom');
+  assert.strictEqual(r.othersKept, true);
   assert.deepStrictEqual(page.errors, []);
 });
 
@@ -145,13 +151,15 @@ test('not yet: typing in the Custom draft, Done and Review', async () => {
     eval(s)();
     setSubject('custom');
     const el = document.getElementById('outEditable');
-    const out = { editable: el.getAttribute('contenteditable'), doneHidden: document.getElementById('doneBtn').hidden, quickHidden: document.getElementById('quickBtn') ? document.getElementById('quickBtn').hidden : true };
+    const gone = (id) => { const e = document.getElementById(id); return !e || getComputedStyle(e).display === 'none'; };
+    const out = { editable: el.getAttribute('contenteditable'), doneHidden: gone('doneBtn'), quickHidden: gone('quickBtn'), toolsHidden: gone('cTools') };
+    const gc = JSON.stringify(cur().custom || null); toggleComposer(); out.noComposer = !document.getElementById('customInput') && JSON.stringify(cur().custom || null) === gc;
     const pub = cur().published;
     toggleDone(); out.generalDone = cur().published === pub;
     setView('publish'); out.view = currentView;
     setSubject('general');
     out.editableAgain = el.getAttribute('contenteditable');
-    out.doneBack = !document.getElementById('doneBtn').hidden;
+    out.doneBack = !gone('doneBtn') && !gone('cTools');
     setSubject('custom'); setCustSettings({ on: false });
     out.offGoesToGeneral = currentSubject;
     return out;
@@ -159,6 +167,8 @@ test('not yet: typing in the Custom draft, Done and Review', async () => {
   assert.strictEqual(r.editable, 'false');
   assert.strictEqual(r.doneHidden, true);
   assert.strictEqual(r.quickHidden, true);
+  assert.strictEqual(r.toolsHidden, true, 'no Write your own sentence or level filter on Custom yet');
+  assert.strictEqual(r.noComposer, true);
   assert.strictEqual(r.generalDone, true, 'never marks General done from the Custom tab');
   assert.strictEqual(r.view, 'build');
   assert.strictEqual(r.editableAgain, 'true');
