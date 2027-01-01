@@ -145,7 +145,7 @@ test('an unticked topic keeps its picks and brings them back when ticked again',
   assert.deepStrictEqual(page.errors, []);
 });
 
-test('on Custom: no Done button yet; the draft can be typed in (v3.22.46); Quick mode (v3.22.47) and Review (v3.22.48) open', async () => {
+test('on Custom: the draft can be typed in (v3.22.46); Quick mode (v3.22.47), Review (v3.22.48) and its own Done tick (v3.22.49)', async () => {
   const page = await openApp();
   const r = await page.evaluate((s) => {
     eval(s)();
@@ -155,7 +155,7 @@ test('on Custom: no Done button yet; the draft can be typed in (v3.22.46); Quick
     const out = { editable: el.getAttribute('contenteditable'), doneHidden: gone('doneBtn'), quickHidden: gone('quickBtn'), toolsHidden: gone('cTools') };
     const gc = JSON.stringify(cur().custom || null); toggleComposer(); out.noComposer = !document.getElementById('customInput') && JSON.stringify(cur().custom || null) === gc;
     const pub = cur().published;
-    toggleDone(); out.generalDone = cur().published === pub;
+    document.querySelector('#optsGrid .opt').click(); lsSet('rcb_donereview', false); toggleDone(); out.custDone = cur().custPublished === true; out.generalDone = cur().published === pub; toggleDone();
     setView('publish'); out.view = currentView;
     setView('build'); setSubject('general');
     out.editableAgain = el.getAttribute('contenteditable');
@@ -165,11 +165,12 @@ test('on Custom: no Done button yet; the draft can be typed in (v3.22.46); Quick
     return out;
   }, setup.toString());
   assert.strictEqual(r.editable, 'true');
-  assert.strictEqual(r.doneHidden, true);
+  assert.strictEqual(r.doneHidden, false, 'Custom has its own Done tick');
   assert.strictEqual(r.quickHidden, false);
   assert.strictEqual(r.toolsHidden, true, 'no Write your own sentence or level filter on Custom yet');
   assert.strictEqual(r.noComposer, true);
   assert.strictEqual(r.generalDone, true, 'never marks General done from the Custom tab');
+  assert.strictEqual(r.custDone, true);
   assert.strictEqual(r.view, 'publish');
   assert.strictEqual(r.editableAgain, 'true');
   assert.strictEqual(r.doneBack, true);
