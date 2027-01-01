@@ -145,7 +145,7 @@ test('an unticked topic keeps its picks and brings them back when ticked again',
   assert.deepStrictEqual(page.errors, []);
 });
 
-test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46)', async () => {
+test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46); Quick mode shows (v3.22.47)', async () => {
   const page = await openApp();
   const r = await page.evaluate((s) => {
     eval(s)();
@@ -166,7 +166,7 @@ test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46)',
   }, setup.toString());
   assert.strictEqual(r.editable, 'true');
   assert.strictEqual(r.doneHidden, true);
-  assert.strictEqual(r.quickHidden, true);
+  assert.strictEqual(r.quickHidden, false);
   assert.strictEqual(r.toolsHidden, true, 'no Write your own sentence or level filter on Custom yet');
   assert.strictEqual(r.noComposer, true);
   assert.strictEqual(r.generalDone, true, 'never marks General done from the Custom tab');
