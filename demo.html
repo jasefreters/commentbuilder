@@ -451,7 +451,7 @@
   .f-alt { cursor: pointer; background: rgba(96,165,250,0.13); border-bottom: 1.5px solid var(--blue); border-radius: 2px; cursor: help; }
   .swatch.a { background: var(--blue); }
   .f-tense { cursor: pointer; background: color-mix(in srgb, var(--hl-tense) 16%, transparent); border-bottom: 1.5px solid var(--hl-tense); border-radius: 2px; cursor: help; }
-  body[data-subject="general"] .polish-only { display: none !important; }   /* v3.17.6 */
+  body[data-subject="general"] .polish-only, body[data-subject="custom"] .polish-only { display: none !important; }   /* v3.17.6, v3.22.48 */
   .f-spell { cursor: help; border-bottom: 2px dotted var(--hl-spell); border-radius: 2px; }
   .f-grammar { cursor: help; border-bottom: 2px dotted var(--hl-grammar); border-radius: 2px; }
   .swatch.t { background: var(--hl-tense); }
@@ -1724,6 +1724,7 @@
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-track { background: var(--green-bg); border-color: var(--green-bd); }
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-thumb { left: 19px; background: var(--green); }
   .wiw-subj-head .theme-toggle:disabled { opacity: .55; cursor: not-allowed; }
+  #pubSubj button[hidden] { display: none; }
   .wiw-cust-desc, .wiw-cust-hint { font-size: 13px; color: var(--t1); margin: 4px 0 10px; line-height: 1.5; }
   .wiw-cust-row { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 10px; }
   .wiw-cust-row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--t0); }
@@ -2128,6 +2129,7 @@
           <button data-pubsubj="general" class="on" onclick="setSubject('general')">General</button>
           <button data-pubsubj="english" onclick="setSubject('english')">English</button>
           <button data-pubsubj="maths" onclick="setSubject('maths')">Maths</button>
+          <button data-pubsubj="custom" type="button" hidden>Custom</button>
         </div>
         <div class="pub-name" id="pubName"></div>
         <div id="pubContent"></div>
@@ -5094,7 +5096,7 @@ function _paraOut(t) { return flagOn('paras') ? t : flatParas(t); }
 function _paraSig(t, stu) { return _syncToks(t, stu).join(' '); }
 // v3.17.10 · a layout is { __v: 2, order: [sentence, ...] | null, starts: { sentence: true|false } }. The v3.17.8 layout
 // (a plain map of sentence -> starts a paragraph) is read as starts only. 'order' is set only when the teacher moved a sentence.
-function _layoutKey(subj) { return subj === 'english' ? 'engLayout' : subj === 'maths' ? 'mathLayout' : 'paraLayout'; }   // v3.17.13: English and Maths keep a sentence order too
+function _layoutKey(subj) { return subj === 'english' ? 'engLayout' : subj === 'maths' ? 'mathLayout' : subj === 'custom' ? 'custLayout' : 'paraLayout'; }   // v3.17.13: English and Maths keep a sentence order too
 function _paraLayoutParts(stu, subj) {
   const L = stu && stu[_layoutKey(subj)]; if (!L) return null;
   if (L.__v === 2) return { order: Array.isArray(L.order) && L.order.length ? L.order : null, starts: L.starts || {} };
@@ -5268,8 +5270,7 @@ function setSubject(subj) {
   // Switch to first category for this subject
   currentTab = subj === 'custom' ? custSettings().topics[0] : visibleCats(subj)[0];   // v3.22.14: the first category shown
   // Stay in whatever view we're in — if Publish, re-render for new subject
-  if (currentView === 'publish' && subj === 'custom') { setView('build'); render(); }   // shortcut: Review has no Custom comment until Phase 4
-  else if (currentView === 'publish') {
+  if (currentView === 'publish') {
     renderPublish();
   } else {
     if (currentView !== 'build') setView('build');
@@ -5282,6 +5283,9 @@ function setSubject(subj) {
 // nothing is deleted or rewritten. Saved with the other settings (the settings blob), so it follows the teacher.
 const WIW_SUBJECTS = ['general', 'english', 'maths'];
 const WIW_LABEL = { general: 'General', english: 'English', maths: 'Maths' };
+Object.defineProperty(WIW_LABEL, 'custom', { get: () => custSettings().name, enumerable: false });   // v3.22.48: the Custom comment's own name
+// v3.22.48: every comment the teacher writes, Custom last (only while it has topics). Review, Find and replace, Copy all and Final check use it.
+function reportSubjects() { return custOn() ? visibleSubjects().concat('custom') : visibleSubjects(); }
 let _hideCache = null;
 function _hideClean(h) {
   const out = { subjects: [], cats: { general: [], english: [], maths: [] }, at: 0 };
@@ -5696,7 +5700,7 @@ function renderCustOut() {
 function subjOn(subj) { return !hideSettings().subjects.includes(subj); }
 function visibleSubjects() { return WIW_SUBJECTS.filter(subjOn); }
 function catOn(subj, cat) { return !(hideSettings().cats[subj] || []).includes(cat); }
-function visibleCats(subj) { return _catList(subj).filter(c => catOn(subj, c)); }
+function visibleCats(subj) { if (subj === 'custom') return custSettings().topics.slice(); return _catList(subj).filter(c => catOn(subj, c)); }   // v3.22.48: Custom's topics (moving to another student kept a General category open on the Custom tab)
 function setSubjOn(subj, on) {
   const h = hideSettings(), list = h.subjects.filter(x => x !== subj);
   if (!on) { if (visibleSubjects().length <= 1 && subjOn(subj) && !custOn()) return false; list.push(subj); }
@@ -5717,6 +5721,7 @@ function applySubjVisibility() {
   });
   const tc = document.getElementById('tabCustom');
   if (tc) { tc.hidden = !custOn(); tc.setAttribute('aria-hidden', custOn() ? 'false' : 'true'); if (!tc._bound) { tc._bound = true; tc.addEventListener('click', () => setSubject('custom')); } }
+  document.querySelectorAll('[data-pubsubj="custom"]').forEach(b => { b.hidden = !custOn(); b.textContent = custSettings().name; if (!b._bound) { b._bound = true; b.addEventListener('click', () => setSubject('custom')); } });
   const one = visibleSubjects().length + (custOn() ? 1 : 0) === 1;
   const tabs = document.getElementById('stuSubjTabs'); if (tabs) tabs.hidden = one;
   const pub = document.getElementById('pubSubj'); if (pub) pub.hidden = one;
@@ -8420,7 +8425,7 @@ function _swapOffer(id, showFn) {
 }
 function _swapSpanAt(e) { const sp = e.target.closest && e.target.closest('#pubContent span[data-pi][data-si]'); return sp && (!sp.closest('.fd-para') || _fdSwapOn(sp)) ? sp : null; }
 // v3.22.17: future direction lines (English and Maths) can be swapped too, unless Future Directions is hidden
-function _fdSwapOn(span) { return !!span && span.classList.contains('fd-line') && currentSubject !== 'general' && catOn(currentSubject, 'Future Directions'); }
+function _fdSwapOn(span) { return !!span && span.classList.contains('fd-line') && currentSubject !== 'general' && currentSubject !== 'custom' && catOn(currentSubject, 'Future Directions'); }   // shortcut: no future direction swap on Custom yet
 function _swapLabel(fd) {
   const b = _swapBtnEl();
   b.dataset.fd = fd ? '1' : '';
@@ -8445,12 +8450,14 @@ function _swapFind(stu, span) {
   const idx = spans.indexOf(span); if (idx < 0) return null;
   const text = Array.from(content.querySelectorAll('p.pub-para:not(.fd-para)')).map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
   if (splitSentences(text).length !== spans.length) return null;
+  if (currentSubject === 'custom') { const k = _s1Keys(stu, 'custom', text); return k.get(idx) || null; }   // v3.22.48
   const subj = currentSubject, m = _draftMatches(stu, subj === 'general' ? null : subj, (subj === 'general' ? stu.ordered : getSubjOrdered()).slice(), text);
   for (const [key, r] of m) if (r.status === 'same' && r.from === idx && r.to === idx + 1) return key;
   return null;
 }
 function _swapReplaceKey(stu, oldKey, newKey) {
   const swapIn = arr => { if (!Array.isArray(arr)) return; const i = arr.indexOf(oldKey); if (i !== -1) arr[i] = newKey; };
+  if (currentSubject === 'custom') { const sel = Object.assign({}, stu.custSelected); Object.keys(sel).forEach(t => { sel[t] = sel[t].slice(); swapIn(sel[t]); }); stu.custSelected = sel; if (stu.custOrdered) { stu.custOrdered = stu.custOrdered.slice(); swapIn(stu.custOrdered); } return; }   // v3.22.48
   if (currentSubject !== 'general') { const sel = getSubjSelected(); Object.keys(sel).forEach(c => swapIn(sel[c])); swapIn(getSubjOrdered()); return; }
   Object.keys(stu.selected || {}).forEach(c => swapIn(stu.selected[c]));
   swapIn(stu.ordered); swapIn(stu.orderedAfterEdit); swapIn(stu.orderedAtDone);
@@ -8466,6 +8473,14 @@ function _swapMoveLayout(stu, oldSig, newSig) {
 // Returns { t, pick } or { msg } (a plain-English reason it cannot be swapped).
 function _swapChoose(stu, subj, key) {
   let t, cands, at;
+  if (subj === 'custom') {   // v3.22.48: the next sentence in the same group, in the same Custom topic
+    const topic = custSettings().topics.find(x => custPicks(stu, x).includes(key)), tr = topic && custTraitOf(topic, key);
+    if (!tr) return { msg: 'This sentence is not in a group, so it cannot be swapped.' };
+    const picks = custPicks(stu, topic), others = custCandidates(stu, topic, tr).filter(k => k === key || !picks.includes(k));
+    const pick = others.filter(k => k !== key).length ? others[(others.indexOf(key) + 1) % others.length] : null;
+    if (!pick || pick === key) return { msg: 'No other sentence for ' + tr.label + ' is available.' };
+    return { t: tr, pick, home: custTopicParts(topic)[0] };
+  }
   if (subj === 'general') {
     const tr = SENT_TRAIT[key] || SENT_TRAIT[GEN_OLD2NEW[key]];
     if (!tr) return { msg: 'This sentence is not in a group, so it cannot be swapped.' };
@@ -8483,7 +8498,7 @@ function _swapChoose(stu, subj, key) {
   return { t, pick: cands.find(y => t.sentences.indexOf(y) > at) || cands[0] };
 }
 function _swapNewText(stu, subj, pick, oldTxt) {
-  const name = cn(stu) || '[Name]', p = PR[stu.pronoun] || PR.he, yr = yrA(stu, subj);
+  const name = cn(stu) || '[Name]', p = PR[stu.pronoun] || PR.he, yr = subj === 'general' ? (stu.year || '') : yrA(stu, subj);
   return applyAlternation(subj === 'general' ? resolveKey(pick, stu) : pick, name, p, { value: oldTxt.startsWith(name) ? 0 : 1 }, yr);
 }
 function swapSentence(span) {
@@ -8498,7 +8513,7 @@ function swapSentence(span) {
   if (ch.msg) { showToast(ch.msg); return; }
   const { t, pick } = ch;
   const oldTxt = span.textContent.trim();
-  const nt = _swapNewText(stu, subj, pick, oldTxt);
+  const nt = _swapNewText(stu, ch.home || subj, pick, oldTxt);
   _swapMoveLayout(stu, _paraSig(oldTxt, stu), _paraSig(nt, stu));
   _swapReplaceKey(stu, key, pick);
   span.textContent = nt;
@@ -10715,7 +10730,7 @@ function paraDragStart(e) {
 }
 function paraOrderReset() {
   const stu = cur(); if (!stu || currentSubject === 'general') return;
-  const eng = currentSubject === 'english', pk = eng ? 'pubEditEnglish' : 'pubEditMaths';
+  const eng = currentSubject === 'english', pk = currentSubject === 'custom' ? 'pubEditCustom' : eng ? 'pubEditEnglish' : 'pubEditMaths';
   try { snapshotStudent(stu, 'Before putting sentences back in order', true); } catch (e) {}
   stu[_layoutKey(currentSubject)] = null;
   stu[pk] = null; stu[pk + '_fdHash'] = null; stu[pk + '_subject'] = null;
@@ -11345,6 +11360,11 @@ function _s1Norm(text, stu) {   // names and pronouns evened out, so "Ava … Sh
 }
 // sentence index -> bank key, for sentences still as the bank wrote them
 function _s1Keys(stu, subj, text) {
+  if (subj === 'custom') {   // v3.22.48: Custom's picks, matched by their home subject's wording (name and pronouns evened out)
+    const out = new Map(), seq = custBuiltSeq(stu), sents = splitSentences(text || '');
+    if (sents.length === seq.length) { const built = splitSentences(custBuiltText(stu)); sents.forEach((x, i) => { if (built[i] && _s1Norm(built[i], stu) === _s1Norm(x, stu)) out.set(i, seq[i][1]); }); }
+    return out;
+  }
   const keys = subj === 'english' ? (stu.engOrdered || []) : subj === 'maths' ? (stu.mathOrdered || []) : (stu.ordered || []);
   const out = new Map();
   try { _draftMatches(stu, subj, keys, text).forEach((v, k) => { if (v.status === 'same' && v.to - v.from === 1) out.set(v.from, k); }); } catch (e) {}
@@ -11398,7 +11418,7 @@ function paintS1() {
   const stu = cur();
   const off = () => { side.hidden = true; side.textContent = ''; wrap.classList.remove('s1on'); const b = document.getElementById('s1ShowBtn'); if (b) b.remove(); };
   if (currentView !== 'publish' || currentSemester !== 2 || !stu) { off(); return; }
-  const m = s1Matches(stu, currentSubject), subjName = { general: 'General', english: 'English', maths: 'Maths' }[currentSubject];
+  const m = s1Matches(stu, currentSubject), subjName = WIW_LABEL[currentSubject];
   // marks on the Semester 2 sentences (each span is one sentence)
   const want = new Map(m.marks.map(x => [_fcNorm(x.text), x]));
   pub.querySelectorAll('p.pub-para:not(.fd-para) span[data-si]').forEach(sp => {
@@ -11460,7 +11480,7 @@ function renderPublish() {
   // Snapshot currentSubject at the moment renderPublish is called —
   // prevents any async/event timing from changing it mid-render
   const renderSubject = currentSubject;
-  const subjLabel = renderSubject === 'english' ? ' — English' : renderSubject === 'maths' ? ' — Mathematics' : '';
+  const subjLabel = renderSubject === 'english' ? ' — English' : renderSubject === 'maths' ? ' — Mathematics' : renderSubject === 'custom' ? ' — ' + custSettings().name : '';
   { const _N = students.length;   // v3.17.10: place in the class, so you can see how many are left
     document.getElementById('pubName').textContent = `${stu.name || '[Name]'} (${currentIdx + 1} of ${_N}) — Semester ${currentSemester} 2026${subjLabel}`; }
   document.getElementById('checkStatus').innerHTML = '';
@@ -11491,12 +11511,14 @@ function renderPublish() {
   // Use renderSubject (snapshotted above) to avoid stale global reads
   const pubEditKey = renderSubject === 'english' ? 'pubEditEnglish'
                    : renderSubject === 'maths'   ? 'pubEditMaths'
+                   : renderSubject === 'custom'  ? 'pubEditCustom'
                    : 'pubEditGeneral';
   const pubEditFDKey = pubEditKey + '_fdHash';
   // FD hash includes subject so cross-subject cache hits are impossible
   const currentFDHash = renderSubject + '|' + JSON.stringify(
     renderSubject === 'english' ? (stu.engFD || []) :
-    renderSubject === 'maths'   ? (stu.mathFD || []) : []
+    renderSubject === 'maths'   ? (stu.mathFD || []) :
+    renderSubject === 'custom'  ? (stu.custFD || []) : []
   );
   const pubEditSubjKey = pubEditKey + '_subject';
   // Triple-check: key name, FD hash, AND stored subject tag must all match
@@ -11578,6 +11600,12 @@ function renderPublish() {
     if (!wasPublished) { touchStreak(); autoBackup(); }
     updateProgress();
     autoSave();
+  } else if (currentSubject === 'custom') {   // v3.22.48: Custom's own Done, as English and Maths
+    const wasPublished = stu.custPublished;
+    stu.custPublished = true;
+    if (!wasPublished) { touchStreak(); autoBackup(); }
+    updateProgress();
+    autoSave();
   }
 
   setTimeout(() => { highlightDuplicateWords(); highlightTenseIssues(); }, 60);
@@ -11594,7 +11622,7 @@ function promptApiKey() { _aiNote('signin'); }   // v3.22.10
 
 // ── POLISH COMMENT (Option 4) ─────────────────────────────────────
 async function runPolish() {
-  if (currentSubject === 'general') {
+  if (currentSubject === 'general' || currentSubject === 'custom') {
     showToast('Polish is available for English and Maths comments.');
     return;
   }
@@ -12276,7 +12304,6 @@ function _reviewToDraftIfChanged() {
   } catch (e) { console.warn('review to draft', e); }
 }
 function setView(v) {
-  if (v === 'publish' && currentSubject === 'custom') { showToast('Review for the ' + custSettings().name + ' comment is coming soon.'); return; }   // shortcut: until Phase 4
   if (v !== 'publish') { try { closeSynDropdown(); } catch (e) {} }
   document.body.dataset.view = v;   // v3.16.29: lets the version tag step aside on Review
   if (currentView === 'build') flushDraftPane(); // sync draft pane before leaving Build
@@ -12287,7 +12314,8 @@ function setView(v) {
   // If coming from Build, only clear the publish cache if content actually changed
   // (_draftDirty = sentences toggled or draft edited since last publish render)
   // If nothing changed, preserve synonym/Polish edits made in Publish
-  if (currentView === 'build' && v === 'publish' && _draftDirty) {
+  if (currentView === 'build' && v === 'publish' && _draftDirty && currentSubject === 'custom') { if (cur()) _custClearReview(cur()); }   // v3.22.48: a Custom change leaves the other Review copies alone
+  else if (currentView === 'build' && v === 'publish' && _draftDirty) {
     if (cur()) {
       cur().pubEditGeneral = null; cur().pubEditGeneral_fdHash = null; cur().pubEditGeneral_subject = null;
       cur().pubEditEnglish = null; cur().pubEditEnglish_fdHash = null; cur().pubEditEnglish_subject = null;
@@ -13586,19 +13614,19 @@ function _cpPlan(text, fallbackPronoun) {
 function _frFind(word, subjects) {
   const out = [], w = String(word || '').trim(); if (!w) return out;
   students.forEach((stu, i) => subjects.forEach(subj => {
-    if (!subjOn(subj)) return;
+    if (!(subj === 'custom' ? custOn() : subjOn(subj))) return;
     let t = ''; try { t = commentText(stu, subj) || ''; } catch (e) {}
     const re = _jargonRe(w), hits = [...t.matchAll(re)];
     if (hits.length) out.push({ i, subj, n: hits.length, text: t, at: hits[0].index + hits[0][1].length, len: hits[0][2].length, found: hits[0][2] });
   }));
   return out;
 }
-const _FR_KEYS = ['pubEditGeneral', 'pubEditEnglish', 'pubEditMaths', 'draftOverride', 'engDraft', 'engDraftEdited', 'mathDraft', 'mathDraftEdited', 'engFD', 'mathFD'];
+const _FR_KEYS = ['pubEditGeneral', 'pubEditEnglish', 'pubEditMaths', 'draftOverride', 'engDraft', 'engDraftEdited', 'mathDraft', 'mathDraftEdited', 'engFD', 'mathFD', 'pubEditCustom', 'custDraft', 'custDraftEdited', 'custFD'];
 let _frUndo = null;
 function openFindReplace() {
   try { savePublishEdits(); saveCur(); } catch (e) {}
-  const L = { general: 'General', english: 'English', maths: 'Maths' };
-  const subs = visibleSubjects();
+  const L = WIW_LABEL;
+  const subs = reportSubjects();
   const ov = document.createElement('div'); ov.className = 'modal-overlay app-confirm find-replace'; ov.style.display = 'flex';
   ov.innerHTML = `<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="frTitle">
     <h2 id="frTitle" class="cp-title">Find and replace across the class</h2>
@@ -13826,9 +13854,11 @@ function saveCur() {
       const subj = currentSubject;
       const key = subj === 'english' ? 'pubEditEnglish'
                 : subj === 'maths'   ? 'pubEditMaths'
+                : subj === 'custom'  ? 'pubEditCustom'   // v3.22.48: never into the General comment
                 : 'pubEditGeneral';
       const fdArr = subj === 'english' ? (students[currentIdx].engFD || [])
                   : subj === 'maths'   ? (students[currentIdx].mathFD || [])
+                  : subj === 'custom'  ? (students[currentIdx].custFD || [])
                   : [];
       if (!_keepSavedParas(students[currentIdx], key, subj, pubEl)) {   // v3.16.13
         students[currentIdx][key] = _pubHtmlClean(pubEl);   // v3.16.14
@@ -13851,9 +13881,11 @@ function savePublishEdits() {
   const subj = currentSubject;
   const key = subj === 'english' ? 'pubEditEnglish'
             : subj === 'maths'   ? 'pubEditMaths'
+            : subj === 'custom'  ? 'pubEditCustom'
             : 'pubEditGeneral';
   const fdArr = subj === 'english' ? (students[currentIdx].engFD || [])
               : subj === 'maths'   ? (students[currentIdx].mathFD || [])
+              : subj === 'custom'  ? (students[currentIdx].custFD || [])
               : [];
   enforceAlternationDOM(pubEl);   // v3.8.6: never save a pane that breaks name / pronoun alternation
   if (_keepSavedParas(students[currentIdx], key, subj, pubEl)) return;   // v3.16.13
@@ -13886,7 +13918,7 @@ function copyPublished() {
 function copyAllSubjects() {
   const stu = cur(); if (!stu) return;
   savePublishEdits();
-  const parts = visibleSubjects().map(sj => {
+  const parts = reportSubjects().map(sj => {
     const t = (sj === currentSubject ? (getPublishedPaneText() || commentText(stu, sj)) : commentText(stu, sj)) || '';
     return t.trim() ? WIW_LABEL[sj] + '\n' + t.trim() : '';
   }).filter(Boolean);
@@ -14722,7 +14754,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.47';
+const APP_VERSION = 'v3.22.48';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15177,13 +15209,17 @@ function _swapText(t, word, to) { return String(t).replace(_jargonRe(word), (m, 
 function replaceInStudent(stu, subj, word, to) {
   const re = _jargonRe(word), has = t => { re.lastIndex = 0; return typeof t === 'string' && re.test(t); };
   let changed = false;
-  const pk = subj === 'english' ? 'pubEditEnglish' : subj === 'maths' ? 'pubEditMaths' : 'pubEditGeneral';
+  const pk = subj === 'english' ? 'pubEditEnglish' : subj === 'maths' ? 'pubEditMaths' : subj === 'custom' ? 'pubEditCustom' : 'pubEditGeneral';
   if (typeof stu[pk] === 'string') {
     // v3.16.9: saved Review text can still carry the repeated-word marks, which split a phrase into pieces
     const clean = stu[pk].includes('dup-word') ? stu[pk].replace(/<mark class="dup-word"[^>]*>([^<]*)<\/mark>/g, '$1') : stu[pk];
     if (has(clean)) { stu[pk] = _swapText(clean, word, to); changed = true; }
   }
-  if (subj === 'general') {
+  if (subj === 'custom') {   // v3.22.48: the Custom comment's own draft and future directions only
+    const body = stu.custDraftEdited && stu.custDraft ? stripFDLines(stu.custDraft) : custBuiltText(stu);
+    if (has(body)) { stu.custDraft = _swapText(body, word, to); stu.custDraftEdited = true; changed = true; }
+    if (Array.isArray(stu.custFD) && stu.custFD.some(has)) { stu.custFD = stu.custFD.map(x => has(x) ? _swapText(x, word, to) : x); changed = true; }
+  } else if (subj === 'general') {
     const t = getPublishedText(stu);
     if (has(t)) { stu.draftOverride = _swapText(t, word, to); changed = true; }
   } else {
@@ -15198,7 +15234,7 @@ function replaceInStudent(stu, subj, word, to) {
 // Who else still uses the word: [{ i, subj }], leaving out the comment on screen
 function jargonElsewhere(word) {
   const out = [], re = _jargonRe(word);
-  students.forEach((stu, i) => visibleSubjects().forEach(subj => {
+  students.forEach((stu, i) => reportSubjects().forEach(subj => {
     if (i === currentIdx && subj === currentSubject) return;
     let t = ''; try { t = commentText(stu, subj) || ''; } catch (e) {}
     re.lastIndex = 0; if (re.test(t)) out.push({ i, subj });
@@ -17257,7 +17293,7 @@ function runFinalCheck() {
   const items = [];
   students.forEach((stu, i) => {
     const others = firsts.filter(n => !_fcNameTokens(stu).includes(n.toLowerCase()));
-    visibleSubjects().forEach(subj => {
+    reportSubjects().forEach(subj => {
       if (subjState(stu, subj) === 'none') return;
       let t = ''; try { t = commentText(stu, subj); } catch (e) {}
       finalCheck(stu, subj, t, others).concat(fcOverlaps(subj, t), fcNoName(stu, subj, t), fcS1(stu, subj), fcGrade(stu, subj)).forEach(it => items.push(Object.assign({ stuIdx: i, uid: stu.uid || stu.name, subj, key: i + '|' + subj + '|' + it.sentence }, it)));
@@ -17282,7 +17318,7 @@ function renderFinalCheck() {
       ? x.fixes.map((f, n) => `<button class="btn-sec" data-fc="aifix" data-n="${n}" data-k="${k}">Use fix ${n + 1}</button>`).join('')
       : (x.fixed && !x.partial ? `<button class="btn-sec" data-fc="fix" data-k="${k}">Fix</button>` : '');
     const fixTxt = x.ai ? x.fixes.map((f, n) => `<div class="fc-fix">${n + 1}. ${escHtml(f)}</div>`).join('') : (x.fixed && !x.partial ? `<div class="fc-fix">${escHtml(x.fixed)}</div>` : '');
-    return `<div class="fc-row"><div class="fc-meta"><b>${escHtml(stuLabel(s, x.stuIdx))}</b> · ${subjName[x.subj]} · ${x.ai ? label.ai : x.kinds.map(z => label[z]).join(', ')}</div>
+    return `<div class="fc-row"><div class="fc-meta"><b>${escHtml(stuLabel(s, x.stuIdx))}</b> · ${escHtml(WIW_LABEL[x.subj] || subjName[x.subj] || '')} · ${x.ai ? label.ai : x.kinds.map(z => label[z]).join(', ')}</div>
       <div class="fc-sent">${escHtml(x.sentence)}</div>
       ${fixTxt}
       <div class="fc-note">${escHtml(x.note)}</div>
@@ -18299,6 +18335,15 @@ function syncPublishToDraft() {
   const subj = currentSubject;
   const body = Array.from(pubContent.querySelectorAll('p.pub-para:not(.fd-para)'));
   if (!body.length) return;
+  if (subj === 'custom') {   // v3.22.48: Custom's own typed draft, its paragraphs kept
+    const text = body.map(p => p.textContent.trim()).filter(Boolean).join('\n\n');
+    if (!text) return;
+    stu.custDraft = text; stu.custDraftEdited = true;
+    if (pubContent.querySelector('p.fd-para')) stu.custFD = Array.from(pubContent.querySelectorAll('p.fd-para .fd-line')).map(l => l.textContent.trim().replace(/^\*\s*/, '')).filter(Boolean);
+    try { renderOut(); } catch (e) {}
+    autoSave();
+    return;
+  }
   if (subj !== 'general') {   // v3.17.14: English and Maths have their own draft (this used to write into the General comment)
     const text = body.map(p => p.textContent.trim()).filter(Boolean).join(' ');
     if (!text) return;
@@ -19630,6 +19675,7 @@ function _gcOffered(cat, key) {   // the grades this sentence is offered under, 
 function _gcIgnored() { const v = lsGet('rcb_gcIgnore', []); return Array.isArray(v) ? v : []; }
 function _gcId(stu, subj, key) { return (stu.uid || stu.name || '') + '|' + currentSemester + '|' + subj + '|' + key; }
 function gradeMismatches(stu, subj) {
+  if (subj === 'custom') return custGradeMismatches(stu);
   if (!stu || (subj !== 'english' && subj !== 'maths') || stu !== cur()) return [];
   if (!yearGradingActive()) return [];
   const sel = (subj === 'english' ? stu.engSelected : stu.mathSelected) || {}, grades = effGrades(stu, subj);
@@ -19650,8 +19696,30 @@ function gradeMismatches(stu, subj) {
   return out;
 }
 // Final check: the same check for every student. The bank's year rules read the current student, so each is looked at in turn.
+// v3.22.48: the grade check on the Custom comment: each English or Maths topic's picks against the student's grade for that strand
+function custGradeMismatches(stu) {
+  if (!stu || stu !== cur()) return [];
+  const text = commentText(stu, 'custom') || '', ign = new Set(_gcIgnored()), out = [], seq = custBuiltSeq(stu);
+  const sents = splitSentences(stripFDFromDraftText(text) || ''), built = splitSentences(custBuiltText(stu)), same = sents.length === seq.length;
+  custSettings().topics.forEach(t => {
+    const [sj, cat] = custTopicParts(t);
+    if (sj === 'general' || _GC_SKIP.has(cat)) return;
+    const gs = custGrades(stu, t).filter(g => GRADE_ORDER.includes(g)); if (!gs.length) return;   // no grade entered: skipped
+    custPicks(stu, t).forEach(key => {
+      if (ign.has(_gcId(stu, 'custom', key))) return;
+      const off = custAsSubj(sj, cat, () => yearGradingActive() ? _gcOffered(cat, key) : []); if (!off.length) return;
+      let best = null;
+      gs.forEach(g => off.forEach(o => { const d = Math.abs(GRADE_ORDER.indexOf(g) - GRADE_ORDER.indexOf(o)); if (!best || d < best.d) best = { d, g, o }; }));
+      if (!best || best.d < 2) return;
+      const i = seq.findIndex(x => x[0] === t && x[1] === key);
+      if (i < 0 || !same || _s1Norm(built[i] || '', stu) !== _s1Norm(sents[i] || '', stu)) return;   // taken out or reworded since
+      out.push({ cat, key, topic: t, home: sj, grade: best.g, usual: best.o, from: i, to: i + 1 });
+    });
+  });
+  return out;
+}
 function fcGrade(stu, subj) {
-  if (subj !== 'english' && subj !== 'maths') return [];
+  if (subj !== 'english' && subj !== 'maths' && subj !== 'custom') return [];
   const i = students.indexOf(stu); if (i < 0) return [];
   const oi = currentIdx, os = currentSubject;
   currentIdx = i; currentSubject = subj;
@@ -19687,19 +19755,20 @@ function paintGradeCheck() {
     if (!open) btn('Show me', 'gc-show', () => { _gcOpen = x.key; paintGradeCheck(); const sp = _gcSpan(x.key); if (sp) { try { sp.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {} } });
     else {
       const sp = _gcSpan(x.key); if (sp) sp.setAttribute('data-gc', '1');
-      const tr = (() => { let t = null, k = x.key, n = 0; while (k !== undefined && !t && n++ < 6) { t = SUBJ_SENT_TRAIT[subj][k] || null; if (!t) k = SUBJ_ALIASES[k]; } return t ? SUBJ_TRAITS[subj][t.cat].find(y => y.id === t.id) : null; })();
-      const alts = sp && tr ? quickSubjCandidates(stu, x.cat, tr, false).filter(k => _gcOffered(x.cat, k).some(o => Math.abs(GRADE_ORDER.indexOf(o) - GRADE_ORDER.indexOf(x.grade)) < 2)).slice(0, 2) : [];
-      btn('Change the grade', '', () => { _gcOpen = null; setView('build'); currentTab = x.cat; render(); try { openGradeEntry(); } catch (e) {} });
+      const near = k => (x.topic ? custAsSubj(x.home, x.cat, () => _gcOffered(x.cat, k)) : _gcOffered(x.cat, k)).some(o => Math.abs(GRADE_ORDER.indexOf(o) - GRADE_ORDER.indexOf(x.grade)) < 2);
+      const tr = x.topic ? custTraitOf(x.topic, x.key) : (() => { let t = null, k = x.key, n = 0; while (k !== undefined && !t && n++ < 6) { t = SUBJ_SENT_TRAIT[subj][k] || null; if (!t) k = SUBJ_ALIASES[k]; } return t ? SUBJ_TRAITS[subj][t.cat].find(y => y.id === t.id) : null; })();
+      const alts = sp && tr ? (x.topic ? custCandidates(stu, x.topic, tr).filter(k => !custPicks(stu, x.topic).includes(k)) : quickSubjCandidates(stu, x.cat, tr, false)).filter(near).slice(0, 2) : [];
+      btn('Change the grade', '', () => { _gcOpen = null; setView('build'); currentTab = x.topic || x.cat; render(); try { if (!x.topic) openGradeEntry(); } catch (e) {} });
       btn('It\u2019s right, leave it', '', () => { const v = _gcIgnored(); v.push(_gcId(stu, subj, x.key)); lsSet('rcb_gcIgnore', v.slice(-500)); _gcOpen = null; paintGradeCheck(); });
       if (alts.length) {
         const ah = document.createElement('div'); ah.className = 'gc-alts-h'; ah.textContent = x.grade + ' sentences for the same skill'; card.appendChild(ah);
         const box2 = document.createElement('div'); box2.className = 'gc-alts'; card.appendChild(box2);
         alts.forEach(k => {
           const b = document.createElement('button'); b.type = 'button'; b.className = 'gc-alt';
-          const nt = _swapNewText(stu, subj, k, sp.textContent.trim()); b.textContent = nt;
+          const hs = x.home || subj, nt = _swapNewText(stu, hs, k, sp.textContent.trim()); b.textContent = nt;
           b.addEventListener('click', () => {
             const sp2 = _gcSpan(x.key); if (!sp2) { showToast('That sentence has changed. Open Show me again.'); _gcOpen = null; paintGradeCheck(); return; }
-            const oldTxt = sp2.textContent.trim(), t2 = _swapNewText(stu, subj, k, oldTxt);
+            const oldTxt = sp2.textContent.trim(), t2 = _swapNewText(stu, hs, k, oldTxt);
             _swapMoveLayout(stu, _paraSig(oldTxt, stu), _paraSig(t2, stu));
             _swapReplaceKey(stu, x.key, k);
             sp2.textContent = t2; sp2.removeAttribute('data-gc');
