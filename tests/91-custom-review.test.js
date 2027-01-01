@@ -139,9 +139,11 @@ test('Semester 1 check on the Custom comment, and no Polish or future direction 
     currentSemester = sem;
     const fdSpan = document.createElement('span'); fdSpan.className = 'fd-line';
     await runPolish();
-    return { same: m.counts.same, fdSwap: _fdSwapOn(fdSpan) };
+    setView('publish');
+    return { same: m.counts.same, fdSwap: _fdSwapOn(fdSpan), polish: getComputedStyle(document.getElementById('polishBtn')).display };
   }, setup.toString());
   assert.strictEqual(r.same, 2, 'both sentences repeat Semester 1');
   assert.strictEqual(r.fdSwap, false);
+  assert.strictEqual(r.polish, 'none', 'Polish is for English and Maths only');
   assert.deepStrictEqual(page.errors, []);
 });
