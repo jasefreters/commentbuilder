@@ -815,6 +815,7 @@
   .quick-strip { padding: 2px 0 8px; }
   .search-wrap { padding: 4px 0 8px; }
   .search-input { width: 100%; box-sizing: border-box; font-family: var(--font); font-size: 14px; padding: 8px 10px; border: 1px solid var(--border-h); border-radius: var(--r-sm); background: var(--bg-1, #fff); color: var(--t1); }
+  .search-txt { flex: 1; min-width: 0; }
   .search-row mark { background: var(--amber-bg2); color: inherit; border-radius: 2px; padding: 0 1px; }
   .year-edit { min-height: 24px; min-width: 24px; border:1px solid var(--border); background:var(--bg-3); color:var(--t1); border-radius:var(--r-sm); cursor:pointer; padding:0 8px; font-size:13px; }
   .yp-ov { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:900; display:flex; align-items:center; justify-content:center; padding:16px; }
@@ -5451,6 +5452,151 @@ function renderCustFD(grid) {
   const own = picked.filter(t => !offered.has(t));   // typed, or from another stage: shown so it can be taken out
   if (own.length) { divider('Also in the comment'); own.forEach(btn); }
 }
+function custAlignStrip(sj, cat) {
+  const strip = custAsSubj(sj, cat, () => alignStripEl());
+  strip.addEventListener('click', e => {
+    const y = e.target && e.target.getAttribute && e.target.getAttribute('data-al'); if (!y) return;
+    e.stopImmediatePropagation();
+    custAsSubj(sj, cat, () => setAlign(y === alignOf(cur(), sj) ? '' : y));
+    render();
+  }, true);
+  return strip;
+}
+// v3.22.47 (Phase 3c): what a topic offers this student, in list order, by the same rules as its full list
+function custOffered(stu, t) {
+  const [sj, cat] = custTopicParts(t);
+  if (sj === 'general') return (RAW[cat] || []).filter(k => inSemester(k));
+  const bank = (sj === 'english' ? ENGLISH_BANK : MATHS_BANK)[cat] || {}, grades = custGrades(stu, t), out = [];
+  custAsSubj(sj, cat, () => {
+    const all = grades.length ? null : yearAllGrades(bank);
+    (grades.length ? grades : GRADE_ORDER).forEach(g => (grades.length ? bankSentsForGrade(bank, g) : (all[g] || [])).forEach(k => { if (!out.includes(k)) out.push(k); }));
+  });
+  return out;
+}
+// characteristics (General) and skills (English, Maths): the same groups Quick mode and Swap use in the other tabs
+function custTraits(t) { const [sj, cat] = custTopicParts(t); return sj === 'general' ? (GEN_TRAITS[cat] || []) : (((SUBJ_TRAITS[sj] || {})[cat]) || []); }
+function custTraitOf(t, key) {
+  const [sj, cat] = custTopicParts(t);
+  if (sj === 'general') { const tr = SENT_TRAIT[key] || SENT_TRAIT[GEN_OLD2NEW[key]]; return tr && tr.cat === cat ? (GEN_TRAITS[cat] || []).find(x => x.id === tr.id) || null : null; }
+  let tr = null, x = key, n = 0; while (x !== undefined && !tr && n++ < 6) { tr = (SUBJ_SENT_TRAIT[sj] || {})[x] || null; if (!tr) x = SUBJ_ALIASES[x]; }
+  return tr && tr.cat === cat ? (((SUBJ_TRAITS[sj] || {})[cat]) || []).find(y => y.id === tr.id) || null : null;
+}
+// a group's sentences this student can be given, in the form the topic's list uses
+function custCandidates(stu, t, trait) {
+  const off = new Set(custOffered(stu, t)), out = [];
+  trait.sentences.forEach(x => { const f = off.has(x) ? x : (GEN_NEW2OLD[x] && off.has(GEN_NEW2OLD[x]) ? GEN_NEW2OLD[x] : null); if (f && !out.includes(f)) out.push(f); });
+  return out;
+}
+function custTraitPicks(stu, t, trait) { return custPicks(stu, t).filter(k => { const tr = custTraitOf(t, k); return tr && tr.id === trait.id; }); }
+function custQuickTap(t, id) {
+  const stu = cur(), trait = custTraits(t).find(x => x.id === id); if (!trait) return;
+  const ticked = custTraitPicks(stu, t, trait);
+  if (ticked.length) { ticked.forEach(k => custToggle(t, k)); return; }
+  const pick = custCandidates(stu, t, trait).find(k => !custPicks(stu, t).includes(k));
+  if (!pick) { showToast('No comment left for this one. Use Search or the full list.'); return; }
+  custToggle(t, pick);
+}
+function custQuickGo(d) {
+  const L = custSettings().topics, i = L.indexOf(currentTab) + d;
+  if (i >= L.length) _quickEnd = true; else if (i >= 0) { currentTab = L[i]; _quickEnd = false; }
+  render();
+}
+function renderCustQuick(grid, t) {
+  const stu = cur(), L = custSettings().topics, box = document.createElement('div'); box.className = 'quick-panel'; box.id = 'quickPanel';
+  const p = (txt, cls) => { const e = document.createElement('p'); e.className = cls; e.textContent = txt; box.appendChild(e); };
+  const nav = document.createElement('div'); nav.className = 'quick-nav';
+  if (_quickEnd) {
+    const h = document.createElement('div'); h.className = 'quick-prog'; h.textContent = 'All ' + L.length + ' topics done'; box.appendChild(h);
+    p('That is every topic in your ' + custSettings().name + ' comment.', 'quick-q');
+    p('Choose future directions, or search every topic for anything you missed.', 'quick-sub');
+    nav.appendChild(_quickBtn('Back', 'quick-link', () => { _quickEnd = false; currentTab = L[L.length - 1]; render(); }));
+    nav.appendChild(_quickBtn('Future directions', 'quick-link', () => { _quickEnd = false; currentTab = CUST_FD_TAB; render(); }));
+    nav.appendChild(_quickBtn('Search every topic', 'quick-go', () => { _quickEnd = false; _searchOpen = true; render(); setTimeout(() => { const i = document.getElementById('searchInput'); if (i) i.focus(); }, 0); }));
+    box.appendChild(nav); grid.appendChild(box); return;
+  }
+  const idx = L.indexOf(t), [sj, cat] = custTopicParts(t);
+  const head = document.createElement('div'); head.className = 'quick-prog'; head.setAttribute('aria-live', 'polite'); head.textContent = (idx + 1) + ' of ' + L.length + ' \u00b7 ' + custChipLabel(t); box.appendChild(head);
+  const back = _quickBtn('Back', 'quick-link', () => custQuickGo(-1)); if (idx <= 0) back.disabled = true;
+  const full = _quickBtn('Full list', 'quick-link', () => { _quickFull = true; render(); }, { title: 'Show this topic\u2019s usual list of comments' });
+  if (sj !== 'general') {
+    if (!stu.year) { p('Choose ' + (cn(stu) || 'this student') + '\u2019s year first.', 'quick-q'); p('Quick mode picks comments for the student\u2019s year and the mark set for each topic.', 'quick-sub'); }
+    const grades = custGrades(stu, t), row = document.createElement('div'); row.className = 'quick-chips quick-mark'; row.setAttribute('role', 'group'); row.setAttribute('aria-label', 'Mark for ' + cat);
+    const lab = document.createElement('span'); lab.className = 'quick-rowlab'; lab.textContent = 'Mark:'; row.appendChild(lab);
+    GRADE_ORDER.forEach(g => { const on = grades.length === 1 && grades[0] === g; row.appendChild(_quickBtn(g, 'quick-mk' + (on ? ' on' : ''), () => { custAsSubj(sj, cat, () => quickSetMark(cat, g)); render(); }, { 'aria-pressed': on ? 'true' : 'false', 'data-grade': g, title: g + ' ' + GRADE_LABELS[g] })); });
+    box.appendChild(row);
+    if (cat === 'Below Expectations') box.appendChild(custAlignStrip(sj, cat));
+    p(grades.length ? 'Tap what fits. Comments suit mark ' + grades.join(' and ') + ' (' + grades.map(g => GRADE_LABELS[g]).join(', ') + '). The mark is the same one the ' + WIW_LABEL[sj] + ' tab uses.' : 'Choose a mark above so the comments suit it. With no mark, every mark is offered.', 'quick-sub' + (grades.length ? '' : ' quick-warn'));
+  } else p('Tap what fits.', 'quick-sub');
+  const chips = document.createElement('div'); chips.className = 'quick-chips'; chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', custChipLabel(t));
+  let shown = 0, picked = false;
+  custTraits(t).forEach(trait => {
+    const on = custTraitPicks(stu, t, trait).length > 0; picked = picked || on;
+    if (!on && !custCandidates(stu, t, trait).length) return;
+    shown++;
+    chips.appendChild(_quickBtn(trait.label, 'quick-chip' + (on ? ' on' : ''), () => custQuickTap(t, trait.id), { 'aria-pressed': on ? 'true' : 'false', 'data-trait': trait.id }));
+  });
+  if (!shown) { const m = document.createElement('div'); m.className = 'yr-fallback'; m.textContent = 'Nothing to tap for this topic here. Use the full list.'; chips.appendChild(m); }
+  box.appendChild(chips);
+  nav.appendChild(back); nav.appendChild(full); nav.appendChild(_quickBtn(picked ? 'Next' : 'Skip', 'quick-go', () => custQuickGo(1)));
+  box.appendChild(nav); grid.appendChild(box);
+}
+// Search every Custom topic: the sentences each topic offers now, plus the ones already in the comment
+function renderCustSearch(grid) {
+  const wrap = document.createElement('div'); wrap.className = 'search-wrap';
+  const lab = document.createElement('label'); lab.className = 'custom-label'; lab.setAttribute('for', 'searchInput');
+  const ls = document.createElement('span'); ls.textContent = 'Search all ' + custSettings().name + ' sentences'; lab.appendChild(ls);
+  const inp = document.createElement('input'); inp.type = 'search'; inp.id = 'searchInput'; inp.className = 'search-input'; inp.autocomplete = 'off'; inp.placeholder = 'Type a word or two'; inp.value = _searchQuery;
+  wrap.append(lab, inp); grid.appendChild(wrap);
+  const box = document.createElement('div'); box.id = 'searchResults'; grid.appendChild(box);
+  inp.addEventListener('input', () => { _searchQuery = inp.value; _searchFocusKey = null; _searchCaret = inp.selectionStart; clearTimeout(_searchTimer); _searchTimer = setTimeout(() => { const b = document.getElementById('searchResults'); if (b) custSearchPaint(b); }, 150); });
+  custSearchPaint(box);
+  if (_searchFocusKey) { const f = Array.from(box.querySelectorAll('.search-row')).find(x => x.dataset.sk === _searchFocusKey); if (f) f.focus(); else inp.focus(); _searchFocusKey = null; }
+  else if (_searchCaret !== null && document.activeElement && document.activeElement.id === 'searchInput') inp.setSelectionRange(_searchCaret, _searchCaret);
+}
+function custSearchPaint(box) {
+  const words = _searchWords(_searchQuery), stu = cur(), name = cn(stu) || '[Name]', p = PR[stu.pronoun];
+  box.innerHTML = '';
+  const msg = (t, id) => { const m = document.createElement('div'); m.className = 'yr-fallback'; if (id) m.id = id; m.textContent = t; box.appendChild(m); };
+  if (_searchQuery.trim().length < 2) { msg('Type a word or two to search every topic.'); return; }
+  let n = 0, shown = 0;
+  custSettings().topics.forEach(t => {
+    const sj = custTopicParts(t)[0], yr = sj === 'general' ? (stu.year || '') : yrA(stu, sj), picks = custPicks(stu, t);
+    const keys = custOffered(stu, t); picks.forEach(k => { if (!keys.includes(k)) keys.push(k); });
+    const hits = keys.map(k => ({ k, text: applyRaw(k, name, p, yr) })).filter(h => _searchHit(h.text, words));
+    n += hits.length;
+    if (!hits.length || shown >= SEARCH_MAX) return;
+    const h = document.createElement('div'); h.className = 'grade-divider search-head';
+    h.innerHTML = '<div class="grade-divider-line"></div><span class="grade-divider-label C"></span><div class="grade-divider-line"></div>'; h.querySelector('span').textContent = custChipLabel(t); box.appendChild(h);
+    hits.forEach(({ k, text }) => {
+      if (shown >= SEARCH_MAX) return; shown++;
+      const on = picks.includes(k), b = document.createElement('button'); b.type = 'button';
+      b.className = 'opt search-row' + (on ? ' sel' : ''); b.dataset.sk = t + '|' + k; b.setAttribute('aria-pressed', String(on));
+      b.innerHTML = '<span class="search-txt">' + _searchMarkHtml(text, words) + '</span>';
+      b.addEventListener('click', () => { _searchFocusKey = t + '|' + k; custToggle(t, k); });
+      box.appendChild(b);
+    });
+  });
+  if (!n) msg('No sentences match. Try fewer words.', 'searchNone');
+  else if (n > shown) msg('Showing the first ' + shown + ' of ' + n + '. Type more words to narrow it down.');
+}
+// Swap in the Custom draft: the sentence the draft still matches is swapped for another in its group, in its topic
+function custBuiltSeq(stu) { const seq = []; custSettings().topics.forEach(t => custPicks(stu, t).forEach(k => seq.push([t, k]))); return seq; }
+function custSwapBuild(idx) {
+  const stu = cur(); if (!stu) return;
+  if (stu.custDraftEdited) { showToast('You typed in this draft, so its sentences can\u2019t be swapped.'); return; }
+  const seq = custBuiltSeq(stu);
+  if (splitSentences(custBuiltText(stu)).length !== seq.length || !seq[idx]) { showToast('This sentence can\u2019t be swapped.'); return; }
+  const [t, key] = seq[idx], trait = custTraitOf(t, key);
+  if (!trait) { showToast('This sentence is not in a group, so it cannot be swapped.'); return; }
+  const picks = custPicks(stu, t), others = custCandidates(stu, t, trait).filter(k => k === key || !picks.includes(k));
+  const pick = others.filter(k => k !== key).length ? others[(others.indexOf(key) + 1) % others.length] : null;
+  if (!pick || pick === key) { showToast('No other sentence for ' + trait.label + ' is available.'); return; }
+  const sel = Object.assign({}, stu.custSelected); sel[t] = picks.map(k => k === key ? pick : k); stu.custSelected = sel;
+  stu.custOrdered = (stu.custOrdered || []).map(k => k === key ? pick : k);
+  _custClearReview(stu);
+  render();
+  showToast('Swapped (' + trait.label + '). Press Swap again for another.');
+}
 function custSetGrade(t, g) {   // the student's own strand grade, as the English or Maths tab sets it
   const [sj, cat] = custTopicParts(t);
   custAsSubj(sj, cat, () => setCurGrade(cat, g));
@@ -5475,6 +5621,7 @@ function renderCustSidebar() {
     if (n) { const c = document.createElement('span'); c.className = 'cat-count'; c.textContent = String(n); b.appendChild(c); }
     b.addEventListener('click', () => { currentTab = CUST_FD_TAB; render(); });
     el.appendChild(b);
+    appendSearchBtn(el);   // v3.22.47: searches every Custom topic
   }
 }
 function renderCustOpts() {
@@ -5482,7 +5629,10 @@ function renderCustOpts() {
   grid.innerHTML = '';
   const note = (txt, id) => { const d = document.createElement('div'); d.className = 'cust-note'; if (id) d.id = id; d.textContent = txt; grid.appendChild(d); };
   if (!t || !stu) { document.getElementById('cTitle').textContent = custSettings().name; gradeSel.style.display = 'none'; note('Tick the topics your ' + custSettings().name + ' comment covers in Settings \u203a Comments.'); return; }
+  if (_searchOpen) { document.getElementById('cTitle').textContent = 'Search'; gradeSel.style.display = 'none'; renderCustSearch(grid); return; }
   if (t === CUST_FD_TAB) { document.getElementById('cTitle').textContent = 'Future Directions'; gradeSel.style.display = 'none'; renderCustFD(grid); return; }
+  if (quickOn() && (_quickEnd || !_quickFull)) { document.getElementById('cTitle').textContent = _quickEnd ? 'Quick mode' : custChipLabel(t); gradeSel.style.display = 'none'; renderCustQuick(grid, t); return; }
+  if (quickOn()) { const bk = document.createElement('button'); bk.type = 'button'; bk.className = 'quick-link'; bk.textContent = '\u2190 Back to Quick mode'; bk.addEventListener('click', () => { _quickFull = false; render(); }); grid.appendChild(bk); }
   document.getElementById('cTitle').textContent = custChipLabel(t);
   const [sj, cat] = custTopicParts(t), picks = custPicks(stu, t), name = cn(stu) || '[Name]', p = PR[stu.pronoun];
   const divider = (label, cls) => { const d = document.createElement('div'); d.className = cls + '-divider'; d.innerHTML = '<div class="' + cls + '-divider-line"></div><span class="' + cls + '-divider-label"></span><div class="' + cls + '-divider-line"></div>'; d.querySelector('span').textContent = label; grid.appendChild(d); };
@@ -5515,16 +5665,7 @@ function renderCustOpts() {
   });
   const bank = (sj === 'english' ? ENGLISH_BANK : MATHS_BANK)[cat] || {}, yr = yrA(stu, sj);
   if (bank.U && bank.U.length && !stu.year) note('Choose this student\u2019s year to see the Kindergarten to Year 6 comments for this topic.', 'noYearHint');
-  if (cat === 'Below Expectations') {   // v3.22.46: the same year the English or Maths tab uses
-    const strip = custAsSubj(sj, cat, () => alignStripEl());
-    strip.addEventListener('click', e => {
-      const y = e.target && e.target.getAttribute && e.target.getAttribute('data-al'); if (!y) return;
-      e.stopImmediatePropagation();
-      custAsSubj(sj, cat, () => setAlign(y === alignOf(cur(), sj) ? '' : y));
-      render();
-    }, true);
-    grid.appendChild(strip);
-  }
+  if (cat === 'Below Expectations') grid.appendChild(custAlignStrip(sj, cat));   // v3.22.46: the same year the English or Maths tab uses
   if (!grades.length) note('No grade set, so every grade is shown. The grade is the same one the ' + WIW_LABEL[sj] + ' tab uses.');
   const shown = new Set();
   custAsSubj(sj, cat, () => {
@@ -7941,7 +8082,6 @@ function render() {
   renderOut();
   renderStuBar();
   paintQuickBtn();   // v3.17.28
-  { const qb = document.getElementById('quickBtn'); if (qb) qb.hidden = currentSubject === 'custom'; }   // shortcut: Quick mode comes to Custom in Phase 3c
 }
 
 function paintChipScroll() {
@@ -8264,7 +8404,8 @@ function _swapShow(span) {
 }
 // v3.17.36: the same button for a sentence in the Build draft box. idx is the sentence's place in the draft text.
 function _swapShowBuild(idx, rect) {
-  if (currentView !== 'build' || !flagOn('swapBtn') || !rect || currentSubject === 'custom') return;   // shortcut: Swap comes to the Custom draft in Phase 3c
+  if (currentView !== 'build' || !flagOn('swapBtn') || !rect) return;
+  if (currentSubject === 'custom' && (typeof idx === 'string' || !cur() || cur().custDraftEdited)) return;   // v3.22.47: sentences of a built Custom draft only (no future direction lines, no typed draft)
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   _swapSpan = null; _swapBuild = idx; _swapId = 'b' + idx;
   _swapLabel(typeof idx === 'string');
@@ -8422,7 +8563,7 @@ function _buildShow(idx) {
 }
 function swapBuildSentence(idx) {
   _swapHide();
-  if (currentSubject === 'custom') return;   // never swaps General, English or Maths from the Custom tab
+  if (currentSubject === 'custom') { if (typeof idx === 'number') custSwapBuild(idx); return; }   // v3.22.47: never General, English or Maths from the Custom tab
   const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject;
   if (!stu || !el || currentView !== 'build' || !_paneIsMine()) return;
   if (subj === 'general' && stu.editedCat) { showToast('This comment was edited in an older way, so sentences cannot be swapped.'); return; }
@@ -8841,7 +8982,7 @@ function _searchPaintResults(box) {
       if (shown >= SEARCH_MAX) return; shown++;
       const b = document.createElement('button');
       b.className = r.btnClass + ' search-row'; b.dataset.sk = r.key;
-      b.innerHTML = _searchMarkHtml(r.text, words);
+      b.innerHTML = '<span class="search-txt">' + _searchMarkHtml(r.text, words) + '</span>';   // v3.22.47: one text block, so a marked word doesn't split the row into columns
       if (r.tag) { const t = document.createElement('span'); t.className = 'term-tag'; t.textContent = r.tag; b.appendChild(t); }
       if (r.title) b.title = r.title;
       if (r.onclick) b.onclick = () => { _searchFocusKey = r.key; r.onclick(); };
@@ -14581,7 +14722,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.46';
+const APP_VERSION = 'v3.22.47';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
