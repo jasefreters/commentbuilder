@@ -145,7 +145,7 @@ test('an unticked topic keeps its picks and brings them back when ticked again',
   assert.deepStrictEqual(page.errors, []);
 });
 
-test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46); Quick mode shows (v3.22.47)', async () => {
+test('on Custom: no Done button yet; the draft can be typed in (v3.22.46); Quick mode (v3.22.47) and Review (v3.22.48) open', async () => {
   const page = await openApp();
   const r = await page.evaluate((s) => {
     eval(s)();
@@ -157,7 +157,7 @@ test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46); 
     const pub = cur().published;
     toggleDone(); out.generalDone = cur().published === pub;
     setView('publish'); out.view = currentView;
-    setSubject('general');
+    setView('build'); setSubject('general');
     out.editableAgain = el.getAttribute('contenteditable');
     out.doneBack = !gone('doneBtn') && !gone('cTools');
     setSubject('custom'); setCustSettings({ on: false });
@@ -170,7 +170,7 @@ test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46); 
   assert.strictEqual(r.toolsHidden, true, 'no Write your own sentence or level filter on Custom yet');
   assert.strictEqual(r.noComposer, true);
   assert.strictEqual(r.generalDone, true, 'never marks General done from the Custom tab');
-  assert.strictEqual(r.view, 'build');
+  assert.strictEqual(r.view, 'publish');
   assert.strictEqual(r.editableAgain, 'true');
   assert.strictEqual(r.doneBack, true);
   assert.strictEqual(r.offGoesToGeneral, 'general');
