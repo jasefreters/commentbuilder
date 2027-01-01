@@ -1715,6 +1715,18 @@
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-track { background: var(--green-bg); border-color: var(--green-bd); }
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-thumb { left: 19px; background: var(--green); }
   .wiw-subj-head .theme-toggle:disabled { opacity: .55; cursor: not-allowed; }
+  .wiw-cust-desc, .wiw-cust-hint { font-size: 13px; color: var(--t1); margin: 4px 0 10px; line-height: 1.5; }
+  .wiw-cust-row { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 10px; }
+  .wiw-cust-row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--t0); }
+  .wiw-cust-row input { padding: 8px 10px; border-radius: 10px; border: 1px solid var(--border-h); background: var(--bg-1); color: var(--t0); font: inherit; font-weight: 400; }
+  #custName { width: 240px; max-width: 100%; } #custWords { width: 80px; }
+  .wiw-cust-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 20px; }
+  .wiw-cust-h { font-weight: 700; font-size: 13.5px; color: var(--t0); margin: 4px 0 8px; }
+  .wiw-cust-order { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  .wiw-cust-order li { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border); border-radius: 10px; padding: 4px 6px 4px 10px; font-size: 13px; color: var(--t0); }
+  .wiw-cust-t { flex: 1; min-width: 0; }
+  .wiw-cust-mv { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--border-h); background: var(--bg-1); color: var(--t0); cursor: pointer; }
+  .wiw-cust-mv:disabled { opacity: .4; cursor: default; }
   /* v3.22.13: hidden subjects (What I write) are really gone, whatever display the element normally has */
   #stuSubjTabs[hidden], .stu-subj-tab[hidden], #pubSubj[hidden], #pubSubj button[hidden] { display: none !important; }
 </style>
@@ -5262,7 +5274,9 @@ function _hideClean(h) {
   const out = { subjects: [], cats: { general: [], english: [], maths: [] }, at: 0 };
   if (!h || typeof h !== 'object') return out;
   if (Array.isArray(h.subjects)) out.subjects = WIW_SUBJECTS.filter(x => h.subjects.includes(x));
-  if (out.subjects.length >= WIW_SUBJECTS.length) out.subjects = out.subjects.slice(1);   // at least one subject stays on
+  if (h.custom && typeof h.custom === 'object') out.custom = _custClean(h.custom);   // v3.22.44: kept only once set, so older settings stay byte-for-byte the same
+  const custUsable = !!(out.custom && out.custom.on && out.custom.topics.length);
+  if (out.subjects.length >= WIW_SUBJECTS.length && !custUsable) out.subjects = out.subjects.slice(1);   // at least one comment stays on (Custom counts when it has topics)
   WIW_SUBJECTS.forEach(sj => {
     const all = _catList(sj), want = h.cats && Array.isArray(h.cats[sj]) ? h.cats[sj] : [];
     let hid = all.filter(c => want.includes(c));
@@ -5273,14 +5287,54 @@ function _hideClean(h) {
   return out;
 }
 function hideSettings() { if (!_hideCache) _hideCache = _hideClean(lsGet('rcb_hide', null)); return _hideCache; }
-function setHideSettings(h) { const c = _hideClean(Object.assign({}, h, { at: Date.now() })); lsSet('rcb_hide', c); _hideCache = c; return c; }
+function setHideSettings(h) { const c = _hideClean(Object.assign({}, hideSettings(), h, { at: Date.now() })); lsSet('rcb_hide', c); _hideCache = c; return c; }
+// v3.22.44: the Custom comment's setup (Phase 2). Topics are 'general:Personality' style keys, in the teacher's order.
+const CUST_DEFAULT = { on: false, name: 'Custom', topics: [], words: 125 };
+function custTopicList() {
+  return WIW_SUBJECTS.flatMap(sj => _catList(sj).filter(c => c !== 'Future Directions').map(c => sj + ':' + c));
+}
+function _custClean(c) {
+  const out = Object.assign({}, CUST_DEFAULT, { topics: [] });
+  out.on = c.on === true;
+  const nm = typeof c.name === 'string' ? c.name.replace(/\s+/g, ' ').trim().slice(0, 30).trim() : '';
+  out.name = nm || 'Custom';
+  const all = custTopicList();
+  if (Array.isArray(c.topics)) c.topics.forEach(t => { if (all.includes(t) && !out.topics.includes(t)) out.topics.push(t); });
+  const w = Number(c.words);
+  out.words = Number.isInteger(w) && w >= 20 && w <= 2000 ? w : 125;
+  return out;
+}
+function custSettings() { return hideSettings().custom || Object.assign({}, CUST_DEFAULT, { topics: [] }); }
+function custOn() { const c = custSettings(); return c.on && c.topics.length > 0; }
+function setCustSettings(patch) {
+  const next = _custClean(Object.assign({}, custSettings(), patch));
+  if (!(next.on && next.topics.length) && visibleSubjects().length === 0) {   // Custom was the only comment on
+    if (patch.on === false) return false;
+    setHideSettings({ custom: next, subjects: hideSettings().subjects.filter(x => x !== 'general') });   // last topic unticked: General comes back
+  } else setHideSettings({ custom: next });
+  _wiwChanged(); return true;
+}
+function setCustTopic(topic, on) {
+  const have = custSettings().topics.filter(t => t !== topic);
+  if (on) {   // a new topic goes in its usual place among those ticked
+    const all = custTopicList(), i = all.indexOf(topic), at = have.findIndex(t => all.indexOf(t) > i);
+    if (at === -1) have.push(topic); else have.splice(at, 0, topic);
+  }
+  return setCustSettings({ topics: have });
+}
+function moveCustTopic(topic, dir) {
+  const t = custSettings().topics.slice(), i = t.indexOf(topic), j = i + dir;
+  if (i < 0 || j < 0 || j >= t.length) return false;
+  t[i] = t[j]; t[j] = topic; return setCustSettings({ topics: t });
+}
+function _custLabel(topic) { const i = topic.indexOf(':'); return WIW_LABEL[topic.slice(0, i)] + ': ' + topic.slice(i + 1); }
 function subjOn(subj) { return !hideSettings().subjects.includes(subj); }
 function visibleSubjects() { return WIW_SUBJECTS.filter(subjOn); }
 function catOn(subj, cat) { return !(hideSettings().cats[subj] || []).includes(cat); }
 function visibleCats(subj) { return _catList(subj).filter(c => catOn(subj, c)); }
 function setSubjOn(subj, on) {
   const h = hideSettings(), list = h.subjects.filter(x => x !== subj);
-  if (!on) { if (visibleSubjects().length <= 1 && subjOn(subj)) return false; list.push(subj); }
+  if (!on) { if (visibleSubjects().length <= 1 && subjOn(subj) && !custOn()) return false; list.push(subj); }
   setHideSettings({ subjects: list, cats: h.cats }); _wiwChanged(); return true;
 }
 function setCatOn(subj, cat, on) {
@@ -5301,7 +5355,7 @@ function applySubjVisibility() {
   const pub = document.getElementById('pubSubj'); if (pub) pub.hidden = one;
 }
 function _ensureVisibleSubject() {
-  if (!subjOn(currentSubject)) setSubject(visibleSubjects()[0]);
+  if (!subjOn(currentSubject) && visibleSubjects().length) setSubject(visibleSubjects()[0]);   // shortcut: with only Custom on there's no tab to move to until Phase 3 adds it
   else if (currentTab && !catOn(currentSubject, currentTab)) currentTab = visibleCats(currentSubject)[0];   // v3.22.14: the open category was hidden
 }
 function _wiwChanged() {
@@ -5320,7 +5374,7 @@ function wiwSummary() {
 }
 function renderWhatIWrite() {
   const box = document.getElementById('wiwBody'); if (!box) return;
-  const lastSubj = visibleSubjects().length <= 1;
+  const lastSubj = visibleSubjects().length <= 1 && !custOn();
   box.innerHTML = '<div class="wiw-summary" id="wiwSummary"></div>' + WIW_SUBJECTS.map(sj => {
     const on = subjOn(sj), lock = on && lastSubj;
     const cats = _catList(sj), lastCat = visibleCats(sj).length <= 1;
@@ -5338,6 +5392,64 @@ function renderWhatIWrite() {
   document.getElementById('wiwSummary').textContent = wiwSummary();
   box.querySelectorAll('[data-wiw-subjsw]').forEach(b => b.addEventListener('click', () => setSubjOn(b.dataset.wiwSubjsw, b.getAttribute('aria-checked') !== 'true')));
   box.querySelectorAll('[data-wiw-cat]').forEach(i => i.addEventListener('change', () => { if (!setCatOn(i.dataset.wiwSubj, i.dataset.wiwCat, i.checked)) i.checked = true; }));
+  box.appendChild(renderCustSettings());
+}
+// v3.22.44: the Custom comment block. Hidden from teachers until the Custom tab arrives (Phase 3).
+function _custPreview() { try { return localStorage.getItem('rcb_custpreview') === '1'; } catch (e) { return false; } }
+function renderCustSettings() {
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const c = custSettings(), onlyOne = custOn() && visibleSubjects().length === 0;
+  const wrap = el('div', 'wiw-subj wiw-cust'); wrap.id = 'custSettings'; wrap.hidden = !_custPreview();
+  const head = el('div', 'wiw-subj-head'); head.appendChild(el('span', 'wiw-subj-name', 'Custom comment'));
+  const sw = el('button', 'theme-toggle wiw-sw'); sw.type = 'button'; sw.id = 'custOnSw';
+  sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(c.on)); sw.setAttribute('aria-label', 'Custom comment');
+  if (onlyOne) { sw.disabled = true; sw.title = 'At least one comment stays on'; }
+  const tr = el('span', 'theme-toggle-track'); tr.setAttribute('aria-hidden', 'true'); tr.appendChild(el('span', 'theme-toggle-thumb'));
+  const lb = el('span', 'theme-toggle-label', c.on ? 'On' : 'Off'); lb.setAttribute('aria-hidden', 'true');
+  sw.append(tr, lb); sw.addEventListener('click', () => setCustSettings({ on: !c.on }));
+  head.appendChild(sw); wrap.appendChild(head);
+  wrap.appendChild(el('p', 'wiw-cust-desc', 'A comment made from the topics you choose, out of General, English and Maths. It starts empty for each student.'));
+  if (!c.on) return wrap;
+  const row = el('div', 'wiw-cust-row');
+  const nameL = el('label', null, 'Name'), name = el('input'); name.type = 'text'; name.id = 'custName'; name.maxLength = 30; name.value = c.name;
+  name.addEventListener('change', () => setCustSettings({ name: name.value }));
+  nameL.appendChild(name);
+  const wl = el('label', null, 'Word limit'), wIn = el('input'); wIn.type = 'number'; wIn.id = 'custWords'; wIn.min = '20'; wIn.max = '2000'; wIn.value = String(c.words);
+  wIn.addEventListener('change', () => { const n = Number(wIn.value); if (Number.isInteger(n) && n >= 20 && n <= 2000) setCustSettings({ words: n }); else wIn.value = String(custSettings().words); });
+  const ws = el('span'); ws.append(wIn, document.createTextNode(' words')); wl.appendChild(ws);
+  row.append(nameL, wl); wrap.appendChild(row);
+  const grid = el('div', 'wiw-cust-grid'), left = el('div'), right = el('div');
+  WIW_SUBJECTS.forEach(sj => {
+    const cats = _catList(sj).filter(x => x !== 'Future Directions'), n = cats.filter(x => c.topics.includes(sj + ':' + x)).length;
+    const d = el('details', 'wiw-cats'); d.appendChild(el('summary', null, WIW_LABEL[sj] + ' topics (' + n + ' of ' + cats.length + ' ticked)'));
+    const list = el('div', 'wiw-cat-list');
+    cats.forEach(cat => {
+      const l = el('label'), i = el('input'); i.type = 'checkbox'; i.dataset.custTopic = sj + ':' + cat; i.checked = c.topics.includes(sj + ':' + cat);
+      i.addEventListener('change', () => setCustTopic(i.dataset.custTopic, i.checked));
+      l.append(i, el('span', null, cat)); list.appendChild(l);
+    });
+    d.appendChild(list); left.appendChild(d);
+  });
+  right.appendChild(el('div', 'wiw-cust-h', 'Your ' + c.name + ' comment, in this order'));
+  if (!c.topics.length) right.appendChild(el('p', 'wiw-cust-hint', 'Tick the topics your ' + c.name + ' comment covers.'));
+  else {
+    const ol = el('ol', 'wiw-cust-order'); ol.id = 'custOrder';
+    c.topics.forEach((t, i) => {
+      const li = el('li'); li.appendChild(el('span', 'wiw-cust-t', _custLabel(t)));
+      [['\u2191', -1, 'up'], ['\u2193', 1, 'down']].forEach(([sym, dir, word]) => {
+        const b = el('button', 'wiw-cust-mv', sym); b.type = 'button'; b.dataset.custMove = word;
+        b.setAttribute('aria-label', 'Move ' + _custLabel(t) + ' ' + word);
+        b.disabled = dir < 0 ? i === 0 : i === c.topics.length - 1;
+        b.addEventListener('click', () => { moveCustTopic(t, dir); const again = document.querySelector('#custOrder [aria-label="' + CSS.escape(b.getAttribute('aria-label')) + '"]'); if (again && !again.disabled) again.focus(); });
+        li.appendChild(b);
+      });
+      ol.appendChild(li);
+    });
+    right.appendChild(ol);
+    right.appendChild(el('p', 'wiw-cust-hint', 'A new topic goes in its usual place. Use the arrows to move it. Future directions always come last.'));
+  }
+  grid.append(left, right); wrap.appendChild(grid);
+  return wrap;
 }
 function getCatList() {
   if (currentSubject === 'english' || currentSubject === 'maths' || currentSubject === 'general') return visibleCats(currentSubject);   // v3.22.14
@@ -14212,7 +14324,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.43';
+const APP_VERSION = 'v3.22.44';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
