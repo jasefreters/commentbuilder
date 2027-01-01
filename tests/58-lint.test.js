@@ -16,8 +16,8 @@ const PAGES = ['report-comment-builder.html', 'demo.html', 'index.html', 'privac
 
 // Size budgets in bytes. Raising one is fine when the growth is meant (say so in the pull request).
 const BUDGET = {
-  'report-comment-builder.html': 1600000,   // 1.47 MB on 8 Dec 2026
-  'demo.html': 1400000,                     // 1.28 MB
+  'report-comment-builder.html': 1650000,   // 1.47 MB on 8 Dec 2026; 1.60 MB on 2 Jan 2027 with the Custom comment (Phases 1-3)
+  'demo.html': 1450000,                     // 1.28 MB; 1.40 MB on 2 Jan 2027
   'index.html': 80000,                      // 53 KB
   'worker/worker.js': 100000,               // 71 KB
 };
