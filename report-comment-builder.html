@@ -5700,7 +5700,23 @@ function custToggle(t, key) {
   if (i === -1) ord.push(key);
   if (Object.keys(sel).length) stu.custSelected = sel; else delete stu.custSelected;   // empty fields stay absent (sync fingerprints)
   if (ord.length) stu.custOrdered = ord; else delete stu.custOrdered;
-  delete stu.pubEditCustom; delete stu.pubEditCustom_fdHash; delete stu.pubEditCustom_subject;
+  if (stu.custDraftEdited && stu.custDraft) {   // v3.22.46: a typed draft keeps the teacher's words; the sentence goes in at the end or comes out
+    const sj = custTopicParts(t)[0], name = cn(stu) || '[Name]', p = PR[stu.pronoun], yr = sj === 'general' ? (stu.year || '') : yrA(stu, sj);
+    const body = stripFDLines(stu.custDraft);
+    if (i === -1) {
+      if (!_inDraftAlready(stu, sj, key, body)) {
+        const nameEsc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const openers = (body.match(new RegExp('^(' + nameEsc + '|' + [p.N, p.S, p.n, p.s].filter(Boolean).join('|') + ')\\b', 'gm')) || []).length;
+        stu.custDraft = (body.trimEnd() + ' ' + applyAlternation(key, name, p, { value: openers }, yr)).trim();
+      }
+    } else {
+      const resolved = applyAlternation(key, name, p, { value: 0 }, yr), esc = resolved.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const stripped = body.replace(new RegExp('\\s*' + esc, 'g'), '').trim();
+      stu.custDraft = (stripped !== body.trim() ? stripped : removeKeyFromText(body, key, stu)) || '';
+    }
+    if (!String(stu.custDraft).trim()) { delete stu.custDraft; delete stu.custDraftEdited; }
+  }
+  _custClearReview(stu);
   render();
 }
 // the comment: topics in the teacher's order, a new paragraph where the home subject changes; name and pronouns take turns across it all
@@ -5723,6 +5739,64 @@ function custAsSubj(sj, cat, fn) {
   currentSubject = sj; currentTab = cat;
   try { return fn(); } finally { currentSubject = keepS; currentTab = keepT; }
 }
+const CUST_FD_TAB = 'custom:Future Directions';
+function custFDText(stu) { return (stu.custFD || []).map(t => '* ' + t).join('\n'); }
+// v3.22.46: the Custom comment as the draft pane and Review show it: the typed draft if the teacher typed in it, else built; future directions last
+function custCommentText(stu) {
+  const body = stu.custDraftEdited && stu.custDraft ? stripFDLines(stu.custDraft) : custBuiltText(stu);
+  return [body, custFDText(stu)].filter(Boolean).join('\n\n');
+}
+function _custClearReview(stu) { delete stu.pubEditCustom; delete stu.pubEditCustom_fdHash; delete stu.pubEditCustom_subject; }
+// the future direction strands of the ticked English and Maths topics, in the teacher's order
+function custFDStrands() {
+  const out = [];
+  custSettings().topics.forEach(t => {
+    const [sj, cat] = custTopicParts(t), strand = (FD_SECTION_STRAND[sj] || {})[cat];
+    if (strand && !out.some(o => o.sj === sj && o.strand === strand)) out.push({ sj, strand });
+  });
+  return out;
+}
+function custToggleFD(text) {
+  const stu = cur(), list = (stu.custFD || []).slice(), i = list.indexOf(text);
+  if (i === -1) list.push(text); else list.splice(i, 1);
+  if (list.length) stu.custFD = list; else delete stu.custFD;
+  _custClearReview(stu);
+  render();
+}
+function custAddOwnFD() {
+  const inp = document.getElementById('custFDInput'); if (!inp) return;
+  const t = inp.value.replace(/\s+/g, ' ').trim().replace(/^\*\s*/, '');
+  if (!t) return;
+  const stu = cur(), list = (stu.custFD || []).slice();
+  if (!list.includes(t)) list.push(t);
+  stu.custFD = list; _custClearReview(stu);
+  render();
+}
+function renderCustFD(grid) {
+  const stu = cur(), picked = stu.custFD || [], stage = getFDStage(), offered = new Set();
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const divider = label => { const d = el('div', 'grade-divider'); d.innerHTML = '<div class="grade-divider-line"></div><span class="grade-divider-label"></span><div class="grade-divider-line"></div>'; d.querySelector('span').textContent = label; grid.appendChild(d); };
+  const btn = (text) => { const on = fdHas(picked, text), b = el('button', 'opt' + (on ? ' sel' : ''), text); b.type = 'button'; b.setAttribute('aria-pressed', String(on)); b.addEventListener('click', () => custToggleFD(on && !picked.includes(text) ? FD_OLD_OF[text] : text)); grid.appendChild(b); };
+  const strands = custFDStrands();
+  if (strands.length) {
+    const ss = el('div', 'grade-sel-wrap'); ss.style.flexWrap = 'wrap'; ss.appendChild(el('span', 'grade-sel-label', 'Stage:'));
+    FD_STAGES.forEach(st => { const b = el('button', 'grade-btn' + (stage === st ? ' active-C' : ''), st); b.type = 'button'; b.dataset.custStage = st; b.addEventListener('click', () => setFDStage(st)); ss.appendChild(b); });
+    grid.appendChild(ss);
+  } else grid.appendChild(el('div', 'cust-note', 'Your ' + custSettings().name + ' comment has no English or Maths topics, so there are no future directions to choose from. You can write your own.'));
+  const box = el('div', 'custom-wrap'), lab = el('div', 'custom-label'); lab.appendChild(el('span', null, 'Write your own future direction'));
+  const inp = el('input', 'custom-textarea'); inp.id = 'custFDInput'; inp.type = 'text'; inp.setAttribute('aria-label', 'Write your own future direction');
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); custAddOwnFD(); } });
+  const row = el('div', 'custom-row'), add = el('button', 'custom-add-btn', '+ Add to comment'); add.type = 'button'; add.addEventListener('click', custAddOwnFD);
+  row.appendChild(add); box.append(lab, inp, row); grid.appendChild(box);
+  strands.forEach(({ sj, strand }) => {
+    const items = (((sj === 'english' ? ENGLISH_FD : MATHS_FD)[strand] || {})[stage]) || [];
+    if (!items.length) return;
+    divider(WIW_LABEL[sj] + ': ' + strand);
+    items.forEach(t => { offered.add(t); if (FD_OLD_OF[t]) offered.add(FD_OLD_OF[t]); btn(t); });
+  });
+  const own = picked.filter(t => !offered.has(t));   // typed, or from another stage: shown so it can be taken out
+  if (own.length) { divider('Also in the comment'); own.forEach(btn); }
+}
 function custSetGrade(t, g) {   // the student's own strand grade, as the English or Maths tab sets it
   const [sj, cat] = custTopicParts(t);
   custAsSubj(sj, cat, () => setCurGrade(cat, g));
@@ -5740,12 +5814,21 @@ function renderCustSidebar() {
     b.addEventListener('click', () => { currentTab = t; render(); });
     el.appendChild(b);
   });
+  if (custSettings().topics.length) {
+    const n = (cur() && cur().custFD || []).length, b = document.createElement('button');
+    b.type = 'button'; b.className = 'cat-btn' + (currentTab === CUST_FD_TAB ? ' active' : '') + (n ? ' has-sel' : ''); b.dataset.custTab = CUST_FD_TAB;
+    const nm = document.createElement('span'); nm.className = 'cat-name'; nm.textContent = 'Future Directions'; b.appendChild(nm);
+    if (n) { const c = document.createElement('span'); c.className = 'cat-count'; c.textContent = String(n); b.appendChild(c); }
+    b.addEventListener('click', () => { currentTab = CUST_FD_TAB; render(); });
+    el.appendChild(b);
+  }
 }
 function renderCustOpts() {
   const grid = document.getElementById('optsGrid'), gradeSel = document.getElementById('gradeSelWrap'), stu = cur(), t = currentTab;
   grid.innerHTML = '';
   const note = (txt, id) => { const d = document.createElement('div'); d.className = 'cust-note'; if (id) d.id = id; d.textContent = txt; grid.appendChild(d); };
   if (!t || !stu) { document.getElementById('cTitle').textContent = custSettings().name; gradeSel.style.display = 'none'; note('Tick the topics your ' + custSettings().name + ' comment covers in Settings \u203a Comments.'); return; }
+  if (t === CUST_FD_TAB) { document.getElementById('cTitle').textContent = 'Future Directions'; gradeSel.style.display = 'none'; renderCustFD(grid); return; }
   document.getElementById('cTitle').textContent = custChipLabel(t);
   const [sj, cat] = custTopicParts(t), picks = custPicks(stu, t), name = cn(stu) || '[Name]', p = PR[stu.pronoun];
   const divider = (label, cls) => { const d = document.createElement('div'); d.className = cls + '-divider'; d.innerHTML = '<div class="' + cls + '-divider-line"></div><span class="' + cls + '-divider-label"></span><div class="' + cls + '-divider-line"></div>'; d.querySelector('span').textContent = label; grid.appendChild(d); };
@@ -5778,6 +5861,16 @@ function renderCustOpts() {
   });
   const bank = (sj === 'english' ? ENGLISH_BANK : MATHS_BANK)[cat] || {}, yr = yrA(stu, sj);
   if (bank.U && bank.U.length && !stu.year) note('Choose this student\u2019s year to see the Kindergarten to Year 6 comments for this topic.', 'noYearHint');
+  if (cat === 'Below Expectations') {   // v3.22.46: the same year the English or Maths tab uses
+    const strip = custAsSubj(sj, cat, () => alignStripEl());
+    strip.addEventListener('click', e => {
+      const y = e.target && e.target.getAttribute && e.target.getAttribute('data-al'); if (!y) return;
+      e.stopImmediatePropagation();
+      custAsSubj(sj, cat, () => setAlign(y === alignOf(cur(), sj) ? '' : y));
+      render();
+    }, true);
+    grid.appendChild(strip);
+  }
   if (!grades.length) note('No grade set, so every grade is shown. The grade is the same one the ' + WIW_LABEL[sj] + ' tab uses.');
   const shown = new Set();
   custAsSubj(sj, cat, () => {
@@ -5794,15 +5887,15 @@ function renderCustOpts() {
 }
 function renderCustOut() {
   const el = document.getElementById('outEditable'), stu = cur(); if (!el || !stu) return;
-  _paneOwner = null;   // shortcut: the Custom draft can't be typed in until Phase 3b, and nothing reads this pane back into a comment
-  el.setAttribute('contenteditable', 'false');
-  const text = stu.custDraftEdited && stu.custDraft ? stu.custDraft : custBuiltText(stu);
-  el.innerText = text;
+  el.setAttribute('contenteditable', 'true');
+  const text = custCommentText(stu);
+  if (document.activeElement !== el || !_paneIsMine()) el.innerText = text;   // never under the teacher's cursor
+  _stampPane();
   const words = text.trim().split(/\s+/).filter(Boolean).length, lim = custSettings().words;
   const badge = document.getElementById('wcBadge'), bar = document.getElementById('wcBar'), eb = document.getElementById('draftEditBar');
   if (badge) { badge.textContent = words + ' / ' + lim; badge.className = words > lim ? 'wc over' : 'wc'; }
   if (bar) { bar.style.width = Math.min(100, words / lim * 100) + '%'; bar.className = words > lim ? 'wc-bar over' : 'wc-bar'; }
-  if (eb) eb.className = 'draft-edit-bar';
+  if (eb) eb.className = stu.custDraftEdited ? 'draft-edit-bar visible' : 'draft-edit-bar';
   updateSubjTabIndicators();
 }
 function subjOn(subj) { return !hideSettings().subjects.includes(subj); }
@@ -5836,7 +5929,7 @@ function applySubjVisibility() {
 function _ensureVisibleSubject() {
   if (currentSubject === 'custom') {   // v3.22.45
     if (!custOn()) setSubject(visibleSubjects()[0] || 'general');
-    else if (!custSettings().topics.includes(currentTab)) currentTab = custSettings().topics[0];
+    else if (currentTab !== CUST_FD_TAB && !custSettings().topics.includes(currentTab)) currentTab = custSettings().topics[0];
     return;
   }
   if (!subjOn(currentSubject)) setSubject(visibleSubjects()[0] || (custOn() ? 'custom' : 'general'));
@@ -9808,7 +9901,7 @@ function _swapShow(span) {
 }
 // v3.17.36: the same button for a sentence in the Build draft box. idx is the sentence's place in the draft text.
 function _swapShowBuild(idx, rect) {
-  if (currentView !== 'build' || !flagOn('swapBtn') || !rect) return;
+  if (currentView !== 'build' || !flagOn('swapBtn') || !rect || currentSubject === 'custom') return;   // shortcut: Swap comes to the Custom draft in Phase 3c
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   _swapSpan = null; _swapBuild = idx; _swapId = 'b' + idx;
   _swapLabel(typeof idx === 'string');
@@ -9966,6 +10059,7 @@ function _buildShow(idx) {
 }
 function swapBuildSentence(idx) {
   _swapHide();
+  if (currentSubject === 'custom') return;   // never swaps General, English or Maths from the Custom tab
   const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject;
   if (!stu || !el || currentView !== 'build' || !_paneIsMine()) return;
   if (subj === 'general' && stu.editedCat) { showToast('This comment was edited in an older way, so sentences cannot be swapped.'); return; }
@@ -11521,6 +11615,20 @@ function onDraftInput() {
   if (!_paneIsMine()) return;   // v3.17.5: the pane holds someone else's text (or another subject's): never save it here
   const el = document.getElementById('outEditable');
   const text = el.innerText;
+  if (currentSubject === 'custom') {   // v3.22.46: the Custom comment's own typed draft; future direction lines go to its own list
+    const stu = cur(), body = stripFDFromDraftText(text), fds = parseFDFromDraftText(text);
+    if (body.trim()) { stu.custDraft = body; stu.custDraftEdited = true; } else { delete stu.custDraft; delete stu.custDraftEdited; }
+    if (fds.length) stu.custFD = fds;
+    _custClearReview(stu);
+    _draftDirty = true;
+    const words = text.trim().split(/\s+/).filter(Boolean).length, lim = custSettings().words;
+    const badge = document.getElementById('wcBadge'), bar = document.getElementById('wcBar');
+    badge.textContent = words + ' / ' + lim; badge.className = words > lim ? 'wc over' : 'wc';
+    bar.style.width = Math.min(100, words / lim * 100) + '%'; bar.className = words > lim ? 'wc-bar over' : 'wc-bar';
+    const eb = document.getElementById('draftEditBar'); if (eb) eb.className = stu.custDraftEdited ? 'draft-edit-bar visible' : 'draft-edit-bar';
+    autoSave();
+    return;
+  }
   if (currentSubject === 'english') {
     cur().engDraft = stripFDFromDraftText(text);
     cur().engDraftEdited = true; // teacher manually edited — preserve verbatim
@@ -12671,7 +12779,7 @@ function _subjOrder(stu, subj, text) {
 function getSubjectPublishText(stu, subj) {
   // subj can be passed explicitly (from renderPublish snapshot) or falls back to global
   const subject = subj || currentSubject;
-  if (subject === 'custom') return stu.custDraftEdited && stu.custDraft ? stu.custDraft : custBuiltText(stu);   // v3.22.45
+  if (subject === 'custom') return custCommentText(stu);   // v3.22.45, v3.22.46
   // Returns the correct published text depending on the active subject
   if (subject === 'english') {
     const name = cn(stu) || '[Name]';
@@ -14181,7 +14289,7 @@ function onDraftPaste(e) {
   try { if (e && flagOn('pasteConvert')) conv = _pasteConvert(e, stu); } catch (err) { /* converting is a convenience: it must never get in the way of pasting */ }
   const inserted = conv && conv.changed ? conv.text : pasted.replace(/\r\n?/g, '\n');
   if (pasted.trim()) setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteNameWarn(stu, subj, inserted, replaced); } catch (err) { /* a warning must never get in the way of pasting */ } }, 120);
-  if (!flagOn('pasteTick')) return;   // v3.16.22: Settings > Comments
+  if (!flagOn('pasteTick') || subj === 'custom') return;   // v3.16.22: Settings > Comments (v3.22.46: not on Custom)
   setTimeout(() => { try { if (cur() === stu && currentSubject === subj) pasteTick(stu, subj); } catch (e) { /* ticking is a convenience: it must never get in the way of pasting */ } }, 80);
 }
 // v3.22.37 · Paste guard (Jason, 27 Dec): pasted text that names another student in the class gets a warning straight away.
@@ -16242,7 +16350,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.45';
+const APP_VERSION = 'v3.22.46';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -17240,10 +17348,9 @@ function _startFromCandidates(subj) {
   return students.map((s, i) => ({ s, i })).filter(({ s, i }) => i !== currentIdx && subjState(s, subj) !== 'none' && String(commentText(s, subj) || '').trim());
 }
 function openStartFrom() {
-  if (currentSubject === 'custom') { showToast('Starting from another student comes to the ' + custSettings().name + ' comment later.'); return; }   // shortcut: Phase 3b
   saveCur();
   try { flushDraftPane(); } catch (e) {}
-  const subj = currentSubject, L = { general: 'General', english: 'English', maths: 'Maths' }[subj];
+  const subj = currentSubject, L = subj === 'custom' ? custSettings().name : { general: 'General', english: 'English', maths: 'Maths' }[subj];
   const list = _startFromCandidates(subj);
   closeStartFrom();
   const ov = document.createElement('div');
@@ -17253,9 +17360,9 @@ function openStartFrom() {
     const t = commentText(s, subj), st = subjState(s, subj);
     return `<div class="sf-row"><div class="sf-top"><b>${escHtml(stuLabel(s, i))}</b><span class="pill ${st}">${st === 'done' ? 'Done' : 'Draft'}</span><span class="sf-wc">${countWords(t)} words</span><button type="button" class="modal-btn primary" data-sf="${i}">Use this</button></div><div class="sf-prev">${escHtml(t.slice(0, 180))}${t.length > 180 ? '…' : ''}</div></div>`;
   }).join('');
-  ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="sfTitle"><div class="gr-bar"><div class="modal-title grow" id="sfTitle">Start from another student · ${L}</div><button class="modal-btn" type="button" onclick="closeStartFrom()" aria-label="Close">✕</button></div>` +
+  ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="sfTitle"><div class="gr-bar"><div class="modal-title grow" id="sfTitle">Start from another student · ${escHtml(L)}</div><button class="modal-btn" type="button" onclick="closeStartFrom()" aria-label="Close">✕</button></div>` +
     `<div class="gr-note">Copies the comment to ${escHtml(stuLabel(cur(), currentIdx))}, with the name and pronouns changed. Change it to suit, then mark it done.</div>` +
-    (rows || `<div class="gr-note">No other student has a ${L} comment yet.</div>`) + '</div>';
+    (rows || `<div class="gr-note">No other student has a ${escHtml(L)} comment yet.</div>`) + '</div>';
   document.body.appendChild(ov);
   ov.querySelectorAll('[data-sf]').forEach(b => b.addEventListener('click', () => startFromStudent(+b.dataset.sf)));
 }
@@ -17267,13 +17374,19 @@ async function startFromStudent(srcIdx) {
   saveCur();
   const text = String(commentText(src, subj) || '');
   if (!text.trim()) { showToast('That comment is empty.'); return; }
-  if (subjState(dst, subj) !== 'none' && !(await appConfirm('Replace ' + stuLabel(dst, currentIdx) + '’s ' + { general: 'General', english: 'English', maths: 'Maths' }[subj] + ' comment with ' + stuLabel(src, srcIdx) + '’s? What is there now is kept in History.'))) return;
+  if (subjState(dst, subj) !== 'none' && !(await appConfirm('Replace ' + stuLabel(dst, currentIdx) + '’s ' + (subj === 'custom' ? custSettings().name : { general: 'General', english: 'English', maths: 'Maths' }[subj]) + ' comment with ' + stuLabel(src, srcIdx) + '’s? What is there now is kept in History.'))) return;
   snapshotStudent(dst, 'Before starting from ' + stuLabel(src, srcIdx), true);
   const undo = _cmtClone(dst);
   const conv = convertFromStudent(text, src, dst);
   const words = conv.text, clone = o => o === undefined ? o : JSON.parse(JSON.stringify(o));
   const convKeyList = list => (list || []).map(k => typeof k === 'string' && !/\{\{/.test(k) && k.indexOf(cn(src) || '\u0000') !== -1 ? convertFromStudent(k, src, dst).text : k);
-  if (subj === 'general') {
+  if (subj === 'custom') {   // v3.22.46: only Custom's own fields; grades are the student's and stay as they are
+    ['custSelected', 'custOrdered'].forEach(k => { if (src[k]) dst[k] = clone(src[k]); else delete dst[k]; });
+    const body = stripFDLines(words);
+    if (body.trim()) { dst.custDraft = body; dst.custDraftEdited = true; } else { delete dst.custDraft; delete dst.custDraftEdited; }
+    if (!(dst.custFD || []).length && (src.custFD || []).length) dst.custFD = clone(src.custFD);
+    delete dst.custPublished; _custClearReview(dst);
+  } else if (subj === 'general') {
     dst.selected = clone(src.selected || {});
     dst.ordered = clone(src.ordered || []);
     if (src.custom) { dst.custom = {}; Object.keys(src.custom).forEach(c => { if (c !== '__edited__') dst.custom[c] = convKeyList(src.custom[c]); }); }

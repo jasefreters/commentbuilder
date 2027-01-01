@@ -37,7 +37,7 @@ test('the tab shows only while Custom is on with topics, with its name and topic
   assert.strictEqual(r.subj, 'custom');
   assert.strictEqual(r.tab, 'general:Personality');
   assert.strictEqual(r.body, 'custom');
-  assert.deepStrictEqual(r.chips, ['Personality', 'Oral Language & Communication', 'English: Introduction', 'Maths: Introduction']);
+  assert.deepStrictEqual(r.chips, ['Personality', 'Oral Language & Communication', 'English: Introduction', 'Maths: Introduction', 'Future Directions']);
   assert.strictEqual(r.title, 'Personality');
   assert.strictEqual(r.draftTitle, 'Personal Development draft');
   assert.deepStrictEqual(r.afterEmpty, { hidden: true, subj: 'general' });
@@ -145,7 +145,7 @@ test('an unticked topic keeps its picks and brings them back when ticked again',
   assert.deepStrictEqual(page.errors, []);
 });
 
-test('not yet: typing in the Custom draft, Done and Review', async () => {
+test('not yet on Custom: Done and Review; the draft can be typed in (v3.22.46)', async () => {
   const page = await openApp();
   const r = await page.evaluate((s) => {
     eval(s)();
@@ -164,7 +164,7 @@ test('not yet: typing in the Custom draft, Done and Review', async () => {
     out.offGoesToGeneral = currentSubject;
     return out;
   }, setup.toString());
-  assert.strictEqual(r.editable, 'false');
+  assert.strictEqual(r.editable, 'true');
   assert.strictEqual(r.doneHidden, true);
   assert.strictEqual(r.quickHidden, true);
   assert.strictEqual(r.toolsHidden, true, 'no Write your own sentence or level filter on Custom yet');
