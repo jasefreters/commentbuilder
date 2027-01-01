@@ -21,6 +21,9 @@ async function openWithWorker(w, init) {
     const res = await wk.fetch(new Request(url.href, { method: req.method(), headers, body: ['GET', 'HEAD'].includes(req.method()) ? undefined : req.postData() }), w.env);
     return route.fulfill({ status: res.status, headers: { ...CORS, 'Content-Type': 'application/json' }, body: await res.text() });
   });
+  // These tests were written for the 2026 class, which keeps the original storage key. From 1 Jan 2027 the app opens on the
+  // new calendar year, so pin the class year to 2026 (only on the first load: later loads keep what the test changed).
+  await ctx.addInitScript(() => { if (!localStorage.getItem('rcb_year_seen')) { localStorage.setItem('rcb_class_year', '2026'); localStorage.setItem('rcb_year_seen', String(new Date().getFullYear())); } });
   if (init) await ctx.addInitScript(init);
   const page = await ctx.newPage();
   page.errors = []; page.on('pageerror', e => page.errors.push(e.message));
