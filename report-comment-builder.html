@@ -6713,15 +6713,28 @@ const SEM_FIELDS = [
   ['pubEditMaths',            's1PubEditMaths',            's2PubEditMaths',            () => null],
   ['pubEditMaths_fdHash',     's1PubEditMaths_fdHash',     's2PubEditMaths_fdHash',     () => null],
   ['pubEditMaths_subject',    's1PubEditMaths_subject',    's2PubEditMaths_subject',    () => null],
+  // v3.22.43 · the Custom comment (plan: claude/custom-comment-plan.md). Blank is undefined: an empty Custom leaves NO key behind,
+  // so students without one keep the same sync fingerprint as before (a key holding undefined still counts in _canon).
+  ['custSelected',            'custS1Selected',            'custS2Selected',            () => undefined],
+  ['custOrdered',             'custS1Ordered',             'custS2Ordered',             () => undefined],
+  ['custLayout',              'custS1Layout',              'custS2Layout',              () => undefined],
+  ['custDraft',               'custS1Draft',               'custS2Draft',               () => undefined],
+  ['custDraftEdited',         'custS1DraftEdited',         'custS2DraftEdited',         () => undefined],
+  ['custFD',                  'custS1FD',                  'custS2FD',                  () => undefined],
+  ['custPublished',           'custS1Published',           'custS2Published',           () => undefined],
+  ['pubEditCustom',           's1PubEditCustom',           's2PubEditCustom',           () => undefined],
+  ['pubEditCustom_fdHash',    's1PubEditCustom_fdHash',    's2PubEditCustom_fdHash',    () => undefined],
+  ['pubEditCustom_subject',   's1PubEditCustom_subject',   's2PubEditCustom_subject',   () => undefined],
 ];
 function _semClone(v) { return (v === undefined || v === null) ? v : JSON.parse(JSON.stringify(v)); }
 function semStash(stu, sem) {            // live -> stored copy for semester `sem`
-  SEM_FIELDS.forEach(f => { stu[sem === 1 ? f[1] : f[2]] = _semClone(stu[f[0]]); });
+  SEM_FIELDS.forEach(f => { const k = sem === 1 ? f[1] : f[2], v = _semClone(stu[f[0]]); if (v === undefined && f[3]() === undefined) delete stu[k]; else stu[k] = v; });
 }
 function semLoad(stu, sem) {             // stored copy for semester `sem` -> live (blank if none yet)
   SEM_FIELDS.forEach(f => {
     const v = stu[sem === 1 ? f[1] : f[2]];
-    stu[f[0]] = (v === undefined || v === null) ? f[3]() : _semClone(v);
+    const nv = (v === undefined || v === null) ? f[3]() : _semClone(v);
+    if (nv === undefined) delete stu[f[0]]; else stu[f[0]] = nv;   // v3.22.43: an empty Custom field stays absent
   });
 }
 function _paintSemesterUI() {
@@ -10869,7 +10882,7 @@ function _hsLegacy(s) { return _hash(_canon(_normStudent(s, 0))); }   // the fin
 function _hsV2(s) {
   const c = Object.assign({}, _normStudent(s, 0));
   delete c.paraRulesSig; delete c.confettiShown;
-  [['pubEditGeneral', 'general'], ['pubEditEnglish', 'english'], ['pubEditMaths', 'maths']].forEach(([k, subj]) => {
+  [['pubEditGeneral', 'general'], ['pubEditEnglish', 'english'], ['pubEditMaths', 'maths'], ['pubEditCustom', 'custom']].forEach(([k, subj]) => {
     let plain = !c[k];
     if (!plain) { try { plain = commentText(c, subj) === getBuiltCommentText(c, subj); } catch (e) { plain = false; } }
     if (plain) { delete c[k]; delete c[k + '_fdHash']; delete c[k + '_subject']; }
@@ -11395,6 +11408,7 @@ const STATE_LABEL = { done: 'Done', draft: 'Draft', none: 'Not started' };
 function subjState(stu, subj) {
   if (subj === 'english') return stu.engPublished ? 'done' : ((stu.engOrdered || []).length ? 'draft' : 'none');
   if (subj === 'maths') return stu.mathPublished ? 'done' : ((stu.mathOrdered || []).length ? 'draft' : 'none');
+  if (subj === 'custom') return stu.custPublished ? 'done' : (((stu.custOrdered || []).length || stu.custDraft) ? 'draft' : 'none');
   return stu.published ? 'done' : (((stu.ordered || []).length || stu.draftOverride) ? 'draft' : 'none');
 }
 // v3.17.11 · the name used inside comments. With "First name only in comments" on (Settings), "Jordan Smith" is written as "Jordan",
@@ -12024,7 +12038,7 @@ function _upgradeStudent(stu) {
       const ro = _upgradeLive(o);
       if (ro.changed) {
         semStash(o, other);
-        SEM_FIELDS.forEach(f => { const key = other === 1 ? f[1] : f[2]; stu[key] = _semClone(o[key]); });
+        SEM_FIELDS.forEach(f => { const key = other === 1 ? f[1] : f[2], v = _semClone(o[key]); if (v === undefined && f[3]() === undefined) delete stu[key]; else stu[key] = v; });   // v3.22.43: empty Custom fields stay absent
         r.changed = true; if (ro.lost) r.lost = true;
         // the other semester's custom lives inside the stash only through SEM_FIELDS; "custom" itself is not stashed, so leave it alone
       }
@@ -12073,8 +12087,8 @@ function _upgradeAll(why) {
 }
 function getFinalCommentText(stu, subj) {
   const s = subj || 'general';
-  const key = s === 'english' ? 'pubEditEnglish' : s === 'maths' ? 'pubEditMaths' : 'pubEditGeneral';
-  const fdArr = s === 'english' ? (stu.engFD || []) : s === 'maths' ? (stu.mathFD || []) : [];
+  const key = s === 'english' ? 'pubEditEnglish' : s === 'maths' ? 'pubEditMaths' : s === 'custom' ? 'pubEditCustom' : 'pubEditGeneral';
+  const fdArr = s === 'english' ? (stu.engFD || []) : s === 'maths' ? (stu.mathFD || []) : s === 'custom' ? (stu.custFD || []) : [];
   const hash = s + '|' + JSON.stringify(fdArr);
   if (stu[key] && stu[key + '_fdHash'] === hash && (!stu[key + '_subject'] || stu[key + '_subject'] === s) && (!stu.name || stu[key].includes(cn(stu)))) {
     const tmp = document.createElement('div');
@@ -12399,6 +12413,8 @@ function _subjOrder(stu, subj, text) {
 function getSubjectPublishText(stu, subj) {
   // subj can be passed explicitly (from renderPublish snapshot) or falls back to global
   const subject = subj || currentSubject;
+  // shortcut: Custom reads only its hand-edited draft until Phase 3 builds it from its picks (claude/custom-comment-plan.md)
+  if (subject === 'custom') return stu.custDraftEdited && stu.custDraft ? stu.custDraft : '';
   // Returns the correct published text depending on the active subject
   if (subject === 'english') {
     const name = cn(stu) || '[Name]';
@@ -15965,7 +15981,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.42';
+const APP_VERSION = 'v3.22.43';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16625,6 +16641,7 @@ const _GENERAL_KEYS = new Set(['paraLayout', 's2ParaLayout', 'selected', 'ordere
 function _isSubjKey(subj, k) {
   if (subj === 'english') return /^eng/.test(k) || k.indexOf('pubEditEnglish') === 0;
   if (subj === 'maths') return /^math/.test(k) || k.indexOf('pubEditMaths') === 0;
+  if (subj === 'custom') return /^cust[A-Z]/.test(k) || k.indexOf('pubEditCustom') === 0;   // never "custom" or "customTiers" (General's)
   return _GENERAL_KEYS.has(k) || k.indexOf('pubEditGeneral') === 0;
 }
 async function restoreHistorySubject(i, at, subj) {
