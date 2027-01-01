@@ -44,7 +44,7 @@ test('English and Maths hidden: gone from every screen, list and export; back on
   assert.strictEqual(r.current, 'general', 'leaving the open subject moves to General');
   assert.deepStrictEqual(r.tabs, [true, true, true], 'with one subject left the whole tab row is gone');
   assert.strictEqual(r.tabRow, true, 'one subject left: the tab row is hidden');
-  assert.deepStrictEqual(r.pub, [false, true, true]);
+  assert.deepStrictEqual(r.pub, [false, true, true, true]);   // v3.22.48: the fourth is Custom, hidden while it's off
   assert.strictEqual(r.afterAsk, 'general', 'a hidden subject cannot be opened');
   assert.strictEqual(r.dots, 1);
   assert.strictEqual(r.key, 'General Draft');
