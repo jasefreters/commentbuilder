@@ -2,7 +2,7 @@
 // - every inline script in the app, the demo and the landing page, and the Worker, parses
 // - no function is defined twice (the later one would silently replace the earlier)
 // - no `debugger` or `console.log` left behind
-// - every onclick/oninput/... handler calls a function that exists
+// - every onclick/oninput/... handler calls a function that exists; the app has none inline, and its data-on-* handlers parse (v3.22.53)
 // - no element id is used twice in the page's own HTML
 // - file sizes stay under a budget, so runaway growth (a pasted bank, an image as text) is caught before merge
 const { test } = require('node:test');
@@ -61,6 +61,22 @@ for (const f of PAGES) {
       (h.match(/(?:^|[^.\w$])([A-Za-z_$][\w$]*)\s*\(/g) || []).forEach(c => { const n = c.replace(/^[^A-Za-z_$]/, '').replace(/\s*\($/, ''); if (!known(n)) missing.add(n); });
     });
     assert.deepStrictEqual([...missing], [], 'handlers that call a function that does not exist');
+    // v3.22.53: the app has no inline handlers (so a strict Content Security Policy can be added): every
+    // data-on-*="..." must be one the app's own reader understands, calling a function declared at the top level
+    if (f === 'report-comment-builder.html' || f === 'demo.html') {
+      assert.deepStrictEqual(html.match(/\son[a-z]+="[^"]*"/g) || [], [], 'inline event handlers');
+      const src = html.slice(html.indexOf('const _ON_VARS'), html.indexOf('function _onRun('));
+      const _onParse = new Function(src + '; return _onParse;')();
+      const fns = new Set(Object.keys(defs)), wrong = [];
+      (html.match(/\sdata-on-[a-z]+="[^"]*"/g) || []).forEach(h => {
+        let v = h.slice(h.indexOf('"') + 1, -1);
+        if (/^\$\{[^}]*\}$/.test(v)) return;   // the whole handler is chosen by the script; checked in the browser test
+        v = v.replace(/\$\{_onStr\([^)]*\)\}/g, "'x'").replace(/' \+ _onStr\([^)]*\) \+ '/g, "'x'").replace(/\$\{[^}]*\}/g, '0').replace(/' \+ \(!on\) \+ '/g, 'true');
+        let p; try { p = _onParse(v); } catch (e) { wrong.push(e.message); return; }
+        p.stmts.forEach(st => { if (st.k === 'call' && !fns.has(st.fn)) wrong.push('no function ' + st.fn + ' for ' + v); });
+      });
+      assert.deepStrictEqual(wrong, [], 'handlers the reader does not understand');
+    }
     // ids in the page's own HTML (not in HTML that scripts build)
     const ids = {}; (html.replace(/<script[\s\S]*?<\/script>/g, '').match(/\sid="([^"$]+)"/g) || []).forEach(x => { const k = x.slice(5, -1); ids[k] = (ids[k] || 0) + 1; });
     assert.deepStrictEqual(Object.keys(ids).filter(k => ids[k] > 1), [], 'ids used twice');

@@ -17,7 +17,7 @@ test('hostile student names and notes run nothing on any screen', async () => {
       () => { switchStu(1); render(); }, () => { switchStu(2); render(); }, () => { switchStu(0); setView('publish'); }, () => { switchStu(1); setView('publish'); },
       () => setView('stats'), () => { setView('build'); toggleSettings(); }, () => toggleSettings(), () => { runFinalCheck(); }, () => autoSave()];
     for (const f of steps) { try { f(); } catch (e) { log.push(e.message); } await wait(120); }
-    const broken = [...document.querySelectorAll('[onclick]')].filter(e => { try { new Function(e.getAttribute('onclick')); return false; } catch (x) { return true; } }).length;
+    const broken = [...document.querySelectorAll('[data-on-click]')].filter(e => { try { _onParse(e.getAttribute('data-on-click')); return false; } catch (x) { return true; } }).length + document.querySelectorAll('[onclick]').length;   // v3.22.53
     return { xss: window.__xss || 0, broken, injected: document.querySelectorAll('img[src=x],svg[onload]').length, log };
   }, [P1, P2, P3]);
   assert.strictEqual(r.xss, 0); assert.strictEqual(r.injected, 0); assert.strictEqual(r.broken, 0, 'an onclick handler was broken by a name');
@@ -40,7 +40,7 @@ test('the admin account list shows a hostile username as text, and its Delete bu
     const rows = [...document.querySelectorAll('#adminTableBody tr')];
     const btns = rows.map(tr => tr.querySelector('button:not([data-admin-more])')).filter(Boolean);   // v3.22.0: More sits before Delete
     btns.forEach(b => b.click());
-    return { xss: window.__xss || 0, injected: document.querySelectorAll('#adminTableBody img, #adminTableBody svg[onload], #adminTableBody b').length, firstCell: rows[0] && rows[0].querySelector('td').textContent.trim(), calls, inline: document.querySelectorAll('#adminTableBody [onclick]').length };
+    return { xss: window.__xss || 0, injected: document.querySelectorAll('#adminTableBody img, #adminTableBody svg[onload], #adminTableBody b').length, firstCell: rows[0] && rows[0].querySelector('td').textContent.trim(), calls, inline: document.querySelectorAll('#adminTableBody [onclick], #adminTableBody [data-on-click]').length };
   }, [P1, P2]);
   assert.strictEqual(r.xss, 0); assert.strictEqual(r.injected, 0); assert.strictEqual(r.inline, 0);
   assert.ok(r.firstCell.startsWith(P1), r.firstCell);

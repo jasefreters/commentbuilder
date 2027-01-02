@@ -9,14 +9,14 @@ test('Build is for building; Review keeps Copy and the checks', async () => {
   const page = await openApp();
   await page.evaluate(() => { students = [_normStudent({ name: 'Sam Smith', pronoun: 'he', year: '5' }, 0)]; totalStudents = 1; currentIdx = 0; loadCur(); setSubject('general'); setView('build'); render(); });
   const build = await page.evaluate(() => ({
-    copy: document.querySelectorAll('[onclick^="copyComment"]').length,
-    check: document.querySelectorAll('[onclick^="reviewAndCheck"],[onclick^="reviewAndPolish"]').length,
+    copy: document.querySelectorAll('[data-on-click^="copyComment"]').length,
+    check: document.querySelectorAll('[data-on-click^="reviewAndCheck"],[data-on-click^="reviewAndPolish"]').length,
     label: document.querySelectorAll('.draft-edit-label').length,
     done: document.querySelector('.draft-done-btn').textContent.trim(),
     copyLabel: !!document.getElementById('copyBtnLabel'),
   }));
   assert.deepStrictEqual(build, { copy: 0, check: 0, label: 0, done: 'Finish editing', copyLabel: false });
-  assert.strictEqual(await page.locator('[onclick^="copyPublished"]').count(), 1, 'Review still has Copy');
+  assert.strictEqual(await page.locator('[data-on-click^="copyPublished"]').count(), 1, 'Review still has Copy');
   await page.evaluate(() => { setView('publish'); render(); });
   assert.deepStrictEqual(page.errors, []);
 });
