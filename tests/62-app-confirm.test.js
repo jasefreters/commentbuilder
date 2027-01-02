@@ -61,7 +61,7 @@ test('a non-destructive question names its action and focuses it; the text is sh
 
 test('the window passes the accessibility check in light, dark and high contrast', async () => {
   const page = await openApp(); await seedClass(page);
-  await page.addScriptTag({ content: fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') });
+  await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));   // v3.22.54: not as a <script> tag, which the page's security policy blocks
   const found = {};
   for (const [name, set] of [['light', () => {}], ['dark', () => document.documentElement.classList.add('dark')], ['dark + high contrast', () => setHighContrast(true)]]) {
     for (const msg of ['Delete Sam? This cannot be undone.', 'Sign out? Your class is saved.']) {

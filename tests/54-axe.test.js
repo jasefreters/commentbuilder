@@ -12,7 +12,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
 async function axeProblems(page) {
   await page.waitForTimeout(250);
-  if (!(await page.evaluate(() => !!window.axe))) await page.addScriptTag({ content: AXE });
+  if (!(await page.evaluate(() => !!window.axe))) await page.evaluate(AXE);   // v3.22.54: not as a <script> tag, which the page's security policy blocks
   return page.evaluate(async tags => (await axe.run(document, { runOnly: tags })).violations.map(v =>
     v.id + ': ' + v.nodes.slice(0, 3).map(n => n.target.join(' ')).join(', ')), TAGS);
 }

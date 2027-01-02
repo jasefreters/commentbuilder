@@ -47,7 +47,8 @@ function withPolicy(html, o) {
 }
 function run(files) {
   (files || Object.keys(PAGES)).forEach(f => {
-    const p = path.join(root, f), html = fs.readFileSync(p, 'utf8'), next = withPolicy(html, PAGES[f]);
+    const p = path.join(root, f); if (!fs.existsSync(p)) return;   // a copy of just the app (tests/41) has no other pages
+    const html = fs.readFileSync(p, 'utf8'), next = withPolicy(html, PAGES[f]);
     if (next !== html) fs.writeFileSync(p, next);
   });
 }
