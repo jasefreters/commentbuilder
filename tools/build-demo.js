@@ -134,8 +134,9 @@ html = html.replace(/<!--WIW-->[\s\S]*?<!--\/WIW-->/, '');
 html = html.replace(/<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noai, noimageai">');
 html = html.replace('</style>\n</head>', '</style>\n<style id="demoCss">\n' + css + '\n</style>\n</head>');
 if (!html.includes('id="demoCss"')) throw new Error('css marker');
-html = html.replace(/<script>\nconst PR = \{/, '<script>\n' + head + '\nconst PR = {');
-if (!html.includes('DEMO_MODE')) throw new Error('head marker');
+// the demo's own setup goes first in the app's main script (v3.22.53: which now starts with the event handler reader)
+html = html.replace(/<script>\n(\/\/ ══ v3\.22\.53 · NO INLINE EVENT HANDLERS)/, (m, first) => '<script>\n' + head + '\n' + first);
+if (!html.includes('const DEMO_MODE = true')) throw new Error('head marker');
 html = html.replace("const DB_NAME = 'rcb_store'", "const DB_NAME = 'rcb_demo_store'");
 html = html.replace(/\nloadPersistedState\(\);/, '\nloadPersistedState();\n' + tail);
 if (!html.includes('demoStart()')) throw new Error('tail marker');
