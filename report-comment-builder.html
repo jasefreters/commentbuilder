@@ -1717,6 +1717,9 @@
   .wiw-subj-head .wiw-sw[aria-checked="true"] .theme-toggle-thumb { left: 19px; background: var(--green); }
   .wiw-subj-head .theme-toggle:disabled { opacity: .55; cursor: not-allowed; }
   #pubSubj button[hidden] { display: none; }
+  .year-note { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 10px 20px 0; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--accent); background: var(--bg-1); color: var(--t0); font-size: 14px; line-height: 1.5; }
+  .year-note p { margin: 0; flex: 1 1 320px; }
+  .year-note-acts { display: flex; flex-wrap: wrap; gap: 8px; }
   .wiw-cust-desc, .wiw-cust-hint { font-size: 13px; color: var(--t1); margin: 4px 0 10px; line-height: 1.5; }
   .wiw-cust-row { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 10px; }
   .wiw-cust-row label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: var(--t0); }
@@ -5089,7 +5092,7 @@ function _pickClassYear() {
   const cy = Math.max(_calYear(), CLASS_YEAR_FIRST), list = classYearList();
   let y = +lsGet('rcb_class_year', 0) || 0;
   const seen = +lsGet('rcb_year_seen', 0) || 0;
-  if (seen < cy) { if (seen || !y) y = cy; lsSet('rcb_year_seen', cy); }   // a new calendar year: open on it, once
+  if (seen < cy) { if (seen && y && y !== cy) lsSet('rcb_year_note', y); if (seen || !y) y = cy; lsSet('rcb_year_seen', cy); }   // a new calendar year: open on it, once (v3.22.51: and say where last year's class is)
   if (!list.includes(y)) y = cy;
   lsSet('rcb_class_year', y);
   return y;
@@ -16523,7 +16526,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.50';
+const APP_VERSION = 'v3.22.51';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -16680,6 +16683,26 @@ function renderYearSel() {
   el.innerHTML = classYearList().map(y => '<option value="' + y + '">' + y + '</option>').join('');
   el.value = String(classYear);
 }
+// v3.22.51: the first time the app opens on a new year by itself, the class is empty, which looks as if it has gone.
+// A note says where last year's class is, with a button back to it. It goes once the teacher chooses, or names a student.
+function paintYearNote() {
+  const from = +lsGet('rcb_year_note', 0) || 0, old = document.getElementById('yearNote');
+  const started = students.some(s => (s.name || '').trim());
+  if (!from || from === classYear || !classYearList().includes(from) || started) { if (old) old.remove(); if (from && (from === classYear || started)) lsSet('rcb_year_note', 0); return; }
+  if (old) return;
+  const bar = document.createElement('div'); bar.id = 'yearNote'; bar.className = 'year-note'; bar.setAttribute('role', 'status');
+  const p = document.createElement('p');
+  const b = document.createElement('strong'); b.textContent = 'This is your new ' + classYear + ' class.';
+  p.append(b, document.createTextNode(' Your ' + from + ' students are still here. To see them, choose ' + from + ' in the year menu at the top left.'));
+  const go = document.createElement('button'); go.type = 'button'; go.className = 'modal-btn primary'; go.id = 'yearNoteBack'; go.textContent = 'Open my ' + from + ' class';
+  go.addEventListener('click', () => { lsSet('rcb_year_note', 0); setClassYear(from); });
+  const stay = document.createElement('button'); stay.type = 'button'; stay.className = 'modal-btn'; stay.id = 'yearNoteStay'; stay.textContent = 'Start my ' + classYear + ' class';
+  stay.addEventListener('click', () => { lsSet('rcb_year_note', 0); bar.remove(); });
+  const acts = document.createElement('div'); acts.className = 'year-note-acts'; acts.append(go, stay);
+  bar.append(p, acts);
+  const h = document.querySelector('header'); if (h) h.insertAdjacentElement('afterend', bar); else document.body.prepend(bar);
+}
+{ const t = setInterval(() => { if (typeof _stateLoaded !== 'undefined' && _stateLoaded) { clearInterval(t); try { paintYearNote(); } catch (e) {} } }, 300); }
 // Switching saves this year's class (on this device and, when signed in, to the cloud), then opens the other year.
 async function setClassYear(y) {
   y = +y;
@@ -18627,6 +18650,9 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.51', date: '2 January 2027', items: [
+    'At the start of a new year, the app opens on your new, empty class. A note now says your last year’s students are still here, with a button to open them.'
+  ]},
   { v: 'v3.22.50', date: '2 January 2027', items: [
     'New: a Custom comment. In Settings › Comments › What I write, switch on Custom comment, give it a name and tick the topics it covers from General, English and Maths. It gets its own tab, draft, future directions, word limit, Done tick and class board column.',
     'If Custom is the only comment you write, you can now switch General, English and Maths off.'
