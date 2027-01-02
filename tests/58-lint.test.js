@@ -12,7 +12,7 @@ const acorn = require('acorn'), walk = require('acorn-walk');
 
 const ROOT = path.join(__dirname, '..');
 const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const PAGES = ['report-comment-builder.html', 'demo.html', 'index.html', 'privacy.html'];
+const PAGES = ['report-comment-builder.html', 'demo.html', 'index.html', 'privacy.html', 'terms.html'];
 
 // Size budgets in bytes. Raising one is fine when the growth is meant (say so in the pull request).
 const BUDGET = {
@@ -63,7 +63,7 @@ for (const f of PAGES) {
     assert.deepStrictEqual([...missing], [], 'handlers that call a function that does not exist');
     // v3.22.53: the app has no inline handlers (so a strict Content Security Policy can be added): every
     // data-on-*="..." must be one the app's own reader understands, calling a function declared at the top level
-    if (f === 'report-comment-builder.html' || f === 'demo.html') {
+    if (f === 'report-comment-builder.html' || f === 'demo.html' || f === 'index.html') {
       assert.deepStrictEqual(html.match(/\son[a-z]+="[^"]*"/g) || [], [], 'inline event handlers');
       const src = html.slice(html.indexOf('const _ON_VARS'), html.indexOf('function _onRun('));
       const _onParse = new Function(src + '; return _onParse;')();
@@ -76,6 +76,12 @@ for (const f of PAGES) {
         p.stmts.forEach(st => { if (st.k === 'call' && !fns.has(st.fn)) wrong.push('no function ' + st.fn + ' for ' + v); });
       });
       assert.deepStrictEqual(wrong, [], 'handlers the reader does not understand');
+    }
+    // v3.22.54: the page's Content-Security-Policy is there and up to date (its script hashes match its scripts)
+    const csp = require('../tools/csp');
+    if (csp.PAGES[f]) {
+      assert.ok(csp.TAG.test(html), 'has a Content-Security-Policy tag');
+      assert.ok(html === csp.withPolicy(html, csp.PAGES[f]), 'the Content-Security-Policy is out of date: run npm run build-demo');
     }
     // ids in the page's own HTML (not in HTML that scripts build)
     const ids = {}; (html.replace(/<script[\s\S]*?<\/script>/g, '').match(/\sid="([^"$]+)"/g) || []).forEach(x => { const k = x.slice(5, -1); ids[k] = (ids[k] || 0) + 1; });
@@ -103,4 +109,10 @@ test('the checks catch what they are for', () => {
   assert.strictEqual(dupe, 2);
   let dbg = 0; walk.simple(acorn.parse('if (x) { debugger; }', { ecmaVersion: 'latest' }), { DebuggerStatement() { dbg++; } });
   assert.strictEqual(dbg, 1);
+});
+
+test('the home page has the same handler reader as the app', () => {
+  const cut = h => { const a = h.indexOf('const _ON_VARS'), b = h.indexOf("}, true));", a); return h.slice(a, b); };
+  assert.ok(cut(read('index.html')).length > 2000);
+  assert.strictEqual(cut(read('index.html')), cut(read('report-comment-builder.html')));
 });

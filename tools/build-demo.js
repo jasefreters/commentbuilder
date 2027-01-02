@@ -6,6 +6,7 @@
 // Usage: node tools/build-demo.js        (run again after every app change; tools/check-demo.js tests the result)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const root = path.join(__dirname, '..');
+require('./csp').run(['report-comment-builder.html']);   // v3.22.54: the app's policy first, so the demo starts from it
 const src = fs.readFileSync(path.join(root, 'report-comment-builder.html'), 'utf8');
 const bank = JSON.parse(fs.readFileSync(path.join(__dirname, 'demo-bank.json'), 'utf8'));
 const lines = src.split('\n');
@@ -141,4 +142,5 @@ html = html.replace("const DB_NAME = 'rcb_store'", "const DB_NAME = 'rcb_demo_st
 html = html.replace(/\nloadPersistedState\(\);/, '\nloadPersistedState();\n' + tail);
 if (!html.includes('demoStart()')) throw new Error('tail marker');
 fs.writeFileSync(path.join(root, 'demo.html'), html);
+require('./csp').run(['demo.html', 'index.html', 'privacy.html', 'terms.html']);   // v3.22.54: each page's policy, with its scripts' hashes
 console.log('demo.html', html.length, 'bytes (app', src.length + ')');

@@ -118,7 +118,7 @@ test('Semester 1 text is shown as text, and the column passes the accessibility 
     window.s1TextFor = keep; paintS1(); return out;
   });
   assert.strictEqual(hostile.markup, false); assert.strictEqual(hostile.pwned, false); assert.match(hostile.text, /<b>bold<\/b>/);
-  await page.addScriptTag({ content: fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') });
+  await page.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));   // v3.22.54: not as a <script> tag, which the page's security policy blocks
   for (const dark of [false, true]) {
     const v = await page.evaluate(async dark => { document.documentElement.classList.toggle('dark', dark); paintS1(); await new Promise(r => setTimeout(r, 100)); return (await axe.run({ include: [['#s1Side'], ['#pubContent']] }, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa'] })).violations.map(x => x.id + ':' + x.nodes.map(n => n.target.join(' ')).slice(0, 2).join(',')); }, dark);
     assert.deepStrictEqual(v, [], dark ? 'dark' : 'light');

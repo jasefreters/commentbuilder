@@ -56,7 +56,8 @@ test('something goes wrong: one message with Reload, at most once a minute', asy
   await seedClass(page);
   await page.evaluate(() => {
     const b = document.createElement('button'); b.id = 'boom'; b.textContent = 'boom';
-    b.setAttribute('onclick', "throw new Error('test boom')"); document.body.appendChild(b);
+    window._testBoom = () => { throw new Error('test boom'); };   // v3.22.54: inline handlers are blocked by the page's security policy
+    b.setAttribute('data-on-click', '_testBoom()'); document.body.appendChild(b);
   });
   await page.click('#boom'); await settle(page, 200);
   let r = await page.evaluate(() => ({ text: document.getElementById('toast').textContent, btn: (document.querySelector('#toast .toast-btn') || {}).textContent }));
@@ -87,7 +88,7 @@ test('no message in the demo', async () => {
   await ctx.route(/^https?:\/\//, r => r.abort());
   const p = await ctx.newPage();
   await p.goto('file://' + path.resolve(__dirname, '..', 'demo.html'));
-  await p.evaluate(() => { const b = document.createElement('button'); b.id = 'boom'; b.setAttribute('onclick', "throw new Error('demo boom')"); document.body.appendChild(b); });
+  await p.evaluate(() => { const b = document.createElement('button'); b.id = 'boom'; window._testBoom = () => { throw new Error('demo boom'); }; b.setAttribute('data-on-click', '_testBoom()'); document.body.appendChild(b); });
   await p.click('#boom', { force: true }); await p.waitForTimeout(200);
   assert.doesNotMatch(await p.evaluate(() => document.getElementById('toast').textContent), /Something went wrong/);
   await ctx.close();

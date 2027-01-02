@@ -2,6 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-L+qNL7WzQzSx6EhSjo7PGzT8MvE8p7N1JETs7rbORQo=' 'sha256-KbkohIEzzHuaI+zs94Dk48+z7zcvd5L5bYHorctWrL0=' 'sha256-0Di5D7ySEYLHBMCj9H0YebeDpjggRJ7SxQN56BGseW0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://black-sea-3013.freters.workers.dev; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="robots" content="noai, noimageai">
@@ -331,8 +332,8 @@
     <a class="logo" href="#top" aria-label="Complete Comments, top of page"><svg class="logo-mark" viewBox="8 24 240 196" aria-hidden="true" focusable="false"><path fill="currentColor" d="M174.6 58.43A95 95 0 1 0 174.6 185.57A23 23 0 0 0 140.41 154.79A49 49 0 1 1 140.41 89.21A23 23 0 0 0 174.6 58.43Z"/><circle cx="219" cy="190" r="26" fill="#2E9E5B"/></svg>Complete Comments</a>
     <a class="nav-link opt" href="#features">Features</a>
     <a class="nav-link opt" href="demo.html">Try the demo</a>
-    <a class="nav-link" href="#" onclick="openLogin(); return false">Sign in</a>
-    <a class="btn btn-primary btn-short" href="#" onclick="openSignup(); return false">Get started<span class="free"> free</span></a>
+    <a class="nav-link" href="#" data-on-click="event.preventDefault(); openLogin()">Sign in</a>
+    <a class="btn btn-primary btn-short" href="#" data-on-click="event.preventDefault(); openSignup()">Get started<span class="free"> free</span></a>
     <button type="button" class="icon-btn" id="themeBtn" aria-label="Switch to dark theme" title="Switch theme">
       <svg class="ic sun" aria-hidden="true"><use href="#i-sun"/></svg>
       <svg class="ic moon" aria-hidden="true"><use href="#i-moon"/></svg>
@@ -349,7 +350,7 @@
       <h1>Report comments in <span class="hl">minutes</span>, not hours.</h1>
       <p class="hero-sub">Complete Comments is a purpose-built tool for Australian primary school teachers, tailored to your state's syllabus. Build polished, professional report comments from an approved sentence bank, for General, English and Mathematics.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="#" onclick="openSignup(); return false"><span data-lp-hide>Create free account</span><span data-lp-show>Start free trial</span></a>
+        <a class="btn btn-primary btn-lg" href="#" data-on-click="event.preventDefault(); openSignup()"><span data-lp-hide>Create free account</span><span data-lp-show>Start free trial</span></a>
         <a class="btn btn-lg" href="demo.html">Try the demo<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
       <p class="hero-note" data-lp-hide>Free to use. <b>No subscription required.</b> Cloud sync included.</p>
@@ -506,7 +507,7 @@
         <p>Full access for 12 months, so both report seasons. Saves A$9 on two semester passes.</p></div>
     </div>
     <p class="fine">Prices in Australian dollars<span id="gstNote" hidden>, GST included</span>. Every pass includes the whole sentence bank, Final check, cloud sync and the AI extras (with a fair-use limit).</p>
-    <div class="btns" style="margin-top:22px"><a class="btn btn-primary btn-lg" href="#" onclick="openSignup(); return false">Start free trial</a></div>
+    <div class="btns" style="margin-top:22px"><a class="btn btn-primary btn-lg" href="#" data-on-click="event.preventDefault(); openSignup()">Start free trial</a></div>
   </div>
 </section>
 
@@ -533,7 +534,7 @@
     <p data-lp-hide>Free to use. No subscription. No credit card. Just faster, better report comments.</p>
     <p data-lp-show>Try it free for 7 days. No card needed. Then A$29 a semester or A$49 a year.</p>
     <div class="btns">
-      <a class="btn btn-lg" href="#" onclick="openSignup(); return false"><span data-lp-hide>Create free account</span><span data-lp-show>Start free trial</span></a>
+      <a class="btn btn-lg" href="#" data-on-click="event.preventDefault(); openSignup()"><span data-lp-hide>Create free account</span><span data-lp-show>Start free trial</span></a>
       <a class="btn btn-lg btn-line" href="https://jasefreters.github.io/commentbuilder/report-comment-builder.html">Open the app<svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </div>
@@ -555,7 +556,7 @@
 <!-- SIGN UP -->
 <div class="modal-overlay" id="signupModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
-    <button type="button" class="icon-btn modal-close" onclick="closeModal('signupModal')" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button type="button" class="icon-btn modal-close" data-on-click="closeModal('signupModal')" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     <h2 class="modal-title" id="signupTitle">Create account</h2>
     <p class="modal-sub"><span data-lp-hide>Free forever. </span>Your comments sync across any device.</p>
     <div class="modal-error" id="signupError" role="alert"></div>
@@ -563,25 +564,25 @@
     <div class="field">
       <label for="signupUser">Username</label>
       <input type="text" id="signupUser" placeholder="e.g. jsmith" autocomplete="off" spellcheck="false" autocapitalize="none"
-        onkeydown="if(event.key==='Enter')document.getElementById('signupPin').focus()"/>
+        data-on-keydown="if(event.key==='Enter')_focusEl('signupPin')"/>
       <div class="field-hint">Lowercase letters, numbers, hyphens and underscores only.</div>
     </div>
     <div class="field">
       <label for="signupPin">PIN</label>
       <input type="password" id="signupPin" placeholder="Choose a PIN (min. 4 characters)"
-        onkeydown="if(event.key==='Enter')doSignup()"/>
+        data-on-keydown="if(event.key==='Enter')doSignup()"/>
       <div class="field-hint">You'll use this PIN to sign in on any device.</div>
     </div>
-    <button type="button" class="modal-btn" id="signupBtn" onclick="doSignup()">Create account &amp; open app</button>
+    <button type="button" class="modal-btn" id="signupBtn" data-on-click="doSignup()">Create account &amp; open app</button>
     <div class="modal-switch"><a href="privacy.html" target="_blank" rel="noopener">How we look after your class’s details</a></div>
-    <div class="modal-switch">Already have an account? <a href="#" onclick="switchModal('signupModal','loginModal'); return false">Sign in</a></div>
+    <div class="modal-switch">Already have an account? <a href="#" data-on-click="event.preventDefault(); switchModal('signupModal','loginModal')">Sign in</a></div>
   </div>
 </div>
 
 <!-- SIGN IN -->
 <div class="modal-overlay" id="loginModal">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-    <button type="button" class="icon-btn modal-close" onclick="closeModal('loginModal')" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button type="button" class="icon-btn modal-close" data-on-click="closeModal('loginModal')" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
     <h2 class="modal-title" id="loginTitle">Sign in</h2>
     <p class="modal-sub">Your comments will load automatically.</p>
     <p class="modal-sub" data-acct-show>Signed up with an email or Google? <a href="report-comment-builder.html?account=1">Sign in here</a></p>
@@ -590,19 +591,112 @@
     <div class="field">
       <label for="loginUser">Username</label>
       <input type="text" id="loginUser" placeholder="Your username" autocomplete="off" spellcheck="false" autocapitalize="none"
-        onkeydown="if(event.key==='Enter')document.getElementById('loginPin').focus()"/>
+        data-on-keydown="if(event.key==='Enter')_focusEl('loginPin')"/>
     </div>
     <div class="field">
       <label for="loginPin">PIN</label>
       <input type="password" id="loginPin" placeholder="Your PIN"
-        onkeydown="if(event.key==='Enter')doLogin()"/>
+        data-on-keydown="if(event.key==='Enter')doLogin()"/>
     </div>
-    <button type="button" class="modal-btn" id="loginBtn" onclick="doLogin()">Sign in &amp; open app</button>
-    <div class="modal-switch">New here? <a href="#" onclick="closeModal('loginModal'); openSignup(); return false"><span data-lp-hide>Create a free account</span><span data-lp-show>Start free trial</span></a></div>
+    <button type="button" class="modal-btn" id="loginBtn" data-on-click="doLogin()">Sign in &amp; open app</button>
+    <div class="modal-switch">New here? <a href="#" data-on-click="event.preventDefault(); closeModal('loginModal'); openSignup()"><span data-lp-hide>Create a free account</span><span data-lp-show>Start free trial</span></a></div>
   </div>
 </div>
 
 <script>
+// ══ v3.22.53 · NO INLINE EVENT HANDLERS (the same reader as the app; tests/58 keeps the two copies the same) ═════════════════════════════════════════════════════════════
+// So a strict Content Security Policy can be added, no element carries inline handler code. It names its handler in a
+// data-on-click attribute instead, such as  setSubject('maths')  or  onGradeText(2, 'surname', this.value)  (also change,
+// input, keydown, paste, beforeinput, mousedown, blur, mouseenter, mouseleave), and this reads it with a small, fixed grammar: never eval. One listener per event, registered before any other, so
+// handlers run in the same order as before and event.stopPropagation() still stops the app's other document listeners.
+const _ON_VARS = { currentIdx: () => currentIdx, _synOpenMark: () => _synOpenMark };
+const _onCache = new Map();
+const _ON_DENY = new Set(['eval', 'Function', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask', 'open', 'fetch', 'importScripts', 'postMessage']);
+function _onParse(src) {
+  src = String(src);
+  if (_onCache.has(src)) return _onCache.get(src);
+  const s = src; let i = 0;
+  const bad = w => { throw new Error('Handler not understood (' + w + ' at ' + i + '): ' + s); };
+  const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  const eat = t => { ws(); if (s.startsWith(t, i)) { i += t.length; return true; } return false; };
+  const need = t => { if (!eat(t)) bad('expected ' + t); };
+  const ident = () => { ws(); const m = /^[A-Za-z_$][\w$]*/.exec(s.slice(i)); if (!m) bad('expected a name'); i += m[0].length; return m[0]; };
+  const str = () => {
+    const q = s[i++]; let out = '';
+    while (i < s.length && s[i] !== q) {
+      if (s[i] === '\\') { const c = s[i + 1]; if (c === 'u') { out += String.fromCharCode(parseInt(s.substr(i + 2, 4), 16)); i += 6; } else { out += c === 'n' ? '\n' : c; i += 2; } continue; }
+      out += s[i++];
+    }
+    if (s[i] !== q) bad('unclosed text'); i++; return out;
+  };
+  const arg = () => {
+    ws(); let pre = '';
+    if (s[i] === '+' || s[i] === '!') pre = s[i++];
+    ws(); let a;
+    if (s[i] === "'" || s[i] === '"') a = { k: 'lit', v: str() };
+    else if (/[-\d]/.test(s[i])) { const m = /^-?\d+(\.\d+)?/.exec(s.slice(i)); if (!m) bad('expected a number'); i += m[0].length; a = { k: 'lit', v: +m[0] }; }
+    else {
+      const n = ident();
+      if (n === 'true' || n === 'false' || n === 'null') a = { k: 'lit', v: n === 'true' ? true : n === 'false' ? false : null };
+      else if (n === 'this' || n === 'event') { const path = []; while (s[i] === '.') { i++; path.push(ident()); } a = { k: n, path }; }
+      else if (_ON_VARS[n]) a = { k: 'var', n };
+      else bad('unknown value ' + n);
+    }
+    a.pre = pre; return a;
+  };
+  const stmt = () => {
+    const n = ident();
+    if (n === 'event') { need('.'); const m = ident(); if (m !== 'stopPropagation' && m !== 'preventDefault') bad('unknown event.' + m); need('('); need(')'); return { k: m }; }
+    need('('); const args = [];
+    if (!eat(')')) { do args.push(arg()); while (eat(',')); need(')'); }
+    return { k: 'call', fn: n, args };
+  };
+  const stmts = end => { const out = [stmt()]; while (eat(';')) { ws(); if (i >= s.length || s[i] === end) break; out.push(stmt()); } return out; };
+  const p = { keys: null, self: false, stmts: null };
+  ws();
+  if (s.startsWith('if', i) && /\W/.test(s[i + 2] || '')) {
+    i += 2; need('(');
+    do {
+      need('event.'); const w = ident(); need('===');
+      if (w === 'key') { ws(); if (s[i] !== "'") bad('expected a key'); (p.keys = p.keys || []).push(str()); }
+      else if (w === 'target') { need('this'); p.self = true; }
+      else bad('unknown test');
+    } while (eat('||'));
+    need(')');
+    if (eat('{')) { p.stmts = stmts('}'); need('}'); } else p.stmts = [stmt()];
+  } else p.stmts = stmts('');
+  eat(';'); ws(); if (i < s.length) bad('unexpected text');
+  _onCache.set(src, p);
+  return p;
+}
+function _onRun(el, e, src) {
+  const p = _onParse(src);
+  if (p.keys && !p.keys.includes(e.key)) return;
+  if (p.self && e.target !== el) return;
+  p.stmts.forEach(st => {
+    if (st.k === 'stopPropagation') { e.stopPropagation(); return; }
+    if (st.k === 'preventDefault') { e.preventDefault(); return; }
+    const fn = _ON_DENY.has(st.fn) ? null : window[st.fn];   // never the browser's code runners, whatever the markup says
+    if (typeof fn !== 'function') throw new Error('No handler called ' + st.fn);
+    fn.apply(el, st.args.map(a => {
+      const v = a.k === 'lit' ? a.v : a.k === 'var' ? _ON_VARS[a.n]() : a.path.reduce((o, k) => (o == null ? o : o[k]), a.k === 'this' ? el : e);
+      return a.pre === '+' ? +v : a.pre === '!' ? !v : v;
+    }));
+  });
+}
+['click', 'change', 'input', 'keydown', 'paste', 'beforeinput', 'mousedown'].forEach(type => document.addEventListener(type, e => {
+  const attr = 'data-on-' + type;
+  for (let el = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; el; el = el.parentElement) {
+    const src = el.getAttribute(attr);
+    if (src === null) continue;
+    _onRun(el, e, src);
+    if (e.cancelBubble) { e.stopImmediatePropagation(); break; }   // as stopPropagation did from an inline handler
+  }
+}));
+['blur', 'mouseenter', 'mouseleave'].forEach(type => document.addEventListener(type, e => {   // these don't bubble: caught on the way down
+  const el = e.target; if (el && el.nodeType === 1 && el.hasAttribute('data-on-' + type)) _onRun(el, e, el.getAttribute('data-on-' + type));
+}, true));
+function _focusEl(id) { const e = document.getElementById(id); if (e) e.focus(); }
 const WORKER = 'https://black-sea-3013.freters.workers.dev';
 const APP_URL = 'https://jasefreters.github.io/commentbuilder/report-comment-builder.html';
 

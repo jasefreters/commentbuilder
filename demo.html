@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m7h/cFpNMfuHixLILebR/IWknpBmejfccn4+HdifMVM=' 'sha256-47V/KGYXvaGIsgTrfWWIGwHtdtpO/w8NwQp5IoW3YUk=' 'sha256-jRa7tYXx6yI55avBq8Rm5s85s0/mTigRWTGJP4SwLds='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Complete Comments demo</title>
 <meta name="description" content="Try Complete Comments with a sample class: build report comments for General, English and Mathematics from an approved sentence bank. No sign-up needed.">
@@ -14871,7 +14872,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.53';
+const APP_VERSION = 'v3.22.54';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
