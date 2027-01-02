@@ -108,8 +108,6 @@ test('Swap in the Custom draft changes one sentence for another in its group, in
     stu.custDraft = 'Typed.'; stu.custDraftEdited = true; render();
     _swapShowBuild(0, { top: 10, right: 10, height: 10 });
     out.noBtnTyped = !document.getElementById('swapBtn') || document.getElementById('swapBtn').style.display !== 'block';
-    _swapShowBuild('f0', { top: 10, right: 10, height: 10 });
-    out.noFdSwap = !document.getElementById('swapBtn') || document.getElementById('swapBtn').style.display !== 'block';
     return out;
   }, [setup.toString(), keep.toString()]);
   assert.strictEqual(r.btn, true);
@@ -118,7 +116,6 @@ test('Swap in the Custom draft changes one sentence for another in its group, in
   assert.strictEqual(r.ord, true);
   assert.strictEqual(r.same, true);
   assert.strictEqual(r.noBtnTyped, true);
-  assert.strictEqual(r.noFdSwap, true);
   assert.deepStrictEqual(page.errors, []);
 });
 

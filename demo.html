@@ -8414,7 +8414,7 @@ function _swapShow(span) {
 // v3.17.36: the same button for a sentence in the Build draft box. idx is the sentence's place in the draft text.
 function _swapShowBuild(idx, rect) {
   if (currentView !== 'build' || !flagOn('swapBtn') || !rect) return;
-  if (currentSubject === 'custom' && (typeof idx === 'string' || !cur() || cur().custDraftEdited)) return;   // v3.22.47: sentences of a built Custom draft only (no future direction lines, no typed draft)
+  if (currentSubject === 'custom' && (!cur() || (typeof idx !== 'string' && cur().custDraftEdited))) return;   // v3.22.47: sentences of a built Custom draft (v3.22.52: and its future direction lines)
   clearTimeout(_swapHideT); clearTimeout(_swapMoveT);
   _swapSpan = null; _swapBuild = idx; _swapId = 'b' + idx;
   _swapLabel(typeof idx === 'string');
@@ -8429,7 +8429,7 @@ function _swapOffer(id, showFn) {
 }
 function _swapSpanAt(e) { const sp = e.target.closest && e.target.closest('#pubContent span[data-pi][data-si]'); return sp && (!sp.closest('.fd-para') || _fdSwapOn(sp)) ? sp : null; }
 // v3.22.17: future direction lines (English and Maths) can be swapped too, unless Future Directions is hidden
-function _fdSwapOn(span) { return !!span && span.classList.contains('fd-line') && currentSubject !== 'general' && currentSubject !== 'custom' && catOn(currentSubject, 'Future Directions'); }   // shortcut: no future direction swap on Custom yet
+function _fdSwapOn(span) { return !!span && span.classList.contains('fd-line') && currentSubject !== 'general' && catOn(currentSubject, 'Future Directions'); }
 function _swapLabel(fd) {
   const b = _swapBtnEl();
   b.dataset.fd = fd ? '1' : '';
@@ -8634,6 +8634,10 @@ function _buildTap() {
 // A future direction swaps to the next one for the same strand and stage that is not already in the comment and does not repeat a
 // skill the comment praises. Pressing again goes on round the list and back to the first. Only that one line changes.
 function _fdSwapChoose(stu, subj, text) {
+  if (subj === 'custom') {   // v3.22.52: the strand it came from, English or Maths; Custom's own list decides what's already in
+    for (const h of ['english', 'maths']) { const r = _fdSwapChoose(Object.assign({}, stu, { engFD: stu.custFD || [], mathFD: stu.custFD || [], _fdNoClash: true }), h, text); if (!/edited/.test(r.msg || '')) return r; }
+    return { msg: 'This future direction has been edited, so it cannot be swapped.' };
+  }
   const bank = subj === 'english' ? ENGLISH_FD : MATHS_FD, mine = (subj === 'english' ? stu.engFD : stu.mathFD) || [];
   const look = FD_REWORDS[text] || text, pref = stu.fdStage || FD_DEFAULT_STAGE;
   let strand = null, stage = null;
@@ -8644,7 +8648,7 @@ function _fdSwapChoose(stu, subj, text) {
   const list = bank[strand][stage], at = list.indexOf(look), praised = _skPraised(stu, subj);
   for (let k = 1; k < list.length; k++) {
     const c = list[(at + k) % list.length];
-    if (fdHas(mine, c) || _skClash(praised, strand, stage, c)) continue;
+    if (fdHas(mine, c) || (!stu._fdNoClash && _skClash(praised, strand, stage, c))) continue;
     return { strand, stage, pick: c };
   }
   return { msg: 'No other future direction for this strand.' };
@@ -8663,14 +8667,14 @@ function swapFDLine(span) {
 function _fdApplyReview(span, text) { span.textContent = '* ' + text; _afterReviewEdit(); }   // the same save path as typing into the line
 // "No other future direction for this strand." gets a way to choose from another strand
 function _fdSwapNone(msg, tgt) {
-  if (!/^No other/.test(msg)) { showToast(msg); return; }
+  if (!/^No other/.test(msg) || currentSubject === 'custom') { showToast(msg + (currentSubject === 'custom' && /^No other/.test(msg) ? ' Choose another on the Future Directions tab.' : '')); return; }
   showToastAction(msg, 'Choose from another strand', () => openFDPicker(tgt, null));
 }
 function swapBuildFD(j) {
   _swapHide();
   const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject;
   if (!stu || !el || currentView !== 'build' || subj === 'general' || !_paneIsMine() || !catOn(subj, 'Future Directions')) return;
-  const { full, fdSpans } = _buildCore(el), sp = fdSpans[j], fk = subj === 'english' ? 'engFD' : 'mathFD', list = (stu[fk] || []).slice();
+  const { full, fdSpans } = _buildCore(el), sp = fdSpans[j], fk = subj === 'english' ? 'engFD' : subj === 'custom' ? 'custFD' : 'mathFD', list = (stu[fk] || []).slice();
   if (!sp || list[j] !== sp[2]) { showToast('This future direction has been edited, so it cannot be swapped.'); return; }
   const ch = _fdSwapChoose(stu, subj, sp[2]);
   if (ch.msg) { _fdSwapNone(ch.msg, { where: 'build', j }); return; }
@@ -8678,7 +8682,7 @@ function swapBuildFD(j) {
   _fdSwapSay(ch);
 }
 function _fdApplyBuild(j, text) {
-  const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject, fk = subj === 'english' ? 'engFD' : 'mathFD';
+  const stu = cur(), el = document.getElementById('outEditable'), subj = currentSubject, fk = subj === 'english' ? 'engFD' : subj === 'custom' ? 'custFD' : 'mathFD';
   if (!stu || !el || !_paneIsMine()) return false;
   const { full, fdSpans } = _buildCore(el), sp = fdSpans[j], list = (stu[fk] || []).slice();
   if (!sp || list[j] !== sp[2]) { showToast('This future direction has been edited, so it cannot be swapped.'); return false; }
@@ -14757,7 +14761,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.51';
+const APP_VERSION = 'v3.22.52';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -19505,6 +19509,16 @@ function structuralBand(stu, subj) {
     });
     return pts.length ? bandFromScore(pts.reduce((a, b) => a + b, 0) / pts.length) : null;
   }
+  if (subj === 'custom') {   // v3.22.52: General topics by the sentences chosen, English and Maths topics by the strand grade
+    const pts = [];
+    custSettings().topics.forEach(t => {
+      const [sj, cat] = custTopicParts(t);
+      if (sj !== 'general') { custGrades(stu, t).forEach(l => { const v = _GRADE_PTS[String(l || '').toUpperCase().trim()]; if (v) pts.push(v); }); return; }
+      const b = TIER_BOUNDARIES[cat]; if (!b || b.average === null || b.average === undefined) return;
+      custPicks(stu, t).forEach(k => { const i = (RAW[cat] || []).indexOf(k); if (i < 0) return; const tr = STRONG_FORCED.has(k) ? 'strong' : i < b.average ? 'strong' : (b.developing === null || i < b.developing) ? 'average' : 'developing'; pts.push(tr === 'strong' ? 4.5 : tr === 'average' ? 3 : 1.5); });
+    });
+    return pts.length ? bandFromScore(pts.reduce((a, b) => a + b, 0) / pts.length) : null;
+  }
   const g = effGrades(stu, subj);   // v3.14.5
   const pts = [];
   Object.keys(g || {}).forEach(c => (Array.isArray(g[c]) ? g[c] : [g[c]]).forEach(l => { const v = _GRADE_PTS[String(l || '').toUpperCase().trim()]; if (v) pts.push(v); }));
@@ -19520,10 +19534,10 @@ function wordingBand(text) {
 }
 function toneReport(stu) {
   const out = { bands: {}, issues: [] };
-  visibleSubjects().forEach(s => { out.bands[s] = structuralBand(stu, s); });
+  reportSubjects().forEach(s => { out.bands[s] = structuralBand(stu, s); });   // v3.22.52: Custom too
   const name = (stu.name || '').trim() || 'This student';
-  const present = visibleSubjects().filter(s => out.bands[s]);
-  const L = { general: 'General', english: 'English', maths: 'Maths' };
+  const present = reportSubjects().filter(s => out.bands[s]);
+  const L = WIW_LABEL;
   // v3.17.7: no amber warning when one subject reads more positive than another. The "Tone across subjects" line in Review still shows each subject's tone.
   present.forEach(s => {
     let text = '';
@@ -19531,8 +19545,8 @@ function toneReport(stu) {
     const w = wordingBand(text), sb = out.bands[s];
     if (w && sb && Math.abs(TONE_RANK[w] - TONE_RANK[sb]) >= 2) {
       out.issues.push({ kind: 'wording', text: w === 'strong'
-        ? `The ${L[s]} wording is very positive, but the ${s === 'general' ? 'sentences chosen are mostly' : 'grades average'} ${TONE_LABEL[sb].toLowerCase()}.`
-        : `The ${L[s]} wording sounds concerned, but the ${s === 'general' ? 'sentences chosen are mostly' : 'grades average'} ${TONE_LABEL[sb].toLowerCase()}.` });
+        ? `The ${L[s]} wording is very positive, but the ${s === 'general' ? 'sentences chosen are mostly' : s === 'custom' ? 'sentences and grades are mostly' : 'grades average'} ${TONE_LABEL[sb].toLowerCase()}.`
+        : `The ${L[s]} wording sounds concerned, but the ${s === 'general' ? 'sentences chosen are mostly' : s === 'custom' ? 'sentences and grades are mostly' : 'grades average'} ${TONE_LABEL[sb].toLowerCase()}.` });
     }
   });
   return out;
@@ -19847,10 +19861,10 @@ function renderReviewInfo() {
   h += longN ? `<span class="rv-chip near" title="Sentences over ${getLongLimit()} words are underlined below. Change the limit in Settings.">${longN} long sentence${longN > 1 ? 's' : ''} (longest ${longest} words)</span>` : `<span class="rv-chip ok">Sentence length fine</span>`;
   h += '</div>';
   const t = toneReport(cur());
-  const shown = visibleSubjects().filter(s => t.bands[s]);
+  const shown = reportSubjects().filter(s => t.bands[s]);
   if (shown.length >= 2) {
-    const L = { general: 'General', english: 'English', maths: 'Maths' };
-    h += `<div class="rv-tone">Tone across subjects: ${shown.map(s => `${L[s]} <b class="tb-${t.bands[s]}">${TONE_LABEL[t.bands[s]]}</b>`).join(' · ')}</div>`;
+    const L = WIW_LABEL;
+    h += `<div class="rv-tone">Tone across subjects: ${shown.map(s => `${escHtml(L[s])} <b class="tb-${t.bands[s]}">${TONE_LABEL[t.bands[s]]}</b>`).join(' · ')}</div>`;
   }
   t.issues.forEach(i => { h += `<div class="rv-flag">⚠ ${escHtml(i.text)}</div>`; });
   if (phFound.length) {

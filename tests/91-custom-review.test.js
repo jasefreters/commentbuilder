@@ -129,7 +129,7 @@ test('Final check, the grade check and Swap work on the Custom comment', async (
   assert.deepStrictEqual(page.errors, []);
 });
 
-test('Semester 1 check on the Custom comment, and no Polish or future direction swap there', async () => {
+test('Semester 1 check on the Custom comment, no Polish there, and future direction Swap is on (v3.22.52)', async () => {
   const page = await openApp();
   const r = await page.evaluate(async (s) => {
     eval(s)(); const stu = cur();
@@ -143,7 +143,7 @@ test('Semester 1 check on the Custom comment, and no Polish or future direction 
     return { same: m.counts.same, fdSwap: _fdSwapOn(fdSpan), polish: getComputedStyle(document.getElementById('polishBtn')).display };
   }, setup.toString());
   assert.strictEqual(r.same, 2, 'both sentences repeat Semester 1');
-  assert.strictEqual(r.fdSwap, false);
+  assert.strictEqual(r.fdSwap, true);
   assert.strictEqual(r.polish, 'none', 'Polish is for English and Maths only');
   assert.deepStrictEqual(page.errors, []);
 });
