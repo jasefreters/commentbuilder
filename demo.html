@@ -1613,6 +1613,8 @@
   .rdot[data-s="general"].done { background: var(--subj-general-fill); border-color: var(--subj-general); color: var(--subj-general-on); }
   .rdot[data-s="english"].done { background: var(--subj-english-fill); border-color: var(--subj-english); color: var(--subj-english-on); }
   .rdot[data-s="maths"].done { background: var(--subj-maths-fill); border-color: var(--subj-maths); color: var(--subj-maths-on); }
+  .rdot[data-s="custom"].done { background: var(--subj-custom-fill); border-color: var(--subj-custom); color: var(--subj-custom-on); }
+  .progress-fill.custom { background: var(--subj-custom-btn); }
   .logo { display: inline-flex; align-items: center; gap: 8px; }   /* v3.18.1: the logo mark sits before the name */
   .logo-mark { width: 24px; height: 20px; flex: none; }   /* v3.21.1: the "C." mark (Complete Comments) */
   /* ══ v3.19.0 · LAUNCH PREVIEW: sign-in, trial, passes and codes (placeholders until the Worker side is built) ══ */
@@ -10298,9 +10300,9 @@ function renderClassRail() {
   const el = document.getElementById('classRail');
   if (!el) return;
   const rows = students.map((stu, i) => {
-    const dots = [['G', 'general'], ['E', 'english'], ['M', 'maths']].filter(([l, s]) => subjOn(s)).map(([l, s]) => {
+    const dots = reportSubjects().map(s => [s.charAt(0).toUpperCase(), s]).map(([l, s]) => {
       const st = subjState(stu, s);
-      const lbl = s.charAt(0).toUpperCase() + s.slice(1) + ': ' + STATE_LABEL[st];
+      const lbl = escHtml(WIW_LABEL[s] + ': ' + STATE_LABEL[st]);   // v3.22.49: Custom too, by its name
       return `<span class="rdot ${st}" data-s="${s}" role="img" aria-label="${lbl}" title="${lbl}"></span>`;
     }).join('');
     const named = !!(stu.name && stu.name.trim());
@@ -10313,7 +10315,7 @@ function renderClassRail() {
   el.innerHTML =
     `<div class="rail-head"><div class="rail-title">Class · ${students.length} student${students.length === 1 ? '' : 's'}</div>` +
     `<button class="rail-add" onclick="addStuFromRail()">+ Add</button></div>` +
-    `<div class="rail-key" aria-hidden="true">${visibleSubjects().map(sj => `<span><span class="rdot done" data-s="${sj}"></span> ${WIW_LABEL[sj]}</span>`).join('')}<span><span class="rdot draft"></span> Draft</span></div>` +
+    `<div class="rail-key" aria-hidden="true">${reportSubjects().map(sj => `<span><span class="rdot done" data-s="${sj}"></span> ${escHtml(WIW_LABEL[sj])}</span>`).join('')}<span><span class="rdot draft"></span> Draft</span></div>` +
     `<div class="rail-list">${rows}</div>` +
     (toAdd > 0 ? `<div class="rail-more">${toAdd} more to add</div>` : '');
   if (_railLastIdx !== currentIdx) {
@@ -10348,11 +10350,11 @@ function paintStudentChrome() {
   const cl = document.getElementById('copyBtnLabel'); if (cl) cl.textContent = currentSubject === 'custom' ? 'Copy ' + custSettings().name + ' comment' : `Copy ${subjName} comment`;
   const done = subjState(stu, currentSubject) === 'done';
   const db = document.getElementById('doneBtn');
-  if (db) db.hidden = currentSubject === 'custom';   // shortcut: Custom's Done tick comes with the class board (Phase 5)
-  if (db && currentSubject !== 'custom') {
+  if (db) {
+    const nm = currentSubject === 'custom' ? custSettings().name : subjName;   // v3.22.49: Custom has its own Done tick
     db.classList.toggle('on', done);
     db.setAttribute('aria-pressed', done ? 'true' : 'false');
-    db.textContent = done ? `✓ ${subjName} done` : `Mark ${subjName} as done`;
+    db.textContent = done ? `✓ ${nm} done` : `Mark ${nm} as done`;
   }
   const ex = document.getElementById('exportBtn');
   if (ex) ex.style.display = (students.length > 1 || cur().ordered.length) ? 'block' : 'none';
@@ -10368,10 +10370,9 @@ function stepStu(dir) {
   switchStu(i);
 }
 function toggleDone() {
-  if (currentSubject === 'custom') return;   // never marks General done from the Custom tab
   const stu = cur();
   const subj = currentSubject;
-  const key = subj === 'english' ? 'engPublished' : subj === 'maths' ? 'mathPublished' : 'published';
+  const key = subj === 'english' ? 'engPublished' : subj === 'maths' ? 'mathPublished' : subj === 'custom' ? 'custPublished' : 'published';   // v3.22.49
   const was = !!stu[key];
   if (!was && subjState(stu, subj) === 'none') { showToast('Add some sentences first.'); return; }
   flushDraftPane();
@@ -10971,7 +10972,7 @@ function getFinalCommentText(stu, subj) {
 function countWords(t) { return (t || '').trim().split(/\s+/).filter(Boolean).length; }
 function boardWords(stu) {
   let n = 0;
-  visibleSubjects().forEach(s => { if (subjState(stu, s) !== 'none') n += countWords(commentText(stu, s)); });
+  reportSubjects().forEach(s => { if (subjState(stu, s) !== 'none') n += countWords(commentText(stu, s)); });
   return n;
 }
 function setBoardFilter(f) { _boardFilter = f; renderBoard(); }
@@ -10998,7 +10999,7 @@ function copyAllFinished() {
 }
 function renderBoard() {
   const N = students.length;
-  const subjects = visibleSubjects().map(sj => [sj, WIW_LABEL[sj]]);   // v3.22.13: only the subjects the teacher writes
+  const subjects = reportSubjects().map(sj => [sj, escHtml(WIW_LABEL[sj])]);   // v3.22.13: only the subjects the teacher writes (v3.22.49: Custom too, its name escaped)
   const counts = {};
   subjects.forEach(([s]) => { counts[s] = { done: 0, draft: 0 }; students.forEach(stu => { const st = subjState(stu, s); if (st !== 'none') counts[s][st]++; }); });
   const fullyDone = students.filter(stu => subjects.every(([s]) => subjState(stu, s) === 'done')).length;
@@ -13978,7 +13979,7 @@ function _exportAllText() {
   if (!subjOn('general')) {   // v3.22.13: General hidden, so export the subjects that are shown, each with its name
     return students.map((stu, i) => {
       const name = stu.name || `Student ${i+1}`;
-      const parts = visibleSubjects().map(sj => { const t = (commentText(stu, sj) || '').trim(); return t ? WIW_LABEL[sj] + '\n' + t : ''; }).filter(Boolean);
+      const parts = reportSubjects().map(sj => { const t = (commentText(stu, sj) || '').trim(); return t ? WIW_LABEL[sj] + '\n' + t : ''; }).filter(Boolean);
       return `${name}\n${'─'.repeat(50)}\n${parts.join('\n\n') || '(No comment)'}`;
     }).join('\n\n');
   }
@@ -14754,7 +14755,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.48';
+const APP_VERSION = 'v3.22.49';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15353,9 +15354,10 @@ var _histReady = null;
 try { _histReady = idbGet(_yk('rcb_history')).then(h => { if (h && typeof h === 'object') _hist = Object.assign(h, _hist); }).catch(() => {}); } catch (e) {}
 let _histSaveT = null;
 function _histPersist() { clearTimeout(_histSaveT); _histSaveT = setTimeout(() => { try { idbSet(_yk('rcb_history'), _hist); } catch (e) {} }, 1500); }
+const _HIST_SUBJ = ['general', 'english', 'maths', 'custom'];   // v3.22.49
 function _histTexts(stu) {
   const o = {};
-  ['general', 'english', 'maths'].forEach(s => { try { o[s] = (commentText(stu, s) || '').trim(); } catch (e) { o[s] = ''; } });
+  _HIST_SUBJ.forEach(s => { try { o[s] = (commentText(stu, s) || '').trim(); } catch (e) { o[s] = ''; } });
   return o;
 }
 function snapshotStudent(stu, why, force) {
@@ -15363,7 +15365,7 @@ function snapshotStudent(stu, why, force) {
   if (!stu.uid) _ensureUids();
   if (!force) { const t = _histChecked[stu.uid] || 0; if (Date.now() - t < 20000) return; _histChecked[stu.uid] = Date.now(); }   // checked at most every 20 seconds while typing
   const list = _hist[stu.uid] || (_hist[stu.uid] = []);
-  const texts = _histTexts(stu), sig = texts.general + '\u0001' + texts.english + '\u0001' + texts.maths;
+  const texts = _histTexts(stu), sig = texts.general + '\u0001' + texts.english + '\u0001' + texts.maths + (texts.custom ? '\u0001' + texts.custom : '');   // v3.22.49: Custom only when it has words, so older signatures still match
   if (!sig.replace(/\u0001/g, '').trim()) return;          // nothing written yet
   const last = list[list.length - 1];
   if (last && last.sig === sig) return;                     // no change since the last version
@@ -15391,20 +15393,20 @@ function openHistory(i) {
   const ov = document.createElement('div');
   ov.className = 'modal-overlay'; ov.id = 'hiOverlay';
   ov.onclick = e => { if (e.target === ov) closeHistory(); };
-  const L = { general: 'General', english: 'English', maths: 'Maths' };
+  const L = WIW_LABEL, HS = _HIST_SUBJ.filter(s => s !== 'custom' || custOn() || list.some(h => h.texts.custom));   // Custom shown while on, or when an old version has it
   const items = list.map((h, k) => {
-    const wc = ['general', 'english', 'maths'].map(s => `${L[s]} ${countWords(h.texts[s] || '')}`).join(' · ');
+    const wc = HS.map(s => `${L[s]} ${countWords(h.texts[s] || '')}`).join(' · ');
     const now = _histTexts(stu);
     const same = s => (h.texts[s] || '') === (now[s] || '');
-    const body = ['general', 'english', 'maths'].filter(s => h.texts[s]).map(s => `<div class="hi-sub">${L[s]} <span style="font-weight:500;text-transform:none;letter-spacing:0;opacity:.85">· ${same(s) ? 'same as now' : 'different from now'}</span></div><div class="hi-text">${escHtml(h.texts[s])}</div>`).join('');
-    const btns = ['general', 'english', 'maths'].map(s => {
+    const body = HS.filter(s => h.texts[s]).map(s => `<div class="hi-sub">${escHtml(L[s])} <span style="font-weight:500;text-transform:none;letter-spacing:0;opacity:.85">· ${same(s) ? 'same as now' : 'different from now'}</span></div><div class="hi-text">${escHtml(h.texts[s])}</div>`).join('');
+    const btns = HS.map(s => {
       const none = !h.texts[s], dis = none || same(s);
-      const label = none ? `No ${L[s]} then` : same(s) ? `${L[s]} same as now` : `Restore ${L[s]} only`;
+      const label = escHtml(none ? `No ${L[s]} then` : same(s) ? `${L[s]} same as now` : `Restore ${L[s]} only`);
       return `<button class="modal-btn" ${dis ? 'disabled' : ''} style="border-color:var(--subj-${s});${dis ? 'opacity:.55' : 'color:var(--subj-' + s + '-ink);font-weight:600'}" onclick="restoreHistorySubject(${i}, ${h.at}, '${s}')">${label}</button>`;
     }).join('');
     return `<div class="hi-item"><div class="hi-top"><span class="hi-when">${escHtml(_histWhen(h.at))}</span><span class="hi-why">${escHtml(h.why || '')}</span><span class="hi-wc">${wc} words</span></div>` +
       `<details><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600">Show this version</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${body}</div></details>` +
-      `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${btns}<button class="modal-btn" onclick="restoreHistory(${i}, ${h.at})">Restore all three</button></div></div>`;
+      `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${btns}<button class="modal-btn" onclick="restoreHistory(${i}, ${h.at})">${HS.length > 3 ? 'Restore all' : 'Restore all three'}</button></div></div>`;
   }).join('');
   ov.innerHTML = `<div class="modal-box hi-box" role="dialog" aria-modal="true" aria-labelledby="hiTitle"><div class="gr-bar"><div class="modal-title grow" id="hiTitle">History · ${escHtml(stuLabel(stu, i))} · Semester ${currentSemester}</div><button class="modal-btn" onclick="closeHistory()" aria-label="Close">✕</button></div>` +
     `<div class="gr-note">Earlier versions of this student's comments, newest first. You can restore just the General, English or Maths comment, or all three, as they were then. What you have now is kept here first, so you can switch back. History is kept in this browser only.</div>` +
@@ -15424,7 +15426,7 @@ function _isSubjKey(subj, k) {
 async function restoreHistorySubject(i, at, subj) {
   const stu = students[i]; if (!stu) return;
   const h = (_hist[stu.uid] || []).find(x => x.at === at); if (!h || !h.data) return;
-  const L = { general: 'General', english: 'English', maths: 'Maths' }[subj]; if (!L) return;
+  const L = _HIST_SUBJ.includes(subj) ? WIW_LABEL[subj] : null; if (!L) return;
   if (!(await appConfirm('Restore only ' + stuLabel(stu, i) + '\u2019s ' + L + ' comment to ' + _histWhen(at) + '? Their other comments stay as they are. What you have now is kept in History first.'))) return;
   saveCur();
   snapshotStudent(stu, 'Before restoring ' + L, true);
@@ -17129,7 +17131,7 @@ function launchFireworks() {
 
 function getTotalWordsWritten() {
   return students.reduce((acc, stu) => {
-    return acc + visibleSubjects().map(k => commentText(stu, k) || '').join(' ').trim().split(/\s+/).filter(Boolean).length;
+    return acc + reportSubjects().map(k => commentText(stu, k) || '').join(' ').trim().split(/\s+/).filter(Boolean).length;
   }, 0);
 }
 
@@ -17412,7 +17414,7 @@ function _aiBuildJobs() {
   const words = _aiNameWords(), jobs = [];
   students.forEach((stu, i) => {
     const parts = [];
-    visibleSubjects().forEach(subj => {
+    reportSubjects().forEach(subj => {
       if (subjState(stu, subj) === 'none') return;
       let t = ''; try { t = commentText(stu, subj); } catch (e) {}
       if (t && t.trim()) parts.push({ subj, text: t, sentences: splitSentences(t) });
@@ -17427,7 +17429,7 @@ function startAiReadThrough() {
   const jobs = _aiBuildJobs();
   if (!jobs.length) { showToast('No comments to read yet.'); return; }
   _ai = { active: true, stage: 'confirm', jobs, done: 0, items: [], stop: false, err: '', stopped: false, run: _ai.run + 1,
-    sample: jobs[0].anon.map(p => ({ general: 'General', english: 'English', maths: 'Maths' })[p.subj] + ':\n' + p.text).join('\n\n') };
+    sample: jobs[0].anon.map(p => WIW_LABEL[p.subj] + ':\n' + p.text).join('\n\n') };
   renderFinalCheck();
   const box = document.getElementById('fcPanel'); if (box && box.scrollIntoView) { try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
 }
@@ -17589,6 +17591,16 @@ function updateProgress() {
   autoSave();
   const fill = document.getElementById('progressFill');
   const label = document.getElementById('progressLabel');
+  if (currentSubject === 'custom') {   // v3.22.49
+    const done = students.filter(s => s.custPublished).length, nm = escHtml(custSettings().name);
+    fill.style.width = Math.min(100, (done / students.length) * 100) + '%';
+    fill.className = 'progress-fill custom' + (done >= students.length ? ' done' : '');
+    label.innerHTML = `<b>${done}</b> of <span id="classTotal">${students.length}</span> ${nm} done`;
+    label.className = done >= students.length ? 'progress-label done' : 'progress-label';
+    checkBadges(students.filter(s => subjState(s, reportSubjects()[0]) === 'done').length, students.length, getStreakData().count);
+    if (reportSubjects()[0] === 'custom' && done >= students.length && !lsGet('rcb_finale_played', false)) { lsSet('rcb_finale_played', true); launchFinaleConfetti(); }
+    return;
+  }
 
   if (currentSubject === 'english') {
     const done = students.filter(s => s.engPublished).length;
@@ -17597,7 +17609,7 @@ function updateProgress() {
     fill.className = 'progress-fill english' + (done >= students.length ? ' done' : '');
     label.innerHTML = `<b>${done}</b> of <span id="classTotal">${students.length}</span> English done`;
     label.className = done >= students.length ? 'progress-label done' : 'progress-label';
-    checkBadges(students.filter(s => subjState(s, visibleSubjects()[0]) === 'done').length, students.length, getStreakData().count);
+    checkBadges(students.filter(s => subjState(s, reportSubjects()[0]) === 'done').length, students.length, getStreakData().count);
     if (!subjOn('general') && visibleSubjects()[0] === currentSubject && done >= students.length && !lsGet('rcb_finale_played', false)) { lsSet('rcb_finale_played', true); launchFinaleConfetti(); }   // v3.22.13
     return;
   }
@@ -17608,7 +17620,7 @@ function updateProgress() {
     fill.className = 'progress-fill maths' + (done >= students.length ? ' done' : '');
     label.innerHTML = `<b>${done}</b> of <span id="classTotal">${students.length}</span> Maths done`;
     label.className = done >= students.length ? 'progress-label done' : 'progress-label';
-    checkBadges(students.filter(s => subjState(s, visibleSubjects()[0]) === 'done').length, students.length, getStreakData().count);
+    checkBadges(students.filter(s => subjState(s, reportSubjects()[0]) === 'done').length, students.length, getStreakData().count);
     if (!subjOn('general') && visibleSubjects()[0] === currentSubject && done >= students.length && !lsGet('rcb_finale_played', false)) { lsSet('rcb_finale_played', true); launchFinaleConfetti(); }   // v3.22.13
     return;
   }
@@ -20022,9 +20034,9 @@ function exportRows(includeDrafts) {
   saveCur();
   const rows = [];
   students.forEach((stu, i) => {
-    const row = { stu, label: stuLabel(stu, i), year: stu.year || '', general: '', english: '', maths: '' };
+    const row = { stu, label: stuLabel(stu, i), year: stu.year || '', general: '', english: '', maths: '', custom: '' };
     let any = false;
-    visibleSubjects().forEach(s => {
+    reportSubjects().forEach(s => {
       const st = subjState(stu, s);
       if (st === 'done' || (includeDrafts && st === 'draft')) { const t = (commentText(stu, s) || '').trim(); if (t) { row[s] = t; any = true; } }
     });
@@ -20043,7 +20055,7 @@ function buildDocx(rows, semester) {
       if (title) body += _wp(title, 'Heading2', { keepNext: true });
       text.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => { body += _wp(line, ''); });
     };
-    block('', r.general); block('English', r.english); block('Mathematics', r.maths);
+    block('', r.general); block('English', r.english); block('Mathematics', r.maths); block(custSettings().name, r.custom);
   });
   const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
   const doc = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${body}<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>`;
@@ -20059,7 +20071,7 @@ function buildDocx(rows, semester) {
 }
 function csvCell(v) { v = String(v == null ? '' : v); return /[",\r\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
 function buildCsv(rows, semester) {
-  const vis = visibleSubjects();   // v3.22.13: hidden subjects have no column
+  const vis = reportSubjects();   // v3.22.13: hidden subjects have no column (v3.22.49: Custom has one while on)
   const head = ['Student', 'Year', 'Semester'].concat(vis.map(sj => WIW_LABEL[sj]));
   const lines = [head.map(csvCell).join(',')].concat(rows.map(r => [r.label, r.year, semester].concat(vis.map(sj => r[sj])).map(csvCell).join(',')));
   return '﻿' + lines.join('\r\n') + '\r\n';
