@@ -1779,28 +1779,28 @@
   <h1 class="sr-only">Complete Comments</h1>   <!-- v3.22.21: one heading for every screen (was inside Build only) -->
   <div class="logo"><svg class="logo-mark" viewBox="8 24 240 196" aria-hidden="true" focusable="false"><path fill="currentColor" d="M174.6 58.43A95 95 0 1 0 174.6 185.57A23 23 0 0 0 140.41 154.79A49 49 0 1 1 140.41 89.21A23 23 0 0 0 174.6 58.43Z"/><circle cx="219" cy="190" r="26" fill="#2E9E5B"/></svg>Complete Comments</div>
   <div class="sem-toggle" role="group" aria-label="School year and semester">
-    <select class="sem-sel yr-sel" id="yearSel" aria-label="School year" title="Choose the school year. Each year is its own class." onchange="setClassYear(+this.value)"></select>
-    <select class="sem-sel s1" id="semSel" aria-label="Semester" title="Choose the semester" onchange="setSemester(+this.value)">
+    <select class="sem-sel yr-sel" id="yearSel" aria-label="School year" title="Choose the school year. Each year is its own class." data-on-change="setClassYear(+this.value)"></select>
+    <select class="sem-sel s1" id="semSel" aria-label="Semester" title="Choose the semester" data-on-change="setSemester(+this.value)">
       <option value="1">Semester 1</option>
       <option value="2">Semester 2</option>
     </select>
   </div>
   <div class="view-toggle" role="group" aria-label="View">
-    <button class="vbtn active" id="vBuild" onclick="setView('build')">Build</button>
-    <button class="vbtn" id="vPublish" onclick="setView('publish')" title="Read the finished comment, check it and polish it">Review</button>
+    <button class="vbtn active" id="vBuild" data-on-click="setView('build')">Build</button>
+    <button class="vbtn" id="vPublish" data-on-click="setView('publish')" title="Read the finished comment, check it and polish it">Review</button>
   </div>
   <div class="hdr-right">
-    <button class="vbtn board-btn" id="vStats" onclick="setView('stats')" title="See every student's progress">Class board</button>
+    <button class="vbtn board-btn" id="vStats" data-on-click="setView('stats')" title="See every student's progress">Class board</button>
     <div class="save-indicator" id="saveIndicator" title="Auto-save status">
       <div class="save-dot" id="saveDot" aria-hidden="true"></div>
       <span id="saveLabel">Not saved</span>
     </div>
-    <div class="progress-wrap" id="progressWrap" role="button" tabindex="0" title="Open the Class board" onclick="setView('stats')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setView('stats')}">
+    <div class="progress-wrap" id="progressWrap" role="button" tabindex="0" title="Open the Class board" data-on-click="setView('stats')" data-on-keydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setView('stats')}">
       <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
       <div class="progress-label" id="progressLabel" ><b>0</b> of <span id="classTotal">22</span> General done</div>
     </div>
     <!-- Settings button -->
-    <button class="settings-btn" id="settingsBtn" onclick="toggleSettings()" title="Settings" aria-label="Settings">
+    <button class="settings-btn" id="settingsBtn" data-on-click="toggleSettings()" title="Settings" aria-label="Settings">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/>
         <path d="M10.3 2.8h3.4l.5 2.4a7.4 7.4 0 0 1 1.9 1.1l2.3-.8 1.7 2.9-1.8 1.6a7.6 7.6 0 0 1 0 2.2l1.8 1.6-1.7 2.9-2.3-.8a7.4 7.4 0 0 1-1.9 1.1l-.5 2.4h-3.4l-.5-2.4a7.4 7.4 0 0 1-1.9-1.1l-2.3.8-1.7-2.9 1.8-1.6a7.6 7.6 0 0 1 0-2.2L3.9 9.4l1.7-2.9 2.3.8a7.4 7.4 0 0 1 1.9-1.1z"/>
@@ -1815,17 +1815,17 @@
 <div class="settings-panel" id="settingsPanel" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <div class="sw-head">
     <h2 class="sw-title" id="settingsTitle">Settings</h2>
-    <button class="sw-close" onclick="toggleSettings()" aria-label="Close settings" title="Close (Esc)">✕</button>
+    <button class="sw-close" data-on-click="toggleSettings()" aria-label="Close settings" title="Close (Esc)">✕</button>
   </div>
   <div class="sw-body">
     <nav class="sw-tabs" role="tablist" aria-label="Settings groups">
-      <button class="sw-tab" role="tab" data-swtab="appearance" onclick="setSettingsTab('appearance')">Appearance</button>
-      <button class="sw-tab" role="tab" data-swtab="comments" onclick="setSettingsTab('comments')">Comments</button>
-      <button class="sw-tab" role="tab" data-swtab="mine" onclick="setSettingsTab('mine')">My sentences &amp; swaps</button>
-      <button class="sw-tab" role="tab" data-swtab="account" onclick="setSettingsTab('account')">Account &amp; sync</button>
-      <button class="sw-tab" role="tab" data-swtab="data" onclick="setSettingsTab('data')">Backup</button>
-      <button class="sw-tab" role="tab" data-swtab="ai" onclick="setSettingsTab('ai')">AI features</button>
-      <button class="sw-tab" role="tab" data-swtab="suggest" onclick="setSettingsTab('suggest')">Suggest a feature</button>
+      <button class="sw-tab" role="tab" data-swtab="appearance" data-on-click="setSettingsTab('appearance')">Appearance</button>
+      <button class="sw-tab" role="tab" data-swtab="comments" data-on-click="setSettingsTab('comments')">Comments</button>
+      <button class="sw-tab" role="tab" data-swtab="mine" data-on-click="setSettingsTab('mine')">My sentences &amp; swaps</button>
+      <button class="sw-tab" role="tab" data-swtab="account" data-on-click="setSettingsTab('account')">Account &amp; sync</button>
+      <button class="sw-tab" role="tab" data-swtab="data" data-on-click="setSettingsTab('data')">Backup</button>
+      <button class="sw-tab" role="tab" data-swtab="ai" data-on-click="setSettingsTab('ai')">AI features</button>
+      <button class="sw-tab" role="tab" data-swtab="suggest" data-on-click="setSettingsTab('suggest')">Suggest a feature</button>
     </nav>
     <div class="sw-content">
 
@@ -1833,7 +1833,7 @@
         <div class="sw-pane-title">Appearance</div>
         <div class="settings-row">
           <span class="settings-row-label">Theme<span class="sw-help">Follows your device until you choose. Light is easier to read in a bright classroom; dark is gentler at night.</span></span>
-          <button type="button" class="theme-toggle" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dark theme" onclick="toggleTheme()" title="Toggle light/dark mode">
+          <button type="button" class="theme-toggle" id="themeSwitch" role="switch" aria-checked="false" aria-label="Dark theme" data-on-click="toggleTheme()" title="Toggle light/dark mode">
             <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
             <span class="theme-toggle-label" id="themeLabel" aria-hidden="true">Light</span>
           </button>
@@ -1841,31 +1841,31 @@
         <div class="settings-row">
           <span class="settings-row-label">Colours<span class="sw-help">Soft pastel is the default. Classic uses stronger colours with solid subject headers. Both have a light and a dark version.</span></span>
           <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="Colour scheme">
-            <button type="button" class="vbtn" role="radio" id="schemePastel" aria-checked="true" onclick="setScheme('pastel')"><span class="sch-dots" aria-hidden="true"><i style="background:#BDE9EA"></i><i style="background:#C9D4FB"></i><i style="background:#F9D2B5"></i></span>Soft pastel</button>
-            <button type="button" class="vbtn" role="radio" id="schemeClassic" aria-checked="false" onclick="setScheme('classic')"><span class="sch-dots" aria-hidden="true"><i style="background:#0F766E"></i><i style="background:#1D4ED8"></i><i style="background:#B45309"></i></span>Classic</button>
+            <button type="button" class="vbtn" role="radio" id="schemePastel" aria-checked="true" data-on-click="setScheme('pastel')"><span class="sch-dots" aria-hidden="true"><i style="background:#BDE9EA"></i><i style="background:#C9D4FB"></i><i style="background:#F9D2B5"></i></span>Soft pastel</button>
+            <button type="button" class="vbtn" role="radio" id="schemeClassic" aria-checked="false" data-on-click="setScheme('classic')"><span class="sch-dots" aria-hidden="true"><i style="background:#0F766E"></i><i style="background:#1D4ED8"></i><i style="background:#B45309"></i></span>Classic</button>
           </div>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">Text size<span class="sw-help">Makes the sentences, draft, Review and Settings bigger or smaller on this device. The header and student list stay the same.</span></span>
           <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="Text size">
-            <button type="button" class="vbtn" role="radio" data-ts="s" onclick="setTextSize('s')">Small</button>
-            <button type="button" class="vbtn" role="radio" data-ts="" onclick="setTextSize('')">Normal</button>
-            <button type="button" class="vbtn" role="radio" data-ts="l" onclick="setTextSize('l')">Large</button>
-            <button type="button" class="vbtn" role="radio" data-ts="xl" onclick="setTextSize('xl')">Extra large</button>
+            <button type="button" class="vbtn" role="radio" data-ts="s" data-on-click="setTextSize('s')">Small</button>
+            <button type="button" class="vbtn" role="radio" data-ts="" data-on-click="setTextSize('')">Normal</button>
+            <button type="button" class="vbtn" role="radio" data-ts="l" data-on-click="setTextSize('l')">Large</button>
+            <button type="button" class="vbtn" role="radio" data-ts="xl" data-on-click="setTextSize('xl')">Extra large</button>
           </div>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">Font<span class="sw-help">Easy to read uses Atkinson Hyperlegible, a font made for readers with low vision, with a little more space between letters and lines. On screen only.</span></span>
           <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="Font">
-            <button type="button" class="vbtn" role="radio" data-font="" onclick="setEasyFont(false)">Standard</button>
-            <button type="button" class="vbtn" role="radio" data-font="easy" onclick="setEasyFont(true)">Easy to read</button>
+            <button type="button" class="vbtn" role="radio" data-font="" data-on-click="setEasyFont(false)">Standard</button>
+            <button type="button" class="vbtn" role="radio" data-font="easy" data-on-click="setEasyFont(true)">Easy to read</button>
           </div>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">High contrast<span class="sw-help">Black text on white with strong borders, for low vision or a screen in a bright room. Turns the dark theme off while it is on.</span></span>
           <div class="view-toggle scheme-toggle" role="radiogroup" aria-label="High contrast">
-            <button type="button" class="vbtn" role="radio" data-hc="" onclick="setHighContrast(false)">Off</button>
-            <button type="button" class="vbtn" role="radio" data-hc="high" onclick="setHighContrast(true)">On</button>
+            <button type="button" class="vbtn" role="radio" data-hc="" data-on-click="setHighContrast(false)">Off</button>
+            <button type="button" class="vbtn" role="radio" data-hc="high" data-on-click="setHighContrast(true)">On</button>
           </div>
         </div>
       </section>
@@ -1874,7 +1874,7 @@
         <div class="sw-pane-title">Recent changes</div>
         <div class="settings-row">
           <span class="settings-row-label">What has changed in the app and the sentence bank<span class="sw-help">Also where you can update comments that still use older wording.</span></span>
-          <button class="settings-action-btn" onclick="openRecentChanges(true)">View</button>
+          <button class="settings-action-btn" data-on-click="openRecentChanges(true)">View</button>
         </div>
         <div class="sw-pane-title">Comment length</div>
         <div id="toolSettings"></div>
@@ -1887,17 +1887,17 @@
         <div class="sw-note">English and Maths comments are linked to a syllabus stage and follow the student's year and mark, with no switch to turn on. They carry no A to E grade. A student with no year shows no comments until a year is chosen.</div>
         <div class="settings-row">
           <span class="settings-row-label"><label for="defaultYearSel">Year for new students</label><span class="sw-help">New students start in this year, so you aren't asked each time. Leave on None for a composite class. Students who already have a year never change.</span></span>
-          <select id="defaultYearSel" class="pron-sel" onchange="setDefaultYear(this.value)">
+          <select id="defaultYearSel" class="pron-sel" data-on-change="setDefaultYear(this.value)">
             <option value="">None (ask each time)</option><option value="K">Kindergarten</option><option value="1">Year 1</option><option value="2">Year 2</option><option value="3">Year 3</option><option value="4">Year 4</option><option value="5">Year 5</option><option value="6">Year 6</option>
           </select>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">Paste a class list<span class="sw-help">Add a whole class at once: one student per line, with a pronoun and year if you like.</span></span>
-          <button class="settings-action-btn" onclick="openClassPaste()">Paste a list</button>
+          <button class="settings-action-btn" data-on-click="openClassPaste()">Paste a list</button>
         </div>
         <div class="settings-row" id="defaultYearFillRow" style="display:none">
           <span class="settings-row-label"><span id="defaultYearFillText"></span></span>
-          <button class="settings-action-btn" onclick="fillMissingYears()">Set year</button>
+          <button class="settings-action-btn" data-on-click="fillMissingYears()">Set year</button>
         </div>
         
       </section>
@@ -1919,18 +1919,18 @@
           <span style="font-size:13px;color:var(--t0);font-weight:500" id="cloudSignedInName"></span>
           <span style="font-size:11px;color:var(--green)" id="cloudSignedInStatus"></span>
         </div>
-        <button class="settings-action-btn" onclick="cloudSignOut()">Sign out</button>
+        <button class="settings-action-btn" data-on-click="cloudSignOut()">Sign out</button>
       </div>
       <div class="settings-row">
         <span class="settings-row-label">Sync now</span>
-        <button class="settings-action-btn green" onclick="cloudSave(true); toggleSettings()">Sync</button>
+        <button class="settings-action-btn green" data-on-click="cloudSave(true); toggleSettings()">Sync</button>
       </div>
       <div class="settings-row">
         <span class="settings-row-label">Admin</span>
-        <button class="settings-action-btn" id="adminBtn" onclick="toggleSettings(); toggleAdminPanel()" style="display:none">Open admin panel</button>
+        <button class="settings-action-btn" id="adminBtn" data-on-click="toggleSettings(); toggleAdminPanel()" style="display:none">Open admin panel</button>
       </div>
       <div class="settings-row" style="justify-content:center">
-        <button style="font-family:var(--font);font-size:11px;color:var(--t2);background:none;border:none;cursor:pointer;text-decoration:underline;padding:2px 0" onclick="cloudShowChangeCredentials()">Change username or PIN</button>
+        <button style="font-family:var(--font);font-size:11px;color:var(--t2);background:none;border:none;cursor:pointer;text-decoration:underline;padding:2px 0" data-on-click="cloudShowChangeCredentials()">Change username or PIN</button>
       </div>
     </div>
     <!-- Signed-out / create state -->
@@ -1939,14 +1939,14 @@
         <div style="font-size:11px;color:var(--t2);line-height:1.5" id="cloudSyncDetail">Enter a username and PIN to enable cloud sync. Your data will be saved securely and accessible on any device.</div>
         <input id="cloudUserInput" aria-label="Username" type="text" placeholder="Username (e.g. jsmith)" autocomplete="off" spellcheck="false"
           style="font-family:var(--font);font-size:13px;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t0);padding:6px 9px;outline:none;width:100%;box-sizing:border-box"
-          onkeydown="if(event.key==='Enter')document.getElementById('cloudPinInput').focus()"/>
+          data-on-keydown="if(event.key==='Enter')_focusEl('cloudPinInput')"/>
         <input id="cloudPinInput" aria-label="PIN" type="password" placeholder="PIN (min. 4 characters)" autocomplete="off" maxlength="20"
           style="font-family:var(--font);font-size:13px;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t0);padding:6px 9px;outline:none;width:100%;box-sizing:border-box"
-          onkeydown="if(event.key==='Enter')cloudSignIn()"/>
+          data-on-keydown="if(event.key==='Enter')cloudSignIn()"/>
         <div id="cloudAuthError" style="font-size:11px;color:var(--red,#f87171);display:none"></div>
         <div style="display:flex;gap:6px">
-          <button class="settings-action-btn green" style="flex:1" onclick="cloudSignIn()">Sign in</button>
-          <button class="settings-action-btn" style="flex:1" onclick="cloudCreateAccount()">Create account</button>
+          <button class="settings-action-btn green" style="flex:1" data-on-click="cloudSignIn()">Sign in</button>
+          <button class="settings-action-btn" style="flex:1" data-on-click="cloudCreateAccount()">Create account</button>
         </div>
       </div>
     </div>
@@ -1958,11 +1958,11 @@
         <div class="sw-note">Save a copy of every student and comment to a file, or load one back in. Handy before a big change or when moving to a new computer.</div>
         <div class="settings-row">
           <span class="settings-row-label">Export session</span>
-          <button class="settings-action-btn green" onclick="exportSession(); toggleSettings()">Export</button>
+          <button class="settings-action-btn green" data-on-click="exportSession(); toggleSettings()">Export</button>
         </div>
         <div class="settings-row">
           <span class="settings-row-label">Import session</span>
-          <button class="settings-action-btn" onclick="importSession(); toggleSettings()">Import</button>
+          <button class="settings-action-btn" data-on-click="importSession(); toggleSettings()">Import</button>
         </div>
       </section>
 
@@ -1971,20 +1971,20 @@
         <div class="sw-note">Have an idea, found something that isn't working, or think a sentence could be worded better? Send it here and it goes straight to the person who builds the app.</div>
         <div class="fb-form">
           <div class="fb-types" role="group" aria-label="What is it about">
-            <button type="button" class="tier-sel-btn active-group" data-fb="New feature" onclick="pickFbType(this)">New feature</button>
-            <button type="button" class="tier-sel-btn" data-fb="Something isn't working" onclick="pickFbType(this)">Something isn't working</button>
-            <button type="button" class="tier-sel-btn" data-fb="Sentence wording" onclick="pickFbType(this)">Sentence wording</button>
+            <button type="button" class="tier-sel-btn active-group" data-fb="New feature" data-on-click="pickFbType(this)">New feature</button>
+            <button type="button" class="tier-sel-btn" data-fb="Something isn't working" data-on-click="pickFbType(this)">Something isn't working</button>
+            <button type="button" class="tier-sel-btn" data-fb="Sentence wording" data-on-click="pickFbType(this)">Sentence wording</button>
           </div>
           <label class="fb-lbl" for="fbMessage">Your suggestion</label>
           <textarea id="fbMessage" class="notes-text" rows="5" maxlength="4000" placeholder="What would make the app better for you? If something isn't working, say what you did and what happened."></textarea>
           <label class="fb-lbl" for="fbContact">Your name or email <span class="sw-help" style="display:inline">(optional, if you'd like a reply)</span></label>
           <input id="fbContact" type="text" class="fb-input" maxlength="200" autocomplete="email">
-          <div class="fb-row"><button class="settings-action-btn green" id="fbSend" onclick="sendSuggestion()">Send suggestion</button><span id="fbStatus" class="fb-status" role="status"></span></div>
+          <div class="fb-row"><button class="settings-action-btn green" id="fbSend" data-on-click="sendSuggestion()">Send suggestion</button><span id="fbStatus" class="fb-status" role="status"></span></div>
           <div class="sw-help">No student names or comments are sent, only what you type here, the app version and your browser type.</div>
         </div>
         <div id="fbMine"></div>
         <div class="sw-pane-title">Error reports</div>
-        <div class="settings-row"><label class="settings-row-label" for="errReportsChk">Send error reports<span class="sw-help">When something goes wrong, the app tells the person who builds it what broke and where. Student names and comments are never sent.</span></label><input type="checkbox" id="errReportsChk" checked onchange="setErrReports(this.checked)" style="width:20px;height:20px"></div>
+        <div class="settings-row"><label class="settings-row-label" for="errReportsChk">Send error reports<span class="sw-help">When something goes wrong, the app tells the person who builds it what broke and where. Student names and comments are never sent.</span></label><input type="checkbox" id="errReportsChk" checked data-on-change="setErrReports(this.checked)" style="width:20px;height:20px"></div>
       </section>
 
       <section class="sw-pane" data-swpane="ai" role="tabpanel">
@@ -2007,7 +2007,7 @@
   </div>
   <div class="s2-banner-note" id="s2BannerNote">S1 sentences are highlighted in red. The bank is ranked by relevance to each student's S1 comment.</div>
   <div style="display:flex;gap:6px;flex-shrink:0;align-items:center">
-    <button class="s2-rank-btn" id="s2AiRankBtn" onclick="rankForS2AI()" style="display:none" title="Re-rank using AI (requires API key)">
+    <button class="s2-rank-btn" id="s2AiRankBtn" data-on-click="rankForS2AI()" style="display:none" title="Re-rank using AI (requires API key)">
       <svg style="width:13px;height:13px" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M5.5 8h5M8 5.5v5"/></svg>
       AI Re-rank
     </button>
@@ -2020,7 +2020,7 @@
     <!-- Sentence bank -->
     <main class="centre">
       <div class="c-top">
-        <button type="button" class="m-name-hint" id="mNameHint" onclick="goNameField()">Add the student’s name</button>
+        <button type="button" class="m-name-hint" id="mNameHint" data-on-click="goNameField()">Add the student’s name</button>
         <div class="c-student">
           <input type="text" class="c-name" id="studentName" placeholder="Student name…" autocomplete="off" aria-label="Student name">
           <select class="pron-sel" id="pronounSet" aria-label="Pronouns">
@@ -2038,36 +2038,36 @@
             <option value="5">Year 5</option>
             <option value="6">Year 6</option>
           </select>
-          <button type="button" class="year-edit" id="yearEditBtn" onclick="unlockYear()" title="Change this student's year" aria-label="Change year level" style="display:none">✎</button>
+          <button type="button" class="year-edit" id="yearEditBtn" data-on-click="unlockYear()" title="Change this student's year" aria-label="Change year level" style="display:none">✎</button>
           <div class="c-nav">
             <span id="stuPos"></span>
-            <button class="icon-btn" id="stuPrevBtn" onclick="stepStu(-1)" aria-label="Previous student" title="Previous student"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
-            <button class="icon-btn" id="stuNextBtn" onclick="stepStu(1)" aria-label="Next student" title="Next student"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
+            <button class="icon-btn" id="stuPrevBtn" data-on-click="stepStu(-1)" aria-label="Previous student" title="Previous student"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <button class="icon-btn" id="stuNextBtn" data-on-click="stepStu(1)" aria-label="Next student" title="Next student"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button>
           </div>
         </div>
         <div class="stu-subj-tabs" id="stuSubjTabs" role="tablist" aria-label="Subject">
-          <button class="stu-subj-tab active" id="tabGeneral" role="tab" onclick="setSubject('general')">General</button>
-          <button class="stu-subj-tab english" id="tabEnglish" role="tab" onclick="setSubject('english')">English</button>
-          <button class="stu-subj-tab maths" id="tabMaths" role="tab" onclick="setSubject('maths')">Maths</button>
+          <button class="stu-subj-tab active" id="tabGeneral" role="tab" data-on-click="setSubject('general')">General</button>
+          <button class="stu-subj-tab english" id="tabEnglish" role="tab" data-on-click="setSubject('english')">English</button>
+          <button class="stu-subj-tab maths" id="tabMaths" role="tab" data-on-click="setSubject('maths')">Maths</button>
           <button class="stu-subj-tab custom" id="tabCustom" role="tab" type="button" hidden>Custom</button>
         </div>
         <nav class="sidebar" id="sidebar" aria-label="Category"></nav>
         <div class="c-tools" id="cTools">
           <div class="seg tier-seg" id="tierSeg" role="group" aria-label="Filter by level">
-            <button data-tier="all" class="on" onclick="setTierFilter('all')">All</button>
-            <button data-tier="strong" onclick="setTierFilter('strong')">Positive</button>
-            <button data-tier="average" onclick="setTierFilter('average')">Average</button>
-            <button data-tier="developing" onclick="setTierFilter('developing')">Developing</button>
+            <button data-tier="all" class="on" data-on-click="setTierFilter('all')">All</button>
+            <button data-tier="strong" data-on-click="setTierFilter('strong')">Positive</button>
+            <button data-tier="average" data-on-click="setTierFilter('average')">Average</button>
+            <button data-tier="developing" data-on-click="setTierFilter('developing')">Developing</button>
           </div>
           <span class="tier-note" id="tierNote" hidden title="No Personality level is set for this student, so the filter starts at the level of their Semester 1 sentences. Choose another level, or All, to change it."></span>
           <span class="sim-note" id="simNote" hidden title="Pink sentences are the closest in wording to a sentence this student used in Semester 1, in this category.">Closest to Semester 1</span>
-          <button class="btn-dashed" id="composerBtn" onclick="toggleComposer()" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Write your own sentence</button>
+          <button class="btn-dashed" id="composerBtn" data-on-click="toggleComposer()" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Write your own sentence</button>
         </div>
       </div>
       <div class="c-scroll">
         <div class="c-header">
           <div class="c-title" id="cTitle"></div>
-          <button type="button" class="quick-switch" id="quickBtn" role="switch" aria-checked="false" onclick="toggleQuick()" title="Quick mode: tap characteristics (skills in English and Maths) instead of choosing sentences">Quick mode: Off</button>
+          <button type="button" class="quick-switch" id="quickBtn" role="switch" aria-checked="false" data-on-click="toggleQuick()" title="Quick mode: tap characteristics (skills in English and Maths) instead of choosing sentences">Quick mode: Off</button>
         </div>
         <div class="grade-sel-wrap" id="gradeSelWrap" style="display:none"></div>
         <div class="opts" id="optsGrid"></div>
@@ -2082,46 +2082,46 @@
           <div class="p-head">
             <div class="p-title" id="draftTitle">Draft</div>
             <div class="wc" id="wcBadge">0 / 200</div>
-            <button class="ls-chip" id="lsBadge" type="button" style="display:none" onclick="showNextLongSentence()"></button>
-            <button class="ls-chip" id="dupBadge" type="button" style="display:none" onclick="showNextRepeat()"></button>
-            <button class="ls-chip name-chip" id="nameBadge" type="button" style="display:none" onclick="setView('publish')"></button>
+            <button class="ls-chip" id="lsBadge" type="button" style="display:none" data-on-click="showNextLongSentence()"></button>
+            <button class="ls-chip" id="dupBadge" type="button" style="display:none" data-on-click="showNextRepeat()"></button>
+            <button class="ls-chip name-chip" id="nameBadge" type="button" style="display:none" data-on-click="setView('publish')"></button>
           </div>
           <div class="wc-bar-wrap"><div class="wc-bar" id="wcBar"></div></div>
         </div>
         <div class="paste-warn" id="pasteWarn" role="alert" hidden></div>
         <div class="out-editable" id="outEditable" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Draft comment"
              data-placeholder="Pick sentences from the bank to build this student’s comment, or type here directly…"
-             onblur="onDraftBlur()" oninput="onDraftInput()" onpaste="onDraftPaste(event)" onkeydown="onDraftKeydown(event)" onbeforeinput="onDraftBeforeInput(event)"></div>
+             data-on-blur="onDraftBlur()" data-on-input="onDraftInput()" data-on-paste="onDraftPaste(event)" data-on-keydown="onDraftKeydown(event)" data-on-beforeinput="onDraftBeforeInput(event)"></div>
         <div class="draft-edit-bar" id="draftEditBar">
-          <button class="draft-reset-btn" onclick="resetDraft()">Reset</button>
-          <button class="draft-done-btn" onclick="doneDraft()">Finish editing</button>
+          <button class="draft-reset-btn" data-on-click="resetDraft()">Reset</button>
+          <button class="draft-done-btn" data-on-click="doneDraft()">Finish editing</button>
         </div>
         <details class="notes-card" id="notesCard">
           <summary>Private notes <span class="notes-dot" id="notesDot" style="display:none"></span></summary>
-          <textarea id="stuNotes" aria-label="Private notes for this student" class="notes-text" rows="3" placeholder="Only you see this. It is never part of the comment. e.g. mention the Art Show." oninput="onNotesInput()"></textarea>
+          <textarea id="stuNotes" aria-label="Private notes for this student" class="notes-text" rows="3" placeholder="Only you see this. It is never part of the comment. e.g. mention the Art Show." data-on-input="onNotesInput()"></textarea>
         </details>
       </section>
       <div class="p-actions">
         <div class="act-row">
-          <button class="act-btn" id="doneBtn" onclick="toggleDone()" aria-pressed="false">Mark as done</button>
-          <button class="act-btn icon" id="moreBtn" onclick="toggleMoreMenu(event)" aria-label="More: history, clear, export all, delete student" aria-haspopup="true">
+          <button class="act-btn" id="doneBtn" data-on-click="toggleDone()" aria-pressed="false">Mark as done</button>
+          <button class="act-btn icon" id="moreBtn" data-on-click="toggleMoreMenu(event)" aria-label="More: history, clear, export all, delete student" aria-haspopup="true">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
           </button>
         </div>
         <div class="more-menu" id="moreMenu" role="menu">
-          <button role="menuitem" onclick="closeMoreMenu(); openHistory(currentIdx)">History (restore an earlier version)</button>
-          <button role="menuitem" onclick="closeMoreMenu(); openStartFrom()">Start from another student…</button>
-          <button role="menuitem" onclick="closeMoreMenu(); clearCurrent()">Clear this comment</button>
-          <button role="menuitem" id="exportBtn" onclick="closeMoreMenu(); exportAll()" style="display:none">Export all (.txt)</button>
-          <button role="menuitem" class="danger" id="deleteStuBtn" onclick="closeMoreMenu(); removeStu(currentIdx)">Delete student</button>
+          <button role="menuitem" data-on-click="closeMoreMenu(); openHistory(currentIdx)">History (restore an earlier version)</button>
+          <button role="menuitem" data-on-click="closeMoreMenu(); openStartFrom()">Start from another student…</button>
+          <button role="menuitem" data-on-click="closeMoreMenu(); clearCurrent()">Clear this comment</button>
+          <button role="menuitem" id="exportBtn" data-on-click="closeMoreMenu(); exportAll()" style="display:none">Export all (.txt)</button>
+          <button role="menuitem" class="danger" id="deleteStuBtn" data-on-click="closeMoreMenu(); removeStu(currentIdx)">Delete student</button>
         </div>
       </div>
     </aside>
 
     <!-- Phone only (hidden by CSS on wider screens): switch between the sentence bank and the draft -->
     <nav id="mTabs" aria-label="Sentences or draft">
-      <button type="button" id="mTabBank" aria-pressed="true" onclick="setMTab('bank')">Sentences</button>
-      <button type="button" id="mTabDraft" aria-pressed="false" onclick="setMTab('draft')">Draft <span class="mt-count" id="mTabCount">0</span></button>
+      <button type="button" id="mTabBank" aria-pressed="true" data-on-click="setMTab('bank')">Sentences</button>
+      <button type="button" id="mTabDraft" aria-pressed="false" data-on-click="setMTab('draft')">Draft <span class="mt-count" id="mTabCount">0</span></button>
     </nav>
   </div>
 
@@ -2131,9 +2131,9 @@
       <div class="pub-wrap">
         <div class="pub-main">
         <div class="seg pub-subj" id="pubSubj" role="group" aria-label="Subject">
-          <button data-pubsubj="general" class="on" onclick="setSubject('general')">General</button>
-          <button data-pubsubj="english" onclick="setSubject('english')">English</button>
-          <button data-pubsubj="maths" onclick="setSubject('maths')">Maths</button>
+          <button data-pubsubj="general" class="on" data-on-click="setSubject('general')">General</button>
+          <button data-pubsubj="english" data-on-click="setSubject('english')">English</button>
+          <button data-pubsubj="maths" data-on-click="setSubject('maths')">Maths</button>
           <button data-pubsubj="custom" type="button" hidden>Custom</button>
         </div>
         <div class="pub-name" id="pubName"></div>
@@ -2146,7 +2146,7 @@
           <div class="gc-box" id="gradeCheck" hidden></div>
           <div class="hl-key" id="hlKey" role="group" aria-label="Key to the highlights in this comment" hidden></div>
           <button class="btn btn-ghost pub-side-btn" id="frOpenBtn" type="button">Find and replace across the class</button>
-          <button class="btn btn-purple pub-side-btn" id="checkBtn" onclick="runCheck()">
+          <button class="btn btn-purple pub-side-btn" id="checkBtn" data-on-click="runCheck()">
             <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11v.4"/></svg>
             Check for issues
           </button>
@@ -2155,21 +2155,21 @@
       </div>
     </div>
     <div class="pub-bar">
-      <button class="btn btn-ghost" id="pubPrevBtn" onclick="pubNavStudent(-1)" style="width:auto" title="Previous student">
+      <button class="btn btn-ghost" id="pubPrevBtn" data-on-click="pubNavStudent(-1)" style="width:auto" title="Previous student">
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M10 12L6 8l4-4"/></svg>
         <span class="pn-name">Prev</span>
       </button>
-      <button class="btn btn-ghost" id="pubNextBtn" onclick="pubNavStudent(1)" style="width:auto" title="Next student">
+      <button class="btn btn-ghost" id="pubNextBtn" data-on-click="pubNavStudent(1)" style="width:auto" title="Next student">
         <span class="pn-name">Next</span>
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 4l4 4-4 4"/></svg>
       </button>
       <span class="pub-bar-gap"></span>
-      <button class="btn btn-ghost polish-only" id="polishBtn" onclick="runPolish()" style="width:auto" title="AI-powered flow and cohesion rewrite">
+      <button class="btn btn-ghost polish-only" id="polishBtn" data-on-click="runPolish()" style="width:auto" title="AI-powered flow and cohesion rewrite">
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 8h8M8 4l4 4-4 4"/><path d="M2 4l1.5 1.5L2 7"/></svg>
         Polish
       </button>
       <div class="copy-split">
-      <button class="btn btn-green copy-main" onclick="copyPublished()" style="width:auto">
+      <button class="btn btn-green copy-main" data-on-click="copyPublished()" style="width:auto">
         <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="5" y="5" width="9" height="9" rx="1.5"/><path d="M3 11V3a1 1 0 011-1h8"/></svg>
         Copy
       </button>
@@ -2205,17 +2205,17 @@
         </div>
         <div class="board-actions">
           <label class="export-drafts" title="Also export comments that are not marked done"><input type="checkbox" id="exportDrafts"> Include drafts</label>
-          <button class="btn-sec" onclick="exportWord()" title="One student per page">Export Word</button>
-          <button class="btn-sec" onclick="exportCsv()" title="One row per student">Export CSV</button>
-          <button class="btn-sec" onclick="runFinalCheck()" title="Look for wrong pronouns, other students' names and spacing. Nothing changes until you fix it.">Final check</button>
-          <button class="btn-sec" onclick="startAiReadThrough()" title="Ask the AI to read the comments for odd word choices and grammar. Names are removed first.">AI read-through</button>
-          <button class="btn-sec" onclick="openGrades()" title="Upload, check and export each student's grades">Grades</button>
-          <button class="btn-sec" onclick="exportAll()">Export text</button>
-          <button class="btn-primary" onclick="copyAllFinished()">Copy all finished comments</button>
+          <button class="btn-sec" data-on-click="exportWord()" title="One student per page">Export Word</button>
+          <button class="btn-sec" data-on-click="exportCsv()" title="One row per student">Export CSV</button>
+          <button class="btn-sec" data-on-click="runFinalCheck()" title="Look for wrong pronouns, other students' names and spacing. Nothing changes until you fix it.">Final check</button>
+          <button class="btn-sec" data-on-click="startAiReadThrough()" title="Ask the AI to read the comments for odd word choices and grammar. Names are removed first.">AI read-through</button>
+          <button class="btn-sec" data-on-click="openGrades()" title="Upload, check and export each student's grades">Grades</button>
+          <button class="btn-sec" data-on-click="exportAll()">Export text</button>
+          <button class="btn-primary" data-on-click="copyAllFinished()">Copy all finished comments</button>
         </div>
       </div>
 
-      <div class="fc-panel" id="fcPanel" hidden onclick="fcClick(event)"></div>
+      <div class="fc-panel" id="fcPanel" hidden data-on-click="fcClick(event)"></div>
 
       <div class="board-cards" id="boardCards"></div>
 
@@ -2225,7 +2225,7 @@
           <label class="board-find">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
             <span class="sr-only">Find a student</span>
-            <input type="search" id="boardFind" placeholder="Find a student" autocomplete="off" oninput="onBoardFind()">
+            <input type="search" id="boardFind" placeholder="Find a student" autocomplete="off" data-on-input="onBoardFind()">
           </label>
         </div>
         <div class="board-scroll"><div class="board-inner">
@@ -2276,41 +2276,131 @@
 </div>
 <div class="syn-dropdown" id="synDropdown" style="display:none">
   <div class="syn-tabs">
-    <button class="syn-tab active" id="synTabSyn" onclick="switchSynTab('synonyms')">Synonyms</button>
-    <button class="syn-tab" id="synTabRew" onclick="switchSynTab('rewrite')">Rewrite ✏</button>
-    <button class="syn-tab" id="synTabEdit" onclick="switchSynTab('edit')">Edit ✎</button>
-    <button class="syn-tab" id="synTabOmit" onclick="switchSynTab('omit')" style="color:var(--red)">Omit ✕</button>
+    <button class="syn-tab active" id="synTabSyn" data-on-click="switchSynTab('synonyms')">Synonyms</button>
+    <button class="syn-tab" id="synTabRew" data-on-click="switchSynTab('rewrite')">Rewrite ✏</button>
+    <button class="syn-tab" id="synTabEdit" data-on-click="switchSynTab('edit')">Edit ✎</button>
+    <button class="syn-tab" id="synTabOmit" data-on-click="switchSynTab('omit')" style="color:var(--red)">Omit ✕</button>
   </div>
   <div id="synPanel">
     <div id="synList"></div>
   </div>
-  <button class="syn-dismiss" onclick="closeSynDropdown()">Dismiss</button>
+  <button class="syn-dismiss" data-on-click="closeSynDropdown()">Dismiss</button>
 </div>
 <canvas id="confetti-canvas" aria-hidden="true"></canvas>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="sr-only" id="srStatus" role="status" aria-live="polite"></div>
 
 <script>
-// ══ DEMO MODE (added by tools/build-demo.js; not in the real app) ═══════════════
-const DEMO_MODE = true;
-(function () {
-  // The demo shares a website address with the real app, so keep its saved data apart: every key gets a "demo:" prefix
-  // (the light/dark choice is shared on purpose). Nothing the demo does can touch a real session.
-  const real = window.localStorage, P = 'demo:', shared = k => k === 'rcb_theme' || k === 'rcb_scheme';
-  const mk = k => shared(k) ? k : P + k;
-  const shim = {
-    getItem: k => real.getItem(mk(k)),
-    setItem: (k, v) => real.setItem(mk(k), v),
-    removeItem: k => real.removeItem(mk(k)),
-    clear: () => { Object.keys(real).filter(k => k.indexOf(P) === 0).forEach(k => real.removeItem(k)); },
-    key: i => { const ks = Object.keys(real).filter(k => k.indexOf(P) === 0); return ks[i] === undefined ? null : ks[i].slice(P.length); },
-    get length() { return Object.keys(real).filter(k => k.indexOf(P) === 0).length; }
+// ══ v3.22.53 · NO INLINE EVENT HANDLERS ═════════════════════════════════════════════════════════════
+// So a strict Content Security Policy can be added, no element carries inline handler code. It names its handler in a
+// data-on-click attribute instead, such as  setSubject('maths')  or  onGradeText(2, 'surname', this.value)  (also change,
+// input, keydown, paste, beforeinput, mousedown, blur, mouseenter, mouseleave), and this reads it with a small, fixed grammar: never eval. One listener per event, registered before any other, so
+// handlers run in the same order as before and event.stopPropagation() still stops the app's other document listeners.
+const _ON_VARS = { currentIdx: () => currentIdx, _synOpenMark: () => _synOpenMark };
+const _onCache = new Map();
+const _ON_DENY = new Set(['eval', 'Function', 'setTimeout', 'setInterval', 'requestAnimationFrame', 'queueMicrotask', 'open', 'fetch', 'importScripts', 'postMessage']);
+function _onParse(src) {
+  src = String(src);
+  if (_onCache.has(src)) return _onCache.get(src);
+  const s = src; let i = 0;
+  const bad = w => { throw new Error('Handler not understood (' + w + ' at ' + i + '): ' + s); };
+  const ws = () => { while (i < s.length && /\s/.test(s[i])) i++; };
+  const eat = t => { ws(); if (s.startsWith(t, i)) { i += t.length; return true; } return false; };
+  const need = t => { if (!eat(t)) bad('expected ' + t); };
+  const ident = () => { ws(); const m = /^[A-Za-z_$][\w$]*/.exec(s.slice(i)); if (!m) bad('expected a name'); i += m[0].length; return m[0]; };
+  const str = () => {
+    const q = s[i++]; let out = '';
+    while (i < s.length && s[i] !== q) {
+      if (s[i] === '\\') { const c = s[i + 1]; if (c === 'u') { out += String.fromCharCode(parseInt(s.substr(i + 2, 4), 16)); i += 6; } else { out += c === 'n' ? '\n' : c; i += 2; } continue; }
+      out += s[i++];
+    }
+    if (s[i] !== q) bad('unclosed text'); i++; return out;
   };
-  try { Object.defineProperty(window, 'localStorage', { value: shim, configurable: true }); } catch (e) { window.__demoStorageFailed = true; }
-  // no sign-in, cloud, AI or feedback calls: nothing leaves the page
-  window.fetch = () => Promise.reject(new TypeError('This is the demo: nothing is sent anywhere.'));
-})();
-
+  const arg = () => {
+    ws(); let pre = '';
+    if (s[i] === '+' || s[i] === '!') pre = s[i++];
+    ws(); let a;
+    if (s[i] === "'" || s[i] === '"') a = { k: 'lit', v: str() };
+    else if (/[-\d]/.test(s[i])) { const m = /^-?\d+(\.\d+)?/.exec(s.slice(i)); if (!m) bad('expected a number'); i += m[0].length; a = { k: 'lit', v: +m[0] }; }
+    else {
+      const n = ident();
+      if (n === 'true' || n === 'false' || n === 'null') a = { k: 'lit', v: n === 'true' ? true : n === 'false' ? false : null };
+      else if (n === 'this' || n === 'event') { const path = []; while (s[i] === '.') { i++; path.push(ident()); } a = { k: n, path }; }
+      else if (_ON_VARS[n]) a = { k: 'var', n };
+      else bad('unknown value ' + n);
+    }
+    a.pre = pre; return a;
+  };
+  const stmt = () => {
+    const n = ident();
+    if (n === 'event') { need('.'); const m = ident(); if (m !== 'stopPropagation' && m !== 'preventDefault') bad('unknown event.' + m); need('('); need(')'); return { k: m }; }
+    need('('); const args = [];
+    if (!eat(')')) { do args.push(arg()); while (eat(',')); need(')'); }
+    return { k: 'call', fn: n, args };
+  };
+  const stmts = end => { const out = [stmt()]; while (eat(';')) { ws(); if (i >= s.length || s[i] === end) break; out.push(stmt()); } return out; };
+  const p = { keys: null, self: false, stmts: null };
+  ws();
+  if (s.startsWith('if', i) && /\W/.test(s[i + 2] || '')) {
+    i += 2; need('(');
+    do {
+      need('event.'); const w = ident(); need('===');
+      if (w === 'key') { ws(); if (s[i] !== "'") bad('expected a key'); (p.keys = p.keys || []).push(str()); }
+      else if (w === 'target') { need('this'); p.self = true; }
+      else bad('unknown test');
+    } while (eat('||'));
+    need(')');
+    if (eat('{')) { p.stmts = stmts('}'); need('}'); } else p.stmts = [stmt()];
+  } else p.stmts = stmts('');
+  eat(';'); ws(); if (i < s.length) bad('unexpected text');
+  _onCache.set(src, p);
+  return p;
+}
+function _onRun(el, e, src) {
+  const p = _onParse(src);
+  if (p.keys && !p.keys.includes(e.key)) return;
+  if (p.self && e.target !== el) return;
+  p.stmts.forEach(st => {
+    if (st.k === 'stopPropagation') { e.stopPropagation(); return; }
+    if (st.k === 'preventDefault') { e.preventDefault(); return; }
+    const fn = _ON_DENY.has(st.fn) ? null : window[st.fn];   // never the browser's code runners, whatever the markup says
+    if (typeof fn !== 'function') throw new Error('No handler called ' + st.fn);
+    fn.apply(el, st.args.map(a => {
+      const v = a.k === 'lit' ? a.v : a.k === 'var' ? _ON_VARS[a.n]() : a.path.reduce((o, k) => (o == null ? o : o[k]), a.k === 'this' ? el : e);
+      return a.pre === '+' ? +v : a.pre === '!' ? !v : v;
+    }));
+  });
+}
+['click', 'change', 'input', 'keydown', 'paste', 'beforeinput', 'mousedown'].forEach(type => document.addEventListener(type, e => {
+  const attr = 'data-on-' + type;
+  for (let el = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement; el; el = el.parentElement) {
+    const src = el.getAttribute(attr);
+    if (src === null) continue;
+    _onRun(el, e, src);
+    if (e.cancelBubble) { e.stopImmediatePropagation(); break; }   // as stopPropagation did from an inline handler
+  }
+}));
+['blur', 'mouseenter', 'mouseleave'].forEach(type => document.addEventListener(type, e => {   // these don't bubble: caught on the way down
+  const el = e.target; if (el && el.nodeType === 1 && el.hasAttribute('data-on-' + type)) _onRun(el, e, el.getAttribute('data-on-' + type));
+}, true));
+// a value to put in a handler: quoted and escaped for the reader and for the HTML attribute it sits in
+function _onStr(v) { return "'" + escHtml(String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")) + "'"; }
+// small named steps for handlers that used to be written inline
+function _focusEl(id) { const e = document.getElementById(id); if (e) e.focus(); }
+function _clickEl(id) { const e = document.getElementById(id); if (e) e.click(); }
+function _removeClosest(el, sel) { const e = el && el.closest(sel); if (e) e.remove(); }
+function jgLeaveThem() { _jgPending = null; renderReviewInfo(); }
+function lpToggleDeleting() { _lpDeleting = !_lpDeleting; renderLaunchPreview(); }
+function lpCancelDeleting() { _lpDeleting = false; renderLaunchPreview(); }
+function lpGoView(v, clearPending) { _lpView = v; if (clearPending) _lpPending = null; _lpSay(''); }
+function lpFillNewCode() { const e = document.getElementById('lpcCode'); if (e) e.value = lpNewCode(); }
+function lpcKindChanged(v) { const e = document.getElementById('lpcDaysWrap'); if (e) e.hidden = v !== 'trial'; }
+function lpToggleOn() { lpSetOn(!lpOn()); lpRenderTerms(); }
+function lpResendCode() { if (acctLive()) acctResend(); else _lpSay('Email isn\u2019t set up yet, so no new code was sent. Use 123456.'); }
+function lpSendReset() { if (acctLive()) acctForgot(); else _lpSay('Password reset emails are coming soon. Email isn\u2019t set up yet.'); }
+function grSetTarget(ri, v) { _grImport.rows[ri].target = /^\d+$/.test(v) ? +v : v; paintGradesPreview(); }
+function grSetReplaceAll(on) { _grImport.replaceAll = on; }
+function grCancelImport() { _grImport = null; paintGradesPreview(); }
 const PR = {
   he:   { S:'He',   s:'he',   O:'Him',  o:'him',  Pos:'His',  pos:'his',  r:'himself'    },
   she:  { S:'She',  s:'she',  O:'Her',  o:'her',  Pos:'Her',  pos:'her',  r:'herself'    },
@@ -6388,7 +6478,7 @@ function renderFDInGradeEntry(container) {
     const head = document.createElement('div');
     head.style.cssText = 'font-size:10px;font-weight:600;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;padding:6px 0 3px;border-top:1px solid var(--border);margin-top:4px;display:flex;align-items:center;justify-content:space-between;';
     head.innerHTML = `<span>${strand}</span>
-      <button onclick="openAddCustomFD('${strand.replace(/'/g,"\\'")}', this)" style="font-family:var(--font);font-size:10px;color:var(--blue);background:none;border:none;cursor:pointer;padding:0">+ Add</button>`;
+      <button data-on-click="openAddCustomFD(${_onStr(strand)}, this)" style="font-family:var(--font);font-size:10px;color:var(--blue);background:none;border:none;cursor:pointer;padding:0">+ Add</button>`;
     container.appendChild(head);
 
     items.forEach((text, ti) => {
@@ -6465,8 +6555,8 @@ function openAddCustomFD(strand, triggerEl) {
     <div style="font-size:10px;color:var(--t2);margin-bottom:6px;font-weight:500">Add custom future direction for <strong style="color:var(--t1)">${strand}</strong> — ${getFDStage()}</div>
     <textarea id="fdAddInput" style="font-family:var(--font);font-size:12px;width:100%;box-sizing:border-box;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t0);padding:6px;resize:vertical;min-height:56px;" placeholder="Type your future direction…"></textarea>
     <div style="display:flex;gap:6px;margin-top:6px;">
-      <button onclick="saveCustomFDFromForm('${strand.replace(/'/g,"\\'")}', this)" style="font-family:var(--font);font-size:12px;padding:4px 12px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;">Save</button>
-      <button onclick="this.closest('.fd-add-form').remove()" style="font-family:var(--font);font-size:12px;padding:4px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer;">Cancel</button>
+      <button data-on-click="saveCustomFDFromForm(${_onStr(strand)}, this)" style="font-family:var(--font);font-size:12px;padding:4px 12px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;">Save</button>
+      <button data-on-click="_removeClosest(this, '.fd-add-form')" style="font-family:var(--font);font-size:12px;padding:4px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer;">Cancel</button>
     </div>`;
   // Insert after the heading for this strand
   triggerEl.closest('div').after(form);
@@ -6646,7 +6736,7 @@ function renderFDPanel(grid) {
   stageSel.className = 'grade-sel-wrap';
   stageSel.style.cssText = 'flex-wrap:wrap;gap:4px;';
   stageSel.innerHTML = '<span class="grade-sel-label">Stage:</span>' +
-    FD_STAGES.map(s => `<button class="grade-btn${stage === s ? ' active-C' : ''}" onclick="setFDStage('${s}')" style="font-size:10px;padding:2px 8px">${s}</button>`).join('');
+    FD_STAGES.map(s => `<button class="grade-btn${stage === s ? ' active-C' : ''}" data-on-click="setFDStage('${s}')" style="font-size:10px;padding:2px 8px">${s}</button>`).join('');
   grid.appendChild(stageSel);
 
   // Auto-suggest button
@@ -6662,7 +6752,7 @@ function renderFDPanel(grid) {
         ${s.text}
       </div>`).join('')}
     ${(suggestions.skipped || []).slice(0, 3).map(k => `<div style="font-size:11px;color:var(--t2);margin:2px 0">Skipped \u201c${escHtml(k.text)}\u201d: it repeats a skill the comment already praises.</div>`).join('')}${(suggestions.skipped || []).length > 3 ? `<div style="font-size:11px;color:var(--t2);margin:2px 0">and ${(suggestions.skipped || []).length - 3} more that repeat a skill the comment already praises.</div>` : ''}
-    <button class="custom-add-btn" style="margin-top:6px" onclick="applyFDSuggestions()">Use these suggestions</button>`;
+    <button class="custom-add-btn" style="margin-top:6px" data-on-click="applyFDSuggestions()">Use these suggestions</button>`;
   grid.appendChild(suggestWrap);
   const praised = _skPraised(cur(), currentSubject);
 
@@ -6678,7 +6768,7 @@ function renderFDPanel(grid) {
     div.className = 'grade-divider';
     div.style.cssText = 'display:flex;align-items:center;gap:6px;padding:4px 12px;';
     div.innerHTML = `<div class="grade-divider-line" style="flex:1"></div><span class="grade-divider-label C" style="font-size:11px;flex-shrink:0">${strand}</span><div class="grade-divider-line" style="flex:1"></div>
-      <button onclick="openAddCustomFD('${strand.replace(/'/g,"\'")}', this.parentElement)" style="font-family:var(--font);font-size:10px;color:var(--blue);background:none;border:none;cursor:pointer;padding:0 0 0 4px;flex-shrink:0">+ Add</button>`;
+      <button data-on-click="openAddCustomFD(${_onStr(strand)}, this.parentElement)" style="font-family:var(--font);font-size:10px;color:var(--blue);background:none;border:none;cursor:pointer;padding:0 0 0 4px;flex-shrink:0">+ Add</button>`;
     grid.appendChild(div);
 
     items.forEach((text, ti) => {
@@ -9144,9 +9234,9 @@ function renderTplSettings() {
       const own = tplExtras(g.key).filter(x => !g.list.some(b => b.toLowerCase() === x.toLowerCase()));
       return `<div class="tplset-grp"><div class="tplset-name">${escHtml(g.group)} <span>${escHtml(g.noun)}</span></div>` +
         `<div class="tplset-chips">${g.list.map(v => `<span class="tplset-chip">${escHtml(sportTplLabel(v))}</span>`).join('')}` +
-        own.map((v, i) => `<span class="tplset-chip own">${escHtml(sportTplLabel(v))}<button type="button" title="Take this away" aria-label="Take ${escHtml(v)} away" onclick="tplRemove('${g.key}', ${i})">✕</button></span>`).join('') + '</div>' +
-        `<div class="tplset-add"><input id="tplIn_${g.key}" type="text" maxlength="30" placeholder="Add a ${escHtml(g.one)}" aria-label="Add a ${escHtml(g.one)} to ${escHtml(g.group)}" onkeydown="if(event.key==='Enter'){event.preventDefault();tplAdd('${g.key}')}">` +
-        `<button type="button" class="settings-action-btn" onclick="tplAdd('${g.key}')">Add</button></div></div>`;
+        own.map((v, i) => `<span class="tplset-chip own">${escHtml(sportTplLabel(v))}<button type="button" title="Take this away" aria-label="Take ${escHtml(v)} away" data-on-click="tplRemove('${g.key}', ${i})">✕</button></span>`).join('') + '</div>' +
+        `<div class="tplset-add"><input id="tplIn_${g.key}" type="text" maxlength="30" placeholder="Add a ${escHtml(g.one)}" aria-label="Add a ${escHtml(g.one)} to ${escHtml(g.group)}" data-on-keydown="if(event.key==='Enter'){event.preventDefault();tplAdd('${g.key}')}">` +
+        `<button type="button" class="settings-action-btn" data-on-click="tplAdd('${g.key}')">Add</button></div></div>`;
     }).join('');
 }
 function tplAdd(key) {
@@ -9212,9 +9302,9 @@ function _renderOptsCore() {
     gradeSel.innerHTML = `<span class="grade-sel-label"${_fromS1 ? ' title="No Semester 2 grade yet, so the Semester 1 grade is used. Click a grade to set the Semester 2 one."' : ''}>${_fromS1 ? 'Grade (from Semester 1):' : 'Grade:'}</span>` +
       GRADE_ORDER.map(g => {
         const active = (curGrades||[]).includes(g);
-        return `<button class="grade-btn${active ? ' active-' + g : ''}" onclick="setCurGrade('${currentTab}','${g}')">${g} <span class="grade-btn-lbl">${GRADE_LABELS[g]}</span></button>`;
+        return `<button class="grade-btn${active ? ' active-' + g : ''}" data-on-click="setCurGrade(${_onStr(currentTab)}, '${g}')">${g} <span class="grade-btn-lbl">${GRADE_LABELS[g]}</span></button>`;
       }).join('') +
-      `<button onclick="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;min-height:24px;cursor:pointer;margin-left:4px" title="Set all strand grades at once">All strands ✎</button>`;
+      `<button data-on-click="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:none;border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;min-height:24px;cursor:pointer;margin-left:4px" title="Set all strand grades at once">All strands ✎</button>`;
   } else {
     gradeSel.style.display = 'none';
   }
@@ -9247,17 +9337,17 @@ function _renderOptsCore() {
   const wrap = document.createElement('div');
   wrap.className = 'custom-wrap';
   wrap.innerHTML = `
-    <div class="custom-label"><span>Write your own sentence</span><button type="button" class="custom-close" onclick="toggleComposer()" aria-label="Close">✕</button></div>
+    <div class="custom-label"><span>Write your own sentence</span><button type="button" class="custom-close" data-on-click="toggleComposer()" aria-label="Close">✕</button></div>
     <textarea class="custom-textarea" id="customInput" placeholder="Type a sentence. Use the buttons for a name or pronoun."></textarea>
     ${placeholderRowHtml()}
     ${_catHasTiers ? `<div class="tier-sel-row grp-row" role="group" aria-label="Group"><span class="grp-lbl">Place under:</span>
-      <button class="tier-sel-btn${_customTierSelected === 'strong' ? ' active-strong' : ''}" id="tierBtnStrong" onclick="setCustomTier('strong')">Positive</button>
-      <button class="tier-sel-btn${_customTierSelected === 'average' ? ' active-average' : ''}" id="tierBtnAverage" onclick="setCustomTier('average')">Average</button>
-      <button class="tier-sel-btn${_customTierSelected === 'developing' ? ' active-developing' : ''}" id="tierBtnDeveloping" onclick="setCustomTier('developing')">Developing</button>
+      <button class="tier-sel-btn${_customTierSelected === 'strong' ? ' active-strong' : ''}" id="tierBtnStrong" data-on-click="setCustomTier('strong')">Positive</button>
+      <button class="tier-sel-btn${_customTierSelected === 'average' ? ' active-average' : ''}" id="tierBtnAverage" data-on-click="setCustomTier('average')">Average</button>
+      <button class="tier-sel-btn${_customTierSelected === 'developing' ? ' active-developing' : ''}" id="tierBtnDeveloping" data-on-click="setCustomTier('developing')">Developing</button>
     </div>` : groupRowHtml()}
     <div class="custom-row">
-      <button class="custom-add-btn" onclick="addCustomSentence()">+ Add to comment</button>
-      <button class="custom-add-btn mine" onclick="addCustomSentence(true)" title="Adds it to this comment and keeps it in the bank for every student">+ Add &amp; save to my bank</button>
+      <button class="custom-add-btn" data-on-click="addCustomSentence()">+ Add to comment</button>
+      <button class="custom-add-btn mine" data-on-click="addCustomSentence(true)" title="Adds it to this comment and keeps it in the bank for every student">+ Add &amp; save to my bank</button>
       <div class="custom-hint">The name and pronouns change for each student.</div>
     </div>`;
   if (_composerOpen) grid.appendChild(wrap); else addWriteCard(grid);
@@ -9563,8 +9653,8 @@ function renderMergeSuggestions() {
       <div style="display:flex;gap:6px;align-items:flex-start">
         <textarea id="mergeSugEdit_${ri}" style="flex:1;font-family:var(--font);font-size:12.5px;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t0);padding:5px 8px;resize:vertical;min-height:42px;line-height:1.5;outline:none">${resolved}</textarea>
         <div style="display:flex;flex-direction:column;gap:4px">
-          <button onclick="acceptMergeSuggestion(${ri})" style="font-family:var(--font);font-size:11px;padding:4px 10px;border-radius:var(--r-sm);border:none;background:var(--green);color:#fff;cursor:pointer;white-space:nowrap">✓ Accept</button>
-          <button onclick="dismissMergeSuggestion(${ri})" style="font-family:var(--font);font-size:11px;padding:4px 10px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer;white-space:nowrap">✕ Dismiss</button>
+          <button data-on-click="acceptMergeSuggestion(${ri})" style="font-family:var(--font);font-size:11px;padding:4px 10px;border-radius:var(--r-sm);border:none;background:var(--green);color:#fff;cursor:pointer;white-space:nowrap">✓ Accept</button>
+          <button data-on-click="dismissMergeSuggestion(${ri})" style="font-family:var(--font);font-size:11px;padding:4px 10px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer;white-space:nowrap">✕ Dismiss</button>
         </div>
       </div>`;
     banner.appendChild(wrap);
@@ -10312,7 +10402,7 @@ function renderClassRail() {
       return `<span class="rdot ${st}" data-s="${s}" role="img" aria-label="${lbl}" title="${lbl}"></span>`;
     }).join('');
     const named = !!(stu.name && stu.name.trim());
-    return `<button class="rail-row${i === currentIdx ? ' active' : ''}" onclick="switchStu(${i})"${i === currentIdx ? ' aria-current="true"' : ''}>` +
+    return `<button class="rail-row${i === currentIdx ? ' active' : ''}" data-on-click="switchStu(${i})"${i === currentIdx ? ' aria-current="true"' : ''}>` +
       `<span class="rail-av">${escHtml(stuInitials(stu, i))}</span>` +
       `<span class="rail-name${named ? '' : ' unnamed'}">${escHtml(stuLabelY(stu, i))}${(stu.notes || '').trim() ? ' <span class="rail-note" title="Has a private note"></span>' : ''}</span>` +
       `<span class="rail-dots">${dots}</span></button>`;
@@ -10320,7 +10410,7 @@ function renderClassRail() {
   const toAdd = 0;   // v3.17.25: the class size is the number of students entered, so there is nothing left to add
   el.innerHTML =
     `<div class="rail-head"><div class="rail-title">Class · ${students.length} student${students.length === 1 ? '' : 's'}</div>` +
-    `<button class="rail-add" onclick="addStuFromRail()">+ Add</button></div>` +
+    `<button class="rail-add" data-on-click="addStuFromRail()">+ Add</button></div>` +
     `<div class="rail-key" aria-hidden="true">${reportSubjects().map(sj => `<span><span class="rdot done" data-s="${sj}"></span> ${escHtml(WIW_LABEL[sj])}</span>`).join('')}<span><span class="rdot draft"></span> Draft</span></div>` +
     `<div class="rail-list">${rows}</div>` +
     (toAdd > 0 ? `<div class="rail-more">${toAdd} more to add</div>` : '');
@@ -10476,7 +10566,7 @@ const PH_BUTTONS = [
 ];
 function placeholderRowHtml() {
   return '<div class="ph-row" role="group" aria-label="Put in the name or a pronoun"><span class="ph-lbl">Put in:</span>' +
-    PH_BUTTONS.map((b, i) => `<button type="button" class="ph-btn" title="${b.tip}" onmousedown="event.preventDefault()" onclick="insertPlaceholder(${i})">${b.label}</button>`).join('') + '</div>';
+    PH_BUTTONS.map((b, i) => `<button type="button" class="ph-btn" title="${b.tip}" data-on-mousedown="event.preventDefault()" data-on-click="insertPlaceholder(${i})">${b.label}</button>`).join('') + '</div>';
 }
 function insertPlaceholder(i) {
   const ta = document.getElementById('customInput'), b = PH_BUTTONS[i];
@@ -11031,7 +11121,7 @@ function renderBoard() {
   const opts = [['all', 'All ' + students.length], ['todo', fL + ' to do ' + (students.length - gDone)], ['done', fL + ' done ' + gDone]];
   if (toneN || _boardFilter === 'tone') opts.push(['tone', 'Tone check ' + toneN]);
   const seg = document.getElementById('boardSeg');
-  if (seg) seg.innerHTML = opts.map(([k, l]) => `<button class="${_boardFilter === k ? 'on' : ''}" onclick="setBoardFilter('${k}')">${l}</button>`).join('');
+  if (seg) seg.innerHTML = opts.map(([k, l]) => `<button class="${_boardFilter === k ? 'on' : ''}" data-on-click="setBoardFilter('${k}')">${l}</button>`).join('');
   const rowsEl = document.getElementById('boardRows');
   if (!rowsEl) return;
   const list = students.map((stu, i) => ({ stu, i })).filter(({ stu, i }) => {
@@ -11047,9 +11137,9 @@ function renderBoard() {
     none: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>' };
   rowsEl.innerHTML = list.length ? list.map(({ stu, i }) => {
     const cells = subjects.map(([s]) => { const st = subjState(stu, s); return `<div><span class="pill ${st}">${icon[st]}${STATE_LABEL[st]}</span></div>`; }).join('');
-    return `<div class="board-grid row${i === currentIdx ? ' current' : ''}" style="--board-subj-n:${subjects.length}" tabindex="0" onclick="openFromBoard(${i})">` +
+    return `<div class="board-grid row${i === currentIdx ? ' current' : ''}" style="--board-subj-n:${subjects.length}" tabindex="0" data-on-click="openFromBoard(${i})">` +
       `<div class="bg-name"><span class="rail-av">${escHtml(stuInitials(stu, i))}</span><span>${escHtml(stuLabelY(stu, i))}</span>${(() => { const ti = toneReport(stu).issues; return ti.length ? `<span class="tone-warn" title="${escHtml(ti.map(x => x.text).join(' '))}">⚠ Tone</span>` : ''; })()}</div>${cells}` +
-      `<div>${boardWords(stu) || '–'}</div><div class="bg-acts"><button class="bg-open" onclick="event.stopPropagation(); openFromBoard(${i})">Open</button><button class="bg-open bg-hist" onclick="event.stopPropagation(); openHistory(${i})" title="Earlier versions of this student's comments">History</button></div></div>`;
+      `<div>${boardWords(stu) || '–'}</div><div class="bg-acts"><button class="bg-open" data-on-click="event.stopPropagation(); openFromBoard(${i})">Open</button><button class="bg-open bg-hist" data-on-click="event.stopPropagation(); openHistory(${i})" title="Earlier versions of this student's comments">History</button></div></div>`;
   }).join('') : `<div class="board-empty">${students.length ? 'No students match.' : 'No students yet.'}</div>`;
   const foot = document.getElementById('boardFoot');
   if (foot) foot.textContent = `Showing ${list.length} of ${students.length} students`;
@@ -11745,8 +11835,8 @@ ${text}`
         <div style="font-size:12px;color:var(--t2);margin-bottom:8px;text-decoration:line-through;line-height:1.6">${s.original2}</div>
         <textarea id="polishSugEdit_${i}" style="font-family:var(--font);font-size:13px;width:100%;box-sizing:border-box;background:var(--bg-3);border:1px solid var(--blue);border-radius:var(--r-sm);color:var(--t0);padding:7px 10px;resize:vertical;min-height:52px;outline:none;line-height:1.6">${s.merged}</textarea>
         <div style="display:flex;gap:6px;margin-top:8px;justify-content:flex-end">
-          <button onclick="dismissPolishSuggestion(${i})" style="font-family:var(--font);font-size:12px;padding:4px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer">Dismiss</button>
-          <button onclick="acceptPolishSuggestion(${i})" style="font-family:var(--font);font-size:12px;padding:5px 14px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;font-weight:500">✓ Accept</button>
+          <button data-on-click="dismissPolishSuggestion(${i})" style="font-family:var(--font);font-size:12px;padding:4px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer">Dismiss</button>
+          <button data-on-click="acceptPolishSuggestion(${i})" style="font-family:var(--font);font-size:12px;padding:5px 14px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;font-weight:500">✓ Accept</button>
         </div>
       </div>`).join('');
 
@@ -12154,7 +12244,7 @@ function openFixDropdown(event, span, issue) {
 
   // Show loading state
   suggestion.innerHTML = '<div class="fix-loading"><div class="spinner"></div><span>Getting fix suggestion…</span></div>';
-  actions.innerHTML = '<button class="fix-btn" onclick="closeFix()">Dismiss</button>';
+  actions.innerHTML = '<button class="fix-btn" data-on-click="closeFix()">Dismiss</button>';
 
   // For spelling/grammar with a suggestion already provided, show it immediately
   const isWord = !!(span.dataset && span.dataset.issueIdx !== undefined && (issue.type === 'spelling' || issue.type === 'grammar'));
@@ -12163,8 +12253,8 @@ function openFixDropdown(event, span, issue) {
     const fs = document.createElement('div'); fs.className = 'fix-suggestion'; fs.textContent = issue.suggestion; suggestion.appendChild(fs);
     window._pendingFix = { action: 'word', mark: span, replacement: issue.suggestion };
     actions.innerHTML = `
-      <button class="fix-btn" onclick="closeFix()">Dismiss</button>
-      <button class="fix-btn primary" onclick="applyPendingFix()">✓ Apply fix</button>`;
+      <button class="fix-btn" data-on-click="closeFix()">Dismiss</button>
+      <button class="fix-btn primary" data-on-click="applyPendingFix()">✓ Apply fix</button>`;
   } else {
     fetchFixSuggestion(span, issue, suggestion, actions);
   }
@@ -12216,8 +12306,8 @@ Keep language simple and parent-friendly. Return ONLY the suggested fix as plain
     const isRemoval = /^remove|^delete|^omit/i.test(fix);
     window._pendingFix = { action: isRemoval ? 'remove' : 'replace', pi: sentSpan.dataset.pi, si: sentSpan.dataset.si, replacement: fix };
     actionsEl.innerHTML = `
-      <button class="fix-btn" onclick="closeFix()">Dismiss</button>
-      <button class="fix-btn apply" onclick="applyPendingFix()">${isRemoval ? 'Remove sentence' : 'Apply fix'}</button>`;
+      <button class="fix-btn" data-on-click="closeFix()">Dismiss</button>
+      <button class="fix-btn apply" data-on-click="applyPendingFix()">${isRemoval ? 'Remove sentence' : 'Apply fix'}</button>`;
 
   } catch(e) {
     // v3.17.5: one quiet retry, then say what actually went wrong and offer Try again
@@ -12232,7 +12322,7 @@ Keep language simple and parent-friendly. Return ONLY the suggested fix as plain
     else msg = 'The AI did not answer just now. Try again in a moment.';
     suggestionEl.innerHTML = '';
     const er = document.createElement('div'); er.className = 'fix-suggestion'; er.style.color = 'var(--t2)'; er.textContent = msg; suggestionEl.appendChild(er);
-    actionsEl.innerHTML = '<button class="fix-btn" onclick="closeFix()">Dismiss</button><button class="fix-btn primary" id="fixRetryBtn">Try again</button>';
+    actionsEl.innerHTML = '<button class="fix-btn" data-on-click="closeFix()">Dismiss</button><button class="fix-btn primary" id="fixRetryBtn">Try again</button>';
     const rb = document.getElementById('fixRetryBtn');
     if (rb) rb.onclick = () => { suggestionEl.innerHTML = '<div class="fix-loading"><div class="spinner"></div><span>Getting fix suggestion…</span></div>'; fetchFixSuggestion(span, issue, suggestionEl, actionsEl, 0); };
   }
@@ -13065,10 +13155,10 @@ function renderAllStrandsView(grid) {
   header.innerHTML = `
     <span style="font-size:11px;color:var(--t2);font-weight:500;flex:1;min-width:0">All strands</span>
     <div style="display:flex;background:var(--bg-3);border:1px solid var(--border);border-radius:999px;padding:2px;gap:1px;flex-shrink:0;">
-      <button onclick="setGradeFilter(true)" style="font-family:var(--font);font-size:10px;padding:2px 9px;border-radius:999px;border:none;cursor:pointer;transition:all .12s;background:${_filterByGrade ? 'var(--bg-1)' : 'none'};color:${_filterByGrade ? 'var(--t0)' : 'var(--t2)'};" title="Show only sentences for the assigned grade">By grade</button>
-      <button onclick="setGradeFilter(false)" style="font-family:var(--font);font-size:10px;padding:2px 9px;border-radius:999px;border:none;cursor:pointer;transition:all .12s;background:${!_filterByGrade ? 'var(--bg-1)' : 'none'};color:${!_filterByGrade ? 'var(--t0)' : 'var(--t2)'};" title="Show all sentences for all grades">All grades</button>
+      <button data-on-click="setGradeFilter(true)" style="font-family:var(--font);font-size:10px;padding:2px 9px;border-radius:999px;border:none;cursor:pointer;transition:all .12s;background:${_filterByGrade ? 'var(--bg-1)' : 'none'};color:${_filterByGrade ? 'var(--t0)' : 'var(--t2)'};" title="Show only sentences for the assigned grade">By grade</button>
+      <button data-on-click="setGradeFilter(false)" style="font-family:var(--font);font-size:10px;padding:2px 9px;border-radius:999px;border:none;cursor:pointer;transition:all .12s;background:${!_filterByGrade ? 'var(--bg-1)' : 'none'};color:${!_filterByGrade ? 'var(--t0)' : 'var(--t2)'};" title="Show all sentences for all grades">All grades</button>
     </div>
-    <button onclick="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;cursor:pointer;flex-shrink:0;">Edit grades ✎</button>`;
+    <button data-on-click="openGradeEntry()" style="font-family:var(--font);font-size:10px;color:var(--t2);background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);padding:2px 8px;cursor:pointer;flex-shrink:0;">Edit grades ✎</button>`;
   grid.appendChild(header);
   if (!yr) {
     const yh = document.createElement('div'); yh.className = 'yr-fallback'; yh.id = 'noYearHint';
@@ -13245,13 +13335,13 @@ function renderSubjOpts(grid) {
   const wrap = document.createElement('div');
   wrap.className = 'custom-wrap';
   wrap.innerHTML = `
-    <div class="custom-label"><span>Write your own sentence</span><button type="button" class="custom-close" onclick="toggleComposer()" aria-label="Close">✕</button></div>
+    <div class="custom-label"><span>Write your own sentence</span><button type="button" class="custom-close" data-on-click="toggleComposer()" aria-label="Close">✕</button></div>
     <textarea class="custom-textarea" id="customInput" placeholder="Type a sentence. Use the buttons for a name or pronoun."></textarea>
     ${placeholderRowHtml()}
     ${groupRowHtml()}
     <div class="custom-row">
-      <button class="custom-add-btn" onclick="addSubjCustomSentence()">+ Add to comment</button>
-      <button class="custom-add-btn" onclick="addSubjCustomSentence(true)" title="Add to this comment and keep it in your bank for every student">+ Add &amp; save to my bank</button>
+      <button class="custom-add-btn" data-on-click="addSubjCustomSentence()">+ Add to comment</button>
+      <button class="custom-add-btn" data-on-click="addSubjCustomSentence(true)" title="Add to this comment and keep it in your bank for every student">+ Add &amp; save to my bank</button>
     </div>`;
   if (_composerOpen) grid.appendChild(wrap); else addWriteCard(grid);
 
@@ -13272,7 +13362,7 @@ function renderSubjOpts(grid) {
   if (!hasGrades) {
     const hint = document.createElement('div');
     hint.style.cssText = 'font-size:11px;color:var(--t2);padding:6px 12px;font-style:italic;';
-    hint.innerHTML = 'No grade set — showing all. <button onclick="openGradeEntry()" style="font-family:var(--font);font-size:11px;color:var(--blue);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0">Set grades</button>';
+    hint.innerHTML = 'No grade set — showing all. <button data-on-click="openGradeEntry()" style="font-family:var(--font);font-size:11px;color:var(--blue);background:none;border:none;cursor:pointer;text-decoration:underline;padding:0">Set grades</button>';
     grid.appendChild(hint);
   }
 
@@ -14761,7 +14851,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.52';
+const APP_VERSION = 'v3.22.53';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -15282,13 +15372,13 @@ function renderJargonRow(pub) {
     if (others.length) {
       const names = [...new Set(others.map(o => stuLabel(students[o.i], o.i)))];
       h += `<div class="jg-box jg-all"><div>You changed <b>${escHtml(_jgPending.word)}</b> to <b>${escHtml(_jgPending.to)}</b>. It is also in <b>${others.length}</b> other comment${others.length === 1 ? '' : 's'} (${escHtml(names.slice(0, 6).join(', '))}${names.length > 6 ? ' and ' + (names.length - 6) + ' more' : ''}).</div>` +
-        `<div class="jg-acts"><button class="modal-btn primary" onclick="applyJargonEverywhere()">Change it in all ${others.length}</button><button class="modal-btn" onclick="_jgPending = null; renderReviewInfo()">Leave them</button></div></div>`;
+        `<div class="jg-acts"><button class="modal-btn primary" data-on-click="applyJargonEverywhere()">Change it in all ${others.length}</button><button class="modal-btn" data-on-click="jgLeaveThem()">Leave them</button></div></div>`;
     } else _jgPending = null;
   }
-  const ignoredLine = hereCount ? `<div class="jg-muted">${hereCount} word${hereCount === 1 ? '' : 's'} left as ${hereCount === 1 ? 'it is' : 'they are'} in this comment. <button type="button" class="jg-link" onclick="jgShowHere()">List ${hereCount === 1 ? 'it' : 'them'} again</button></div>` : '';
+  const ignoredLine = hereCount ? `<div class="jg-muted">${hereCount} word${hereCount === 1 ? '' : 's'} left as ${hereCount === 1 ? 'it is' : 'they are'} in this comment. <button type="button" class="jg-link" data-on-click="jgShowHere()">List ${hereCount === 1 ? 'it' : 'them'} again</button></div>` : '';
   if (!hits.length) return h + ignoredLine;
   h += `<div class="jg-box"><div class="jg-head">Words parents may not know</div>` + hits.map((x, k) =>
-    `<div class="jg-row"><span class="jg-word jg-find" role="button" tabindex="0" title="Show this word in the comment" onclick="jgFind(${k})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jgFind(${k})}" onmouseenter="jgPulse(${k},true)" onmouseleave="jgPulse(${k},false)">${escHtml(x.word)}</span><span class="jg-arrow">→</span><input type="text" id="jgTo${k}" class="fb-input jg-in" value="${escHtml(_jgCase(x.word, x.j.plain))}" aria-label="Plainer wording for ${escHtml(x.word)}"><span class="jg-btns"><button class="modal-btn" onclick="applyJargonHere(${k})">Change</button><button class="modal-btn" onclick="jgIgnoreHere(${k})" title="Leave this word as it is in this comment">Ignore</button><button class="modal-btn" onclick="jgIgnoreAlways(${k})" title="Never list this word again, in any comment">Always ignore</button></span></div>`).join('') +
+    `<div class="jg-row"><span class="jg-word jg-find" role="button" tabindex="0" title="Show this word in the comment" data-on-click="jgFind(${k})" data-on-keydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jgFind(${k})}" data-on-mouseenter="jgPulse(${k},true)" data-on-mouseleave="jgPulse(${k},false)">${escHtml(x.word)}</span><span class="jg-arrow">→</span><input type="text" id="jgTo${k}" class="fb-input jg-in" value="${escHtml(_jgCase(x.word, x.j.plain))}" aria-label="Plainer wording for ${escHtml(x.word)}"><span class="jg-btns"><button class="modal-btn" data-on-click="applyJargonHere(${k})">Change</button><button class="modal-btn" data-on-click="jgIgnoreHere(${k})" title="Leave this word as it is in this comment">Ignore</button><button class="modal-btn" data-on-click="jgIgnoreAlways(${k})" title="Never list this word again, in any comment">Always ignore</button></span></div>`).join('') +
     `<div class="sw-help">Each word is highlighted in pink in the comment below. Click a word here to find it. Edit the plainer wording if it doesn't fit the sentence, then press Change. Check the sentence still reads well afterwards. Ignore leaves the word in this comment. Always ignore stops it being listed in any comment.</div>${ignoredLine}</div>`;
   _jgHits = hits;
   return h;
@@ -15331,7 +15421,7 @@ function renderJgIgnoreSettings() {
   const box = document.getElementById('jgIgnoreSettings'); if (!box) return;
   const l = jgAlwaysList();
   box.innerHTML = l.length
-    ? '<div class="style-list">' + l.map((t, i) => `<div class="style-item"><span class="style-pair">${escHtml(t)}</span><button class="style-x" title="List this word again" onclick="jgUnignore(${i})">✕</button></div>`).join('') + '</div>'
+    ? '<div class="style-list">' + l.map((t, i) => `<div class="style-item"><span class="style-pair">${escHtml(t)}</span><button class="style-x" title="List this word again" data-on-click="jgUnignore(${i})">✕</button></div>`).join('') + '</div>'
     : '<div class="style-empty">Words you choose “Always ignore” in the Review list of words parents may not know are shown here. Press ✕ to list a word again.</div>';
 }
 function applyJargonHere(k) {
@@ -15428,13 +15518,13 @@ function openHistory(i) {
     const btns = HS.map(s => {
       const none = !h.texts[s], dis = none || same(s);
       const label = escHtml(none ? `No ${L[s]} then` : same(s) ? `${L[s]} same as now` : `Restore ${L[s]} only`);
-      return `<button class="modal-btn" ${dis ? 'disabled' : ''} style="border-color:var(--subj-${s});${dis ? 'opacity:.55' : 'color:var(--subj-' + s + '-ink);font-weight:600'}" onclick="restoreHistorySubject(${i}, ${h.at}, '${s}')">${label}</button>`;
+      return `<button class="modal-btn" ${dis ? 'disabled' : ''} style="border-color:var(--subj-${s});${dis ? 'opacity:.55' : 'color:var(--subj-' + s + '-ink);font-weight:600'}" data-on-click="restoreHistorySubject(${i}, ${h.at}, '${s}')">${label}</button>`;
     }).join('');
     return `<div class="hi-item"><div class="hi-top"><span class="hi-when">${escHtml(_histWhen(h.at))}</span><span class="hi-why">${escHtml(h.why || '')}</span><span class="hi-wc">${wc} words</span></div>` +
       `<details><summary style="cursor:pointer;font-size:13px;color:var(--accent);font-weight:600">Show this version</summary><div style="display:flex;flex-direction:column;gap:6px;margin-top:8px">${body}</div></details>` +
-      `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${btns}<button class="modal-btn" onclick="restoreHistory(${i}, ${h.at})">${HS.length > 3 ? 'Restore all' : 'Restore all three'}</button></div></div>`;
+      `<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${btns}<button class="modal-btn" data-on-click="restoreHistory(${i}, ${h.at})">${HS.length > 3 ? 'Restore all' : 'Restore all three'}</button></div></div>`;
   }).join('');
-  ov.innerHTML = `<div class="modal-box hi-box" role="dialog" aria-modal="true" aria-labelledby="hiTitle"><div class="gr-bar"><div class="modal-title grow" id="hiTitle">History · ${escHtml(stuLabel(stu, i))} · Semester ${currentSemester}</div><button class="modal-btn" onclick="closeHistory()" aria-label="Close">✕</button></div>` +
+  ov.innerHTML = `<div class="modal-box hi-box" role="dialog" aria-modal="true" aria-labelledby="hiTitle"><div class="gr-bar"><div class="modal-title grow" id="hiTitle">History · ${escHtml(stuLabel(stu, i))} · Semester ${currentSemester}</div><button class="modal-btn" data-on-click="closeHistory()" aria-label="Close">✕</button></div>` +
     `<div class="gr-note">Earlier versions of this student's comments, newest first. You can restore just the General, English or Maths comment, or all three, as they were then. What you have now is kept here first, so you can switch back. History is kept in this browser only.</div>` +
     (items || '<div class="gr-note">No earlier versions yet. They are kept as you work, every few minutes, and before you clear or reset a comment.</div>') + '</div>';
   document.body.appendChild(ov);
@@ -15498,7 +15588,7 @@ async function sendSuggestion() {
     else throw new Error('HTTP ' + res.status);
   } catch (e) {
     st.className = 'fb-status err';
-    st.innerHTML = 'It could not be sent right now. Your text is still here, so try again later, or <button type="button" class="style-clear" onclick="copySuggestion()">copy it</button> to send another way.';
+    st.innerHTML = 'It could not be sent right now. Your text is still here, so try again later, or <button type="button" class="style-clear" data-on-click="copySuggestion()">copy it</button> to send another way.';
   }
   btn.disabled = false;
 }
@@ -15544,7 +15634,7 @@ async function adminShowSuggestions(stay) {
         <div class="adm-btns"><label class="fb-lbl" style="margin:0">Status</label><select data-fb-status class="fb-input" style="max-width:150px">${Object.keys(FB_STATUS_LABEL).map(k => `<option value="${k}"${(x.status || 'new') === k ? ' selected' : ''}>${FB_STATUS_LABEL[k]}</option>`).join('')}</select></div>
         <textarea data-fb-reply class="notes-text" rows="2" maxlength="1000" placeholder="Reply (they see this in Settings \u203a Suggest a feature)">${escHtml(x.reply || '')}</textarea>
         <div class="adm-btns"><button type="button" class="settings-action-btn green" data-fb-save>Save reply</button><span data-fb-msg class="fb-status" role="status"></span>${x.repliedAt ? `<span class="sw-help" style="display:inline">updated ${escHtml(new Date(x.repliedAt).toLocaleDateString('en-AU'))}</span>` : ''}</div></div>
-      <div><button class="style-clear" onclick="adminDeleteSuggestion('${encodeURIComponent(x.id)}')">Delete</button></div></div>`).join('');
+      <div><button class="style-clear" data-on-click="adminDeleteSuggestion('${encodeURIComponent(x.id)}')">Delete</button></div></div>`).join('');
     // v3.22.0: replies. While one is being written, the 2-minute refresh leaves the list alone.
     wrap.querySelectorAll('.fb-replybox').forEach(box => {
       box.addEventListener('input', () => { wrap.dataset.busy = '1'; });
@@ -15748,7 +15838,7 @@ function reviewNameFlags(pub) {
   const text = Array.from(pub.querySelectorAll('span[data-si]')).map(x => x.textContent).join(' ');
   _rvName = nameChecks(cur(), currentSubject, text);
   return _rvName.map((x, i) => `<div class="rv-flag rv-name">⚠ ${escHtml(x.note)}<div class="rv-name-sent">“${escHtml(x.sentence)}”</div>` +
-    (x.fixed && !x.partial ? `<div class="rv-name-fix">Change to: ${escHtml(x.fixed)} <button type="button" class="btn-sec" onclick="reviewNameFix(${i})">Fix</button></div>` : '') + '</div>').join('');
+    (x.fixed && !x.partial ? `<div class="rv-name-fix">Change to: ${escHtml(x.fixed)} <button type="button" class="btn-sec" data-on-click="reviewNameFix(${i})">Fix</button></div>` : '') + '</div>').join('');
 }
 function reviewNameFix(i) {
   const x = _rvName[i]; if (!x || !x.fixed) return;
@@ -15796,7 +15886,7 @@ function openStartFrom() {
     const t = commentText(s, subj), st = subjState(s, subj);
     return `<div class="sf-row"><div class="sf-top"><b>${escHtml(stuLabel(s, i))}</b><span class="pill ${st}">${st === 'done' ? 'Done' : 'Draft'}</span><span class="sf-wc">${countWords(t)} words</span><button type="button" class="modal-btn primary" data-sf="${i}">Use this</button></div><div class="sf-prev">${escHtml(t.slice(0, 180))}${t.length > 180 ? '…' : ''}</div></div>`;
   }).join('');
-  ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="sfTitle"><div class="gr-bar"><div class="modal-title grow" id="sfTitle">Start from another student · ${escHtml(L)}</div><button class="modal-btn" type="button" onclick="closeStartFrom()" aria-label="Close">✕</button></div>` +
+  ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="sfTitle"><div class="gr-bar"><div class="modal-title grow" id="sfTitle">Start from another student · ${escHtml(L)}</div><button class="modal-btn" type="button" data-on-click="closeStartFrom()" aria-label="Close">✕</button></div>` +
     `<div class="gr-note">Copies the comment to ${escHtml(stuLabel(cur(), currentIdx))}, with the name and pronouns changed. Change it to suit, then mark it done.</div>` +
     (rows || `<div class="gr-note">No other student has a ${escHtml(L)} comment yet.</div>`) + '</div>';
   document.body.appendChild(ov);
@@ -15921,7 +16011,7 @@ function previewSentenceImport(text) {
   ov.innerHTML = `<div class="modal-box sf-box" role="dialog" aria-modal="true" aria-labelledby="siTitle"><div class="modal-title" id="siTitle">Import sentences</div>
     <div class="gr-note">This file has ${plan.add + plan.fdAdd} sentence${plan.add + plan.fdAdd === 1 ? '' : 's'} you don’t have yet${plan.dup ? ` (${plan.dup} you already have will be skipped)` : ''}. Nothing you have now is changed.</div>
     <ul class="si-list">${lines}</ul>
-    <div class="modal-actions"><button class="modal-btn" type="button" onclick="closeStartFrom()">Cancel</button><button class="modal-btn primary" type="button" id="siGo">Add ${plan.add + plan.fdAdd}</button></div></div>`;
+    <div class="modal-actions"><button class="modal-btn" type="button" data-on-click="closeStartFrom()">Cancel</button><button class="modal-btn primary" type="button" id="siGo">Add ${plan.add + plan.fdAdd}</button></div></div>`;
   document.body.appendChild(ov);
   document.getElementById('siGo').onclick = () => { const n = applySentenceImport(plan); closeStartFrom(); showToast('Added ' + n + ' sentence' + (n === 1 ? '' : 's') + ' to your bank.'); };
 }
@@ -16237,56 +16327,56 @@ function renderLaunchPreview() {
   if (live && _lpView === 'reset') {
     h += `<div class="lp-form">
         <div class="lp-msg">Choose a new password for your account.</div>
-        <input id="lpNewPass" class="lp-input" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)" aria-label="New password" onkeydown="if(event.key==='Enter')acctReset()">
+        <input id="lpNewPass" class="lp-input" type="password" autocomplete="new-password" placeholder="New password (at least 8 characters)" aria-label="New password" data-on-keydown="if(event.key==='Enter')acctReset()">
         ${msg}
-        <div class="lp-row"><button type="button" class="lp-btn primary" onclick="acctReset()">Set new password</button></div>
+        <div class="lp-row"><button type="button" class="lp-btn primary" data-on-click="acctReset()">Set new password</button></div>
       </div>`;
   } else if (acct && acct.verified) {
     h += `<div class="lp-card">
         <div class="lp-card-top"><span class="lp-email">${escHtml(acct.email)}</span><span class="lp-plan ${st.state === 'paid' ? 'paid' : st.state === 'ended' ? 'ended' : ''}">${escHtml(st.label)}</span></div>
         ${st.state === 'trial' ? `<div class="lp-msg">Full access until ${escHtml(_lpDate(st.until))}. Your class stays saved when it ends.</div>` : ''}
         ${st.state === 'ended' ? `<div class="lp-msg">Your class is saved. Choose a pass or enter a code to keep writing.</div>` : ''}
-        <div class="lp-row">${st.plan && st.plan !== 'lifetime' && st.plan !== 'free' && (!live || acctPrices()) ? `<button type="button" class="lp-btn primary" onclick="lpOpenPlans()">${st.state === 'paid' ? 'Extend' : 'Choose a pass'}</button>` : ''}<button type="button" class="lp-btn" onclick="lpSignOut()">Sign out</button></div>
+        <div class="lp-row">${st.plan && st.plan !== 'lifetime' && st.plan !== 'free' && (!live || acctPrices()) ? `<button type="button" class="lp-btn primary" data-on-click="lpOpenPlans()">${st.state === 'paid' ? 'Extend' : 'Choose a pass'}</button>` : ''}<button type="button" class="lp-btn" data-on-click="lpSignOut()">Sign out</button></div>
       </div>
       <div class="lp-form">
         <label class="lp-lbl" for="lpCode">Have a code?</label>
-        <div class="lp-row"><input id="lpCode" class="lp-input" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. RR7KQ2MX" onkeydown="if(event.key==='Enter')lpApplyCode()"><button type="button" class="lp-btn" style="flex:0 0 auto" onclick="lpApplyCode()">Apply</button></div>
+        <div class="lp-row"><input id="lpCode" class="lp-input" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. RR7KQ2MX" data-on-keydown="if(event.key==='Enter')lpApplyCode()"><button type="button" class="lp-btn" style="flex:0 0 auto" data-on-click="lpApplyCode()">Apply</button></div>
         ${msg}
       </div>
       ${live ? `<div class="lp-form lp-data">
         <div class="lp-lbl">Your data</div>
-        <div class="lp-row"><button type="button" class="lp-btn" onclick="acctExport()">Download everything</button><button type="button" class="lp-btn" onclick="_lpDeleting=!_lpDeleting;renderLaunchPreview()">Delete my account…</button></div>
+        <div class="lp-row"><button type="button" class="lp-btn" data-on-click="acctExport()">Download everything</button><button type="button" class="lp-btn" data-on-click="lpToggleDeleting()">Delete my account…</button></div>
         ${_lpDeleting ? `<div class="lp-danger"><p class="lp-msg">This deletes your account and every class saved to it, for good. Download everything first if you might need it. To confirm, type your email address.</p>
           <input id="lpDelEmail" class="lp-input" type="email" autocomplete="off" aria-label="Your email address, to confirm" placeholder="Your email address">
-          <div class="lp-row"><button type="button" class="lp-btn danger" onclick="acctDeleteAccount()">Delete my account</button><button type="button" class="lp-link" onclick="_lpDeleting=false;renderLaunchPreview()">Cancel</button></div></div>` : ''}
-      </div>` : `<div class="lp-tools"><button type="button" class="lp-link" onclick="lpEndTrialNow()">Preview: end the trial now</button><button type="button" class="lp-link" onclick="lpReset()">Preview: start again</button></div>`}`;
+          <div class="lp-row"><button type="button" class="lp-btn danger" data-on-click="acctDeleteAccount()">Delete my account</button><button type="button" class="lp-link" data-on-click="lpCancelDeleting()">Cancel</button></div></div>` : ''}
+      </div>` : `<div class="lp-tools"><button type="button" class="lp-link" data-on-click="lpEndTrialNow()">Preview: end the trial now</button><button type="button" class="lp-link" data-on-click="lpReset()">Preview: start again</button></div>`}`;
   } else if (_lpView === 'verify' && _lpPending) {
     h += `<div class="lp-form">
         <div class="lp-msg">We’ve sent a 6-digit code to <strong>${escHtml(_lpPending.email)}</strong>. Type it in to finish making your account.</div>
         ${live ? '<div class="lp-msg">It can take a minute to arrive. Check your junk mail too.</div>' : '<div class="lp-banner" style="margin:0">Email isn’t set up yet, so in this preview the code is <strong>123456</strong>.</div>'}
-        <input id="lpVerify" class="lp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" onkeydown="if(event.key==='Enter')lpVerify()">
+        <input id="lpVerify" class="lp-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" aria-label="6-digit code" data-on-keydown="if(event.key==='Enter')lpVerify()">
         ${msg}
-        <div class="lp-row"><button type="button" class="lp-btn primary" onclick="lpVerify()">${live && _lpPending.legacy ? 'Verify and move my account' : live && !acctPrices() ? 'Verify and finish' : 'Verify and start my trial'}</button></div>
-        <button type="button" class="lp-link" onclick="${live ? 'acctResend()' : "_lpSay('Email isn\\u2019t set up yet, so no new code was sent. Use 123456.')"}">Send the code again</button>
-        <button type="button" class="lp-link" onclick="_lpView='signin';_lpPending=null;_lpSay('')">Use a different email</button>
+        <div class="lp-row"><button type="button" class="lp-btn primary" data-on-click="lpVerify()">${live && _lpPending.legacy ? 'Verify and move my account' : live && !acctPrices() ? 'Verify and finish' : 'Verify and start my trial'}</button></div>
+        <button type="button" class="lp-link" data-on-click="lpResendCode()">Send the code again</button>
+        <button type="button" class="lp-link" data-on-click="lpGoView('signin', true)">Use a different email</button>
       </div>`;
   } else if (_lpView === 'forgot') {
     h += `<div class="lp-form">
         <div class="lp-msg">Enter your email and we’ll send a link to set a new password.</div>
         <input id="lpForgotEmail" class="lp-input" type="email" autocomplete="email" placeholder="Email" aria-label="Email">
         ${msg}
-        <div class="lp-row"><button type="button" class="lp-btn primary" onclick="${live ? 'acctForgot()' : "_lpSay('Password reset emails are coming soon. Email isn\\u2019t set up yet.')"}">Send reset link</button></div>
-        <button type="button" class="lp-link" onclick="_lpView='signin';_lpSay('')">Back to sign in</button>
+        <div class="lp-row"><button type="button" class="lp-btn primary" data-on-click="lpSendReset()">Send reset link</button></div>
+        <button type="button" class="lp-link" data-on-click="lpGoView('signin')">Back to sign in</button>
       </div>`;
   } else {
     h += `<div class="lp-form">
-        ${live ? (_acctCfg.google ? '<div id="lpGoogle" class="lp-google" hidden></div>' + (acctEmailOn() ? '<div id="lpGoogleOr" class="lp-or" hidden>or</div>' : '') : '') : `<button type="button" class="lp-btn google" onclick="_lpSay('Sign in with Google is coming soon.')">${_LP_G}<span>Continue with Google</span></button>
+        ${live ? (_acctCfg.google ? '<div id="lpGoogle" class="lp-google" hidden></div>' + (acctEmailOn() ? '<div id="lpGoogleOr" class="lp-or" hidden>or</div>' : '') : '') : `<button type="button" class="lp-btn google" data-on-click="_lpSay('Sign in with Google is coming soon.')">${_LP_G}<span>Continue with Google</span></button>
         <div class="lp-or">or</div>`}
         ${!live || acctEmailOn() ? `<input id="lpEmail" class="lp-input" type="email" autocomplete="email" placeholder="Email" aria-label="Email" value="${escHtml((acct && acct.email) || '')}">
-        <input id="lpPass" class="lp-input" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" aria-label="Password" onkeydown="if(event.key==='Enter')lpSignIn()">
+        <input id="lpPass" class="lp-input" type="password" autocomplete="current-password" placeholder="Password (at least 8 characters)" aria-label="Password" data-on-keydown="if(event.key==='Enter')lpSignIn()">
         ${msg}
-        <div class="lp-row"><button type="button" class="lp-btn primary" onclick="lpSignIn()">Sign in</button><button type="button" class="lp-btn" onclick="lpCreate()">${live && _legacyToken() ? 'Add email and password' : 'Create account'}</button></div>
-        <button type="button" class="lp-link" onclick="_lpView='forgot';_lpSay('')">Forgot password?</button>` : `${msg}${_acctCfg.google ? '' : '<div class="lp-msg">Sign-in opens soon. Until then, cloud sync with a username and PIN works as before.</div>'}`}
+        <div class="lp-row"><button type="button" class="lp-btn primary" data-on-click="lpSignIn()">Sign in</button><button type="button" class="lp-btn" data-on-click="lpCreate()">${live && _legacyToken() ? 'Add email and password' : 'Create account'}</button></div>
+        <button type="button" class="lp-link" data-on-click="lpGoView('forgot')">Forgot password?</button>` : `${msg}${_acctCfg.google ? '' : '<div class="lp-msg">Sign-in opens soon. Until then, cloud sync with a username and PIN works as before.</div>'}`}
         ${live && _legacyToken() ? (acctEmailOn() ? '<div class="lp-msg">Already made an email account? Sign in with it, and your username and PIN account moves into it.</div>' : '')
           : !live || acctPrices() ? `<div class="lp-msg">New accounts get a ${LP_TRIAL_DAYS}-day free trial with full access. No card needed.</div>`
           : '<div class="lp-msg">Complete Comments is free while we launch. Sign up now and it stays free for you, for life. No card needed.</div>'}
@@ -16350,17 +16440,17 @@ function _lpPassCards() {
   return `<div class="lp-passes">
       <div class="lp-pass"><span class="lp-pass-name">Semester pass</span><span class="lp-price">A$${LP_PRICES.semester}</span>
         <span class="lp-pass-note">${semEnd ? 'Full access until ' + escHtml(_lpDate(semEnd)) + ', the end of this report season.' : 'Full access to the end of this report season.'}</span>
-        <button type="button" class="lp-btn" onclick="lpBuy('semester')">Choose semester</button></div>
+        <button type="button" class="lp-btn" data-on-click="lpBuy('semester')">Choose semester</button></div>
       <div class="lp-pass best"><span class="lp-pass-name">Year pass</span><span class="lp-price">A$${LP_PRICES.year}<small> / year</small></span>
         <span class="lp-pass-note">Full access for 12 months: both report seasons. Saves A$${LP_PRICES.semester * 2 - LP_PRICES.year}.</span>
-        <button type="button" class="lp-btn primary" onclick="lpBuy('year')">Choose year</button></div>
+        <button type="button" class="lp-btn primary" data-on-click="lpBuy('year')">Choose year</button></div>
     </div>
     <div class="lp-msg" id="lpBuyMsg" role="status"></div>
     <p style="font-size:13px">Prices in Australian dollars${!acctLive() || (_acctCfg && _acctCfg.gst) ? ', GST included' : ''}. ${acctLive() && _acctCfg.payments ? 'You pay on Stripe’s secure page, and Stripe emails your receipt. ' : ''}AI extras are included, with a fair-use limit. Buying for a whole school? <a href="index.html#schools" target="_blank" rel="noopener">Send us an enquiry</a>. <a href="terms.html" target="_blank" rel="noopener">Terms of sale and refunds</a>.</p>`;
 }
 function lpOpenPlans() {
   const b = document.getElementById('lpPlansBox'); if (!b) return;
-  b.innerHTML = `<button type="button" class="lp-close" aria-label="Close" onclick="lpClose('lpPlans')">✕</button>
+  b.innerHTML = `<button type="button" class="lp-close" aria-label="Close" data-on-click="lpClose('lpPlans')">✕</button>
     <h2 id="lpPlansTitle">Choose a pass</h2>
     <p>Everything in Complete Comments, for every student in your class. Pay once: nothing renews on its own.</p>
     ${_lpPassCards()}`;
@@ -16408,10 +16498,10 @@ function _lpShowEnded(wasTrial, preview) {
     ${_lpPassCards()}
     <div class="lp-form" style="padding:0">
       <label class="lp-lbl" for="lpCode2">Have a code?</label>
-      <div class="lp-row"><input id="lpCode2" class="lp-input" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. RR7KQ2MX" onkeydown="if(event.key==='Enter')lpApplyCode2()"><button type="button" class="lp-btn" style="flex:0 0 auto" onclick="lpApplyCode2()">Apply</button></div>
+      <div class="lp-row"><input id="lpCode2" class="lp-input" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="e.g. RR7KQ2MX" data-on-keydown="if(event.key==='Enter')lpApplyCode2()"><button type="button" class="lp-btn" style="flex:0 0 auto" data-on-click="lpApplyCode2()">Apply</button></div>
       <div class="lp-msg" id="lpCode2Msg" role="status"></div>
     </div>
-    <div class="lp-row" style="justify-content:space-between"><button type="button" class="lp-link" onclick="lpClose('lpEnded');lpSignOut()">Sign out</button><button type="button" class="lp-link" onclick="lpClose('lpEnded')">${preview ? 'Close preview' : 'Close'}</button></div>`;
+    <div class="lp-row" style="justify-content:space-between"><button type="button" class="lp-link" data-on-click="lpClose('lpEnded');lpSignOut()">Sign out</button><button type="button" class="lp-link" data-on-click="lpClose('lpEnded')">${preview ? 'Close preview' : 'Close'}</button></div>`;
   lpShow('lpEnded');
 }
 function lpApplyCode2() {
@@ -16484,15 +16574,15 @@ async function lpRenderCodes(msg, kind) {
   w.innerHTML = `${live ? '' : _LP_ADMIN_NOTE}
     <div style="font-size:15px;font-weight:700">New code</div>
     <div class="lp-grid">
-      <label class="lp-lbl">Code<div class="lp-row" style="flex-wrap:nowrap"><input id="lpcCode" class="lp-input lp-code" value="${lpNewCode()}" autocomplete="off" spellcheck="false"><button type="button" class="settings-action-btn" style="flex:0 0 auto" onclick="document.getElementById('lpcCode').value=lpNewCode()" aria-label="Make a new random code">New</button></div></label>
-      <label class="lp-lbl">Gives<select id="lpcType" class="lp-input" onchange="document.getElementById('lpcDaysWrap').hidden=this.value!=='trial'">
+      <label class="lp-lbl">Code<div class="lp-row" style="flex-wrap:nowrap"><input id="lpcCode" class="lp-input lp-code" value="${lpNewCode()}" autocomplete="off" spellcheck="false"><button type="button" class="settings-action-btn" style="flex:0 0 auto" data-on-click="lpFillNewCode()" aria-label="Make a new random code">New</button></div></label>
+      <label class="lp-lbl">Gives<select id="lpcType" class="lp-input" data-on-change="lpcKindChanged(this.value)">
         <option value="lifetime">Lifetime access</option><option value="trial">Trial (number of days)</option><option value="semester">Semester pass</option><option value="year">Year pass</option></select></label>
       <label class="lp-lbl" id="lpcDaysWrap" hidden>Days<input id="lpcDays" class="lp-input" type="number" min="1" max="365" value="30"></label>
       <label class="lp-lbl">How many people can use it<input id="lpcUses" class="lp-input" type="number" min="1" max="10000" value="1"></label>
       <label class="lp-lbl">Stops working after (optional)<input id="lpcExpires" class="lp-input" type="date"></label>
       <label class="lp-lbl">Note, only you see it<input id="lpcNote" class="lp-input" maxlength="80" placeholder="e.g. Ambarvale staff"></label>
     </div>
-    <div class="lp-row" style="align-items:center"><button type="button" class="lp-btn primary" style="flex:0 0 auto" onclick="lpCreateCode()">Make code</button>
+    <div class="lp-row" style="align-items:center"><button type="button" class="lp-btn primary" style="flex:0 0 auto" data-on-click="lpCreateCode()">Make code</button>
       <span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
     <div style="font-size:15px;font-weight:700;margin-top:6px">Codes (${s.codes.length})</div>
     ${s.codes.length ? `<div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>Code</th><th>Gives</th><th>Used</th><th>Stops</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>` : '<div class="lp-msg">No codes yet.</div>'}`;
@@ -16533,10 +16623,10 @@ async function lpRenderTerms(msg, kind) {
     <div style="overflow-x:auto"><table class="lp-table"><thead><tr><th>Year</th><th>Term 2 ends</th><th>Term 4 ends</th></tr></thead><tbody>
     ${years.map(y => `<tr><td style="font-weight:700">${y}</td><td><input class="lp-input" type="date" data-lpterm="${y}:t2" value="${escHtml((t[y] && t[y].t2) || '')}" aria-label="${y} Term 2 last day"></td><td><input class="lp-input" type="date" data-lpterm="${y}:t4" value="${escHtml((t[y] && t[y].t4) || '')}" aria-label="${y} Term 4 last day"></td></tr>`).join('')}
     </tbody></table></div>
-    <div class="lp-row" style="align-items:center"><button type="button" class="lp-btn primary" style="flex:0 0 auto" onclick="lpSaveTerms()">Save term dates</button><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
+    <div class="lp-row" style="align-items:center"><button type="button" class="lp-btn primary" style="flex:0 0 auto" data-on-click="lpSaveTerms()">Save term dates</button><span class="lp-msg ${kind || ''}" role="status">${escHtml(msg || '')}</span></div>
     <div style="font-size:15px;font-weight:700;margin-top:6px">Launch preview</div>
     <div class="lp-row" style="align-items:center"><span class="lp-msg" style="flex:1 1 240px">Show the launch sign-in, trial and passes in Settings › Account &amp; sync, on this computer only.</span>
-      <button type="button" class="lp-btn" style="flex:0 0 auto" onclick="lpSetOn(!lpOn());lpRenderTerms()">${lpOn() ? 'Turn preview off' : 'Turn preview on'}</button></div>`;
+      <button type="button" class="lp-btn" style="flex:0 0 auto" data-on-click="lpToggleOn()">${lpOn() ? 'Turn preview off' : 'Turn preview on'}</button></div>`;
 }
 async function lpSaveTerms() {
   const s = lpStore(), t = {};
@@ -16930,8 +17020,8 @@ function openRecentChanges(all) {
       `<div class="rc-row"><span class="rc-lbl">${escHtml(w.label)}</span>…<span class="rc-old">${escHtml(w.from)}</span> → <span class="rc-new">${escHtml(w.to)}</span>…</div>`).join('') + '</div></div>';
     h += '<div class="rc-apply" id="rcApply"></div>';
   }
-  h += '<div class="modal-actions">' + (all ? '' : '<button class="modal-btn" onclick="closeRecentChanges(false)" title="Show this again next time the page opens">Remind me next time</button>') +
-       '<button class="modal-btn primary" onclick="closeRecentChanges(true)">Got it</button></div></div>';
+  h += '<div class="modal-actions">' + (all ? '' : '<button class="modal-btn" data-on-click="closeRecentChanges(false)" title="Show this again next time the page opens">Remind me next time</button>') +
+       '<button class="modal-btn primary" data-on-click="closeRecentChanges(true)">Got it</button></div></div>';
   ov.innerHTML = h;
   document.body.appendChild(ov);
   _paintRcApply(wordAll);
@@ -18174,7 +18264,7 @@ function highlightDuplicateWords() {
         const tip = count > 1 && stemToWords[s].size > 1
           ? `Base word used ${count} times (${forms})`
           : `Used ${count} times`;
-        return `<mark class="dup-word" data-word="${match}" data-stem="${s}" onclick="openSynDropdown(event,this)">${match}</mark>`;
+        return `<mark class="dup-word" data-word="${match}" data-stem="${s}" data-on-click="openSynDropdown(event,this)">${match}</mark>`;
       }
       return match;
     });
@@ -18230,8 +18320,8 @@ function showEditPanel() {
       <div class="paste-warn" id="synPasteWarn" role="alert" hidden></div>
       <textarea class="syn-rewrite-text" id="synEditArea" style="min-height:80px">${escHtml(sentence)}</textarea>
       <div class="syn-rewrite-actions">
-        <button class="syn-rewrite-btn" onclick="closeSynDropdown()">Cancel</button>
-        <button class="syn-rewrite-btn apply" onclick="applyEditSentence()">Apply</button>
+        <button class="syn-rewrite-btn" data-on-click="closeSynDropdown()">Cancel</button>
+        <button class="syn-rewrite-btn apply" data-on-click="applyEditSentence()">Apply</button>
       </div>
     </div>`;
   // Focus and place cursor at end
@@ -18294,8 +18384,8 @@ function showOmitPanel() {
         <span style="font-size:11px;color:var(--t2)">The word will be deleted. The sentence may need minor adjustment after.</span>
       </div>
       <div class="syn-rewrite-actions">
-        <button class="syn-rewrite-btn" onclick="closeSynDropdown()">Cancel</button>
-        <button class="syn-rewrite-btn apply" style="background:var(--red-bg);border-color:var(--red-bd);color:var(--red)" onclick="omitDupWord()">Remove word</button>
+        <button class="syn-rewrite-btn" data-on-click="closeSynDropdown()">Cancel</button>
+        <button class="syn-rewrite-btn apply" style="background:var(--red-bg);border-color:var(--red-bd);color:var(--red)" data-on-click="omitDupWord()">Remove word</button>
       </div>
     </div>`;
 }
@@ -18324,11 +18414,11 @@ function showRewritePanel() {
       <div style="font-size:11px;color:var(--t2);margin-bottom:6px">Type your own wording here, or press Rewrite for a suggestion in simpler words. Then press Apply.</div>
       <textarea class="syn-rewrite-text" id="synRewriteArea" placeholder="Type your own wording…">${escHtml(sentence)}</textarea>
       <div class="syn-rewrite-actions">
-        <button class="syn-rewrite-btn" onclick="fetchRewrite()">
+        <button class="syn-rewrite-btn" data-on-click="fetchRewrite()">
           <svg style="width:12px;height:12px;vertical-align:middle" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8c0-3.3 2.7-6 6-6s6 2.7 6 6-2.7 6-6 6"/><path d="M2 4v4h4"/></svg>
           Rewrite
         </button>
-        <button class="syn-rewrite-btn apply" onclick="applyRewrite()">Apply</button>
+        <button class="syn-rewrite-btn apply" data-on-click="applyRewrite()">Apply</button>
       </div>
     </div>`;
 }
@@ -18547,7 +18637,7 @@ Return ONLY a JSON array of lowercase strings (or []), no explanation, no markdo
     if (aiErrText(e)) {
       list.innerHTML = '<div class="syn-none">' + escHtml(aiErrText(e)) + '</div>';
     } else if (e.message === 'CORS_FILE' || e.message === 'CORS_HOSTED' || e.message === 'PROXY_FAIL') {
-      list.innerHTML = '<div class="syn-none" style="cursor:pointer;color:var(--blue)" onclick="showProxyGuide()">AI setup needed — click for guide</div>';
+      list.innerHTML = '<div class="syn-none" style="cursor:pointer;color:var(--blue)" data-on-click="showProxyGuide()">AI setup needed — click for guide</div>';
     } else if (e.message.includes('401') || (!aiBuiltIn() && !getApiKey())) {
       list.innerHTML = '<div class="syn-none">Sign in to cloud sync to use the AI.</div>';
     } else {
@@ -19034,7 +19124,7 @@ function styleUsualRowHtml(word) {
   if (!s) return '';
   const safe = escHtml(s.to);
   return '<div class="syn-usual"><div class="syn-usual-lbl">Your usual</div>'
-    + '<button class="syn-item" onclick="replaceDupWord(_synOpenMark,' + "'" + safe.replace(/'/g, '&#39;') + "'" + ')">' + safe + '</button></div>';
+    + '<button class="syn-item" data-on-click="replaceDupWord(_synOpenMark, ' + _onStr(s.to) + ')">' + safe + '</button></div>';
 }
 
 // ── Settings: what has been learned ─────────────────────────────────────
@@ -19044,7 +19134,7 @@ function renderStyleSettings() {
   const keys = Object.keys(styleMemory.pairs).sort((a, b) => styleMemory.pairs[b].n - styleMemory.pairs[a].n || styleMemory.pairs[b].last - styleMemory.pairs[a].last);
   const on = styleSugOn();
   let h = '<div class="settings-row"><span class="settings-row-label">Suggest my usual swaps</span>'
-    + '<button class="settings-action-btn' + (on ? ' green' : '') + '" onclick="setStyleSugOn(' + (!on) + ')">' + (on ? 'On' : 'Off') + '</button></div>';
+    + '<button class="settings-action-btn' + (on ? ' green' : '') + '" data-on-click="setStyleSugOn(' + (!on) + ')">' + (on ? 'On' : 'Off') + '</button></div>';
   if (!keys.length) {
     h += '<div class="style-empty">Nothing learned yet. When you change a word in Review, it appears here and is suggested on the next comment.</div>';
   } else {
@@ -19052,9 +19142,9 @@ function renderStyleSettings() {
       const p = styleMemory.pairs[k];
       return '<div class="style-item"><span class="style-pair">' + escHtml(p.from) + ' <b>→</b> ' + escHtml(p.to) + '</span>'
         + (p.n > 1 ? '<span class="style-n">×' + p.n + '</span>' : '')
-        + '<button class="style-x" title="Remove and never suggest this swap" onclick="blockStyleSwap(\'' + k.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + '\')">✕</button></div>';
+        + '<button class="style-x" title="Remove and never suggest this swap" data-on-click="blockStyleSwap(' + _onStr(k) + ')">✕</button></div>';
     }).join('') + '</div>'
-      + '<div class="settings-row" style="justify-content:center"><button class="style-clear" onclick="clearStyleMemory()">Forget everything learned</button></div>';
+      + '<div class="settings-row" style="justify-content:center"><button class="style-clear" data-on-click="clearStyleMemory()">Forget everything learned</button></div>';
   }
   box.innerHTML = h;
 }
@@ -19241,9 +19331,9 @@ function openContinueS1(cat, s, opts) {
   }
   const name = getName() || '[Name]', pr = getPron();
   const original = (_s1m.original || applyRaw(s, name, pr)).trim();
-  const keep = starter => `<button class="s1m-chip" data-id="${starter.id}" onclick="pickS1Starter('${starter.id}')">${escHtml(starter.label)}</button>`;
+  const keep = starter => `<button class="s1m-chip" data-id="${starter.id}" data-on-click="pickS1Starter('${starter.id}')">${escHtml(starter.label)}</button>`;
   m.innerHTML = `<div class="s1m-card" role="dialog" aria-modal="true" aria-label="Continue this sentence in Semester 2">
-    <div class="s1m-head"><div><div class="s1m-title">Continue this in Semester 2</div><div class="s1m-sub">Used in Semester 1. Choose how it should read now.</div></div><button class="s1m-x" onclick="closeContinueS1()" aria-label="Close">&times;</button></div>
+    <div class="s1m-head"><div><div class="s1m-title">Continue this in Semester 2</div><div class="s1m-sub">Used in Semester 1. Choose how it should read now.</div></div><button class="s1m-x" data-on-click="closeContinueS1()" aria-label="Close">&times;</button></div>
     <div class="s1m-lbl">Semester 1 wording</div><div class="s1m-orig" id="s1mOrig"></div>
     <div class="s1m-lbl">Start it with</div>
     <div class="s1m-chips">${S1_STARTERS.filter(x => !x.lead).map(keep).join('')}</div>
@@ -19251,7 +19341,7 @@ function openContinueS1(cat, s, opts) {
     <div class="s1m-lbl">Semester 2 version <span class="s1m-hint">Edit it freely. Choosing a starter replaces this text.</span></div>
     <textarea class="s1m-text" id="s1mText" rows="4" spellcheck="true"></textarea>
     <div class="s1m-note" id="s1mNote"></div>
-    <div class="s1m-actions"><button class="btn-sec" onclick="closeContinueS1()">Cancel</button><button class="btn-primary" onclick="addContinuedS1()">Add to comment</button></div>
+    <div class="s1m-actions"><button class="btn-sec" data-on-click="closeContinueS1()">Cancel</button><button class="btn-primary" data-on-click="addContinuedS1()">Add to comment</button></div>
   </div>`;
   document.getElementById('s1mOrig').textContent = original;
   m.style.display = 'flex';
@@ -19421,21 +19511,21 @@ function setFlag(name, on) { lsSet(_FLAG_KEYS[name], !!on); _settingChanged(name
 function _paraRulesHtml() {
   const cats = PARA_GROUPS_DEFAULT.flat();
   const row = c => { const cur0 = paraNumberOf(c), changed = cur0 !== PARA_GROUPS_DEFAULT.findIndex(g => g.includes(c)) + 1;
-    return `<label class="para-rule${changed ? ' changed' : ''}"><span>${escHtml(c)}</span><select aria-label="Paragraph for ${escHtml(c)}" onchange="setParaGroup('${c.replace(/'/g, "\\'")}', this.value)">${
+    return `<label class="para-rule${changed ? ' changed' : ''}"><span>${escHtml(c)}</span><select aria-label="Paragraph for ${escHtml(c)}" data-on-change="setParaGroup(${_onStr(c)}, this.value)">${
       Array.from({ length: PARA_MAX }, (_, i) => `<option value="${i + 1}"${cur0 === i + 1 ? ' selected' : ''}>Paragraph ${i + 1}</option>`).join('')}</select></label>`; };
   return '<div class="sw-pane-title">Which paragraph each kind of sentence goes in</div>'
     + '<div class="settings-row"><span class="settings-row-label"><span class="sw-help">The usual layout is shown first. Choose the same paragraph for two kinds to put them together. This only changes comments that are laid out automatically. A comment you split or joined yourself in Review keeps its layout.</span></span></div>'
     + '<div class="para-rules">' + cats.map(row).join('') + '</div>'
-    + `<div class="settings-row"><span class="settings-row-label">Usual layout</span><button class="settings-action-btn" onclick="resetParaGroups()"${_paraRulesCustom() ? '' : ' disabled'}>Back to the usual layout</button></div>`;
+    + `<div class="settings-row"><span class="settings-row-label">Usual layout</span><button class="settings-action-btn" data-on-click="resetParaGroups()"${_paraRulesCustom() ? '' : ' disabled'}>Back to the usual layout</button></div>`;
 }
 function renderMoreSettings() {
   const box = document.getElementById('moreSettings'); if (!box) return;
   const sw = (name, label, help) => { const on = flagOn(name);
-    return `<div class="settings-row"><span class="settings-row-label">${label}<span class="sw-help">${help}</span></span><button class="settings-action-btn${on ? ' green' : ''}" role="switch" aria-checked="${on}" data-flag="${name}" onclick="setFlag('${name}', ${!on})">${on ? 'On' : 'Off'}</button></div>`; };
+    return `<div class="settings-row"><span class="settings-row-label">${label}<span class="sw-help">${help}</span></span><button class="settings-action-btn${on ? ' green' : ''}" role="switch" aria-checked="${on}" data-flag="${name}" data-on-click="setFlag('${name}', ${!on})">${on ? 'On' : 'Off'}</button></div>`; };
   const m = getSimMode();
   box.innerHTML =
     '<div class="sw-pane-title">Semester 2 sentence lists</div>'
-    + `<div class="settings-row"><label class="settings-row-label" for="simModeSel">Sentences similar to Semester 1<span class="sw-help">Pink sentences, up to three, that are close in wording to the one used in Semester 1.</span></label><select class="settings-select" id="simModeSel" onchange="setSimMode(this.value)"><option value="top"${m === 'top' ? ' selected' : ''}>Top of the list</option><option value="mark"${m === 'mark' ? ' selected' : ''}>Marked where they are</option><option value="off"${m === 'off' ? ' selected' : ''}>Off</option></select></div>`
+    + `<div class="settings-row"><label class="settings-row-label" for="simModeSel">Sentences similar to Semester 1<span class="sw-help">Pink sentences, up to three, that are close in wording to the one used in Semester 1.</span></label><select class="settings-select" id="simModeSel" data-on-change="setSimMode(this.value)"><option value="top"${m === 'top' ? ' selected' : ''}>Top of the list</option><option value="mark"${m === 'mark' ? ' selected' : ''}>Marked where they are</option><option value="off"${m === 'off' ? ' selected' : ''}>Off</option></select></div>`
     + sw('s2LevelFirst', 'Same level as Semester 1 first', 'The other sentences start with the level used in Semester 1. Off keeps the usual order.')
     + sw('s2StartLevel', 'Start at the level used in Semester 1', 'Opens the Positive, Average or Developing filter at that level when no level is set for the student.')
     + '<div class="sw-pane-title">Done and Review</div>'
@@ -19452,7 +19542,7 @@ function renderMoreSettings() {
     + sw('pasteConvert', 'Change a pasted comment to this student', 'A comment written for another student (another name, or he, she or they) is changed to this student as you paste it. A toast says what changed and has Undo. Off pastes the text as it is.')
     + sw('pasteTick', 'Tick the sentences from a pasted comment', 'Ticks the bank sentences found in the comment you paste into the draft and scrolls the list to the first one. Ticking never changes the words. Off leaves a pasted comment as plain text.')
     + '<div class="sw-pane-title">Quick mode</div>'
-    + `<div class="settings-row"><span class="settings-row-label">Quick mode<span class="sw-help">Build shows one screen per category with a button for each characteristic (in English and Maths, each skill). In English and Maths it uses the student’s year and the mark set for the strand. Tap what fits and the sentences are chosen for you. Off keeps the usual lists. You can also switch it at the top of Build.</span></span><button class="settings-action-btn${quickOn() ? ' green' : ''}" role="switch" aria-checked="${quickOn()}" data-flag="quickMode" onclick="setQuick(${!quickOn()})">${quickOn() ? 'On' : 'Off'}</button></div>`
+    + `<div class="settings-row"><span class="settings-row-label">Quick mode<span class="sw-help">Build shows one screen per category with a button for each characteristic (in English and Maths, each skill). In English and Maths it uses the student’s year and the mark set for the strand. Tap what fits and the sentences are chosen for you. Off keeps the usual lists. You can also switch it at the top of Build.</span></span><button class="settings-action-btn${quickOn() ? ' green' : ''}" role="switch" aria-checked="${quickOn()}" data-flag="quickMode" data-on-click="setQuick(${!quickOn()})">${quickOn() ? 'On' : 'Off'}</button></div>`
     + '<div class="sw-pane-title">Review</div>'
     + sw('swapBtn', 'Show the swap button in Review', 'Point at a sentence in a comment (or tap it) and press Swap to change it for another sentence about the same thing. Sentences you have reworded and future directions are not swapped. Off hides the button.')
     + '<div class="sw-pane-title">Moving around</div>'
@@ -19951,7 +20041,7 @@ function groupRowHtml() {
   const opts = composerGroups(); if (!opts) return '';
   const pick = curGroupPick();
   return '<div class="grp-row" id="grpRow" role="group" aria-label="Group"><span class="grp-lbl">Place under:</span>' + opts.map(o =>
-    `<button type="button" class="tier-sel-btn${o === pick ? ' active-group' : ''}" data-grp="${escHtml(o)}" onclick="pickCustomGroup(this.dataset.grp)">${o ? escHtml(currentSubject === 'general' ? o : o + ' — ' + GRADE_LABELS[o]) : 'My sentences'}</button>`).join('') + '</div>';
+    `<button type="button" class="tier-sel-btn${o === pick ? ' active-group' : ''}" data-grp="${escHtml(o)}" data-on-click="pickCustomGroup(this.dataset.grp)">${o ? escHtml(currentSubject === 'general' ? o : o + ' — ' + GRADE_LABELS[o]) : 'My sentences'}</button>`).join('') + '</div>';
 }
 function syncMyBankSubj(stu, subj, cat) {
   const list = myBank[mineKey(cat, subj)]; if (!list || !list.length || !stu) return false;
@@ -20014,19 +20104,19 @@ function renderToolSettings() {
   const box = document.getElementById('toolSettings'); if (!box) return;
   try { renderMoreSettings(); } catch (e) {}   // v3.16.13
   const cats = Object.keys(myBank);
-  let h = `<div class="settings-row"><label class="settings-row-label" for="wordLimitInput">General comment word limit</label><input class="settings-num" id="wordLimitInput" type="number" min="20" max="2000" value="${getWordLimit()}" onchange="setWordLimit(this.value)"></div>`;
-  h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitEng">English comment word limit</label><input class="settings-num" id="wordLimitEng" type="number" min="20" max="2000" value="${getSubjWordLimit('english')}" onchange="setSubjWordLimit('english', this.value)"></div>`;
-  h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitMath">Maths comment word limit</label><input class="settings-num" id="wordLimitMath" type="number" min="20" max="2000" value="${getSubjWordLimit('maths')}" onchange="setSubjWordLimit('maths', this.value)"></div>`;
-  h += `<div class="settings-row"><label class="settings-row-label" for="sbLimitInput">School Bytes character limit<span class="sw-help">Leave empty if your school has none. Copy for School Bytes tells you when a comment runs over.</span></label><input class="settings-num" id="sbLimitInput" type="number" min="50" max="20000" placeholder="None" value="${getSbLimit() || ''}" onchange="setSbLimit(this.value)"></div>`;
-  h += `<div class="settings-row"><label class="settings-row-label" for="longLimitInput">Flag sentences longer than (words)</label><input class="settings-num" id="longLimitInput" type="number" min="5" max="100" value="${getLongLimit()}" onchange="setLongLimit(this.value)"></div>`;
+  let h = `<div class="settings-row"><label class="settings-row-label" for="wordLimitInput">General comment word limit</label><input class="settings-num" id="wordLimitInput" type="number" min="20" max="2000" value="${getWordLimit()}" data-on-change="setWordLimit(this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitEng">English comment word limit</label><input class="settings-num" id="wordLimitEng" type="number" min="20" max="2000" value="${getSubjWordLimit('english')}" data-on-change="setSubjWordLimit('english', this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="wordLimitMath">Maths comment word limit</label><input class="settings-num" id="wordLimitMath" type="number" min="20" max="2000" value="${getSubjWordLimit('maths')}" data-on-change="setSubjWordLimit('maths', this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="sbLimitInput">School Bytes character limit<span class="sw-help">Leave empty if your school has none. Copy for School Bytes tells you when a comment runs over.</span></label><input class="settings-num" id="sbLimitInput" type="number" min="50" max="20000" placeholder="None" value="${getSbLimit() || ''}" data-on-change="setSbLimit(this.value)"></div>`;
+  h += `<div class="settings-row"><label class="settings-row-label" for="longLimitInput">Flag sentences longer than (words)</label><input class="settings-num" id="longLimitInput" type="number" min="5" max="100" value="${getLongLimit()}" data-on-change="setLongLimit(this.value)"></div>`;
   box.innerHTML = h;
   try { renderJgIgnoreSettings(); } catch (e) {}   // v3.16.9
   try { renderTplSettings(); } catch (e) {}   // v3.16.17
   const mine = document.getElementById('mySentSettings'); if (!mine) return;
   h = '';
   if (!cats.length) h += `<div class="style-empty">Write your own sentence in the bank and choose “Add &amp; save to my bank”. It will then be available for every student.</div>`;
-  else h += '<div class="style-list">' + cats.map(c => myBank[c].map(x => `<div class="style-item"><span class="style-pair"><span class="mine-cat">${escHtml(c.replace('::', ' · ').replace(/^english/, 'English').replace(/^maths/, 'Maths'))}</span> ${escHtml(applyRaw(x.text, '[Name]', PR.she))}</span><button class="style-x" title="Remove from my bank" onclick="removeMineFromSettings('${escHtml(c).replace(/'/g, '&#39;')}','${x.id}')">✕</button></div>`).join('')).join('') + '</div>';
-  h += `<div class="settings-row"><span class="settings-row-label">Share with a colleague<span class="sw-help">Save your sentences and future directions to a file. A colleague chooses Import and picks the file: only sentences they don\u2019t have yet are added.</span></span><span class="adm-btns"><button class="settings-action-btn" onclick="exportMySentences()">Export</button><button class="settings-action-btn" onclick="importMySentences()">Import</button></span></div>`;   // v3.22.0
+  else h += '<div class="style-list">' + cats.map(c => myBank[c].map(x => `<div class="style-item"><span class="style-pair"><span class="mine-cat">${escHtml(c.replace('::', ' · ').replace(/^english/, 'English').replace(/^maths/, 'Maths'))}</span> ${escHtml(applyRaw(x.text, '[Name]', PR.she))}</span><button class="style-x" title="Remove from my bank" data-on-click="removeMineFromSettings(${_onStr(c)}, ${_onStr(x.id)})">✕</button></div>`).join('')).join('') + '</div>';
+  h += `<div class="settings-row"><span class="settings-row-label">Share with a colleague<span class="sw-help">Save your sentences and future directions to a file. A colleague chooses Import and picks the file: only sentences they don\u2019t have yet are added.</span></span><span class="adm-btns"><button class="settings-action-btn" data-on-click="exportMySentences()">Export</button><button class="settings-action-btn" data-on-click="importMySentences()">Import</button></span></div>`;   // v3.22.0
   mine.innerHTML = h;
 }
 function removeMineFromSettings(cat, id) { removeFromMyBank(cat.replace(/&#39;/g, "'"), id); renderToolSettings(); if (currentView === 'build') render(); showToast('Removed from your bank'); }
@@ -20208,10 +20298,10 @@ function openGrades() {
   ov.onclick = e => { if (e.target === ov) closeGrades(); };
   ov.innerHTML = `<div class="modal-box gr-box" role="dialog" aria-modal="true" aria-labelledby="grTitle">
     <div class="gr-bar"><div class="modal-title grow" id="grTitle">Grades · Semester ${currentSemester}</div>
-      <button class="modal-btn" onclick="document.getElementById('grFile').click()">Upload grades</button>
-      <button class="modal-btn primary" onclick="exportGradesXlsx()">Export to Excel</button>
-      <button class="modal-btn" onclick="closeGrades()" aria-label="Close">✕</button></div>
-    <input type="file" id="grFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="onGradesFile(this)">
+      <button class="modal-btn" data-on-click="_clickEl('grFile')">Upload grades</button>
+      <button class="modal-btn primary" data-on-click="exportGradesXlsx()">Export to Excel</button>
+      <button class="modal-btn" data-on-click="closeGrades()" aria-label="Close">✕</button></div>
+    <input type="file" id="grFile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden data-on-change="onGradesFile(this)">
     <div class="gr-note">Upload a spreadsheet with First Name, Surname, Roll Class (and Year, if you have it) and a column for each subject (Overall English, Overall Mathematics, Overall CAPA, Science, Health, PE, Geography or History). English and Maths grades are chosen for you in the sentence bank: the Introduction strand and any strand with no grade yet. In General, the Personality level you choose for a student sets the Positive, Average or Developing filter when you open them (tap All to see everything), and each KLA comment shows that subject's grade.</div>
     <div id="grPreview"></div>
     <div class="gr-scroll"><table class="gr-table" id="grTable"></table></div>
@@ -20223,7 +20313,7 @@ function closeGrades() { const ov = document.getElementById('grOverlay'); if (ov
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && document.getElementById('grOverlay')) closeGrades(); });
 function _grSelHtml(i, k, g) {
   const s1 = !g && (k === 'english' || k === 'maths') ? getStuGrade(students[i], k, true) : '';   // v3.14.5
-  return `<select class="gr-sel${g ? ' g' + g : ''}" aria-label="${escHtml(grCols().find(c => c.k === k).short)} grade" onchange="onGradeCell(${i},'${k}',this)"${s1 ? ` title="No Semester 2 grade yet. Comments use the Semester 1 grade (${s1}) until you choose one."` : ''}><option value="">${s1 ? 'S1: ' + s1 : '–'}</option>${GRADE_ORDER.map(x => `<option${x === g ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
+  return `<select class="gr-sel${g ? ' g' + g : ''}" aria-label="${escHtml(grCols().find(c => c.k === k).short)} grade" data-on-change="onGradeCell(${i},'${k}',this)"${s1 ? ` title="No Semester 2 grade yet. Comments use the Semester 1 grade (${s1}) until you choose one."` : ''}><option value="">${s1 ? 'S1: ' + s1 : '–'}</option>${GRADE_ORDER.map(x => `<option${x === g ? ' selected' : ''}>${x}</option>`).join('')}</select>`;
 }
 function paintGradesTable() {
   const t = document.getElementById('grTable'); if (!t) return;
@@ -20231,15 +20321,15 @@ function paintGradesTable() {
   let h = '<thead><tr><th>First name</th><th>Surname</th><th>Roll class</th><th>Year</th><th title="Opens the General comments at this level. Not exported.">Personality level</th>' + cols.map(c => `<th>${escHtml(c.short)}</th>`).join('') + '</tr></thead><tbody>';
   if (!students.length) h += `<tr><td colspan="${5 + cols.length}">No students yet. Upload a spreadsheet to add them.</td></tr>`;
   else h += `<tr class="gr-fill"><td colspan="3"><b>Whole class</b><span class="sw-help">Fill a column, then change the students it doesn't suit.</span></td>` +
-    `<td><select class="gr-sel" style="width:auto" aria-label="Set the year for the whole class" onchange="fillClassGrade('year', this)"><option value="">Fill…</option>${_YEAR_OPTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></td>` +
-    `<td><select class="gr-sel" style="width:auto" aria-label="Set the Personality level for the whole class" onchange="fillClassGrade('general', this)"><option value="">Fill…</option><option value="strong">Positive</option><option value="average">Average</option><option value="developing">Developing</option><option value="-">Clear</option></select></td>` +
-    cols.map(c => `<td><select class="gr-sel" aria-label="Set ${escHtml(c.short)} for the whole class" onchange="fillClassGrade('${c.k}', this)"><option value="">Fill…</option>${GRADE_ORDER.map(x => `<option>${x}</option>`).join('')}<option value="-">Clear</option></select></td>`).join('') + '</tr>';
+    `<td><select class="gr-sel" style="width:auto" aria-label="Set the year for the whole class" data-on-change="fillClassGrade('year', this)"><option value="">Fill…</option>${_YEAR_OPTS.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select></td>` +
+    `<td><select class="gr-sel" style="width:auto" aria-label="Set the Personality level for the whole class" data-on-change="fillClassGrade('general', this)"><option value="">Fill…</option><option value="strong">Positive</option><option value="average">Average</option><option value="developing">Developing</option><option value="-">Clear</option></select></td>` +
+    cols.map(c => `<td><select class="gr-sel" aria-label="Set ${escHtml(c.short)} for the whole class" data-on-change="fillClassGrade('${c.k}', this)"><option value="">Fill…</option>${GRADE_ORDER.map(x => `<option>${x}</option>`).join('')}<option value="-">Clear</option></select></td>`).join('') + '</tr>';
   students.forEach((stu, i) => {
     const [fn, sn] = _grSplitName(stu);
     h += `<tr><td>${escHtml(fn || 'Student ' + (i + 1))}</td>` +
-      `<td><input type="text" value="${escHtml(stu.surname || (stu.name || '').includes(' ') ? sn : stu.surname || '')}" aria-label="Surname" onchange="onGradeText(${i},'surname',this.value)"></td>` +
-      `<td><input type="text" value="${escHtml(stu.rollClass || '')}" aria-label="Roll class" style="max-width:80px" onchange="onGradeText(${i},'rollClass',this.value)"></td>` +
-      `<td><select class="gr-sel" style="width:auto" aria-label="Year" onchange="onGradeYear(${i}, this.value)"><option value="">–</option>${_YEAR_OPTS.map(([v, l]) => `<option value="${v}"${String(stu.year || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>` +
+      `<td><input type="text" value="${escHtml(stu.surname || (stu.name || '').includes(' ') ? sn : stu.surname || '')}" aria-label="Surname" data-on-change="onGradeText(${i},'surname',this.value)"></td>` +
+      `<td><input type="text" value="${escHtml(stu.rollClass || '')}" aria-label="Roll class" style="max-width:80px" data-on-change="onGradeText(${i},'rollClass',this.value)"></td>` +
+      `<td><select class="gr-sel" style="width:auto" aria-label="Year" data-on-change="onGradeYear(${i}, this.value)"><option value="">–</option>${_YEAR_OPTS.map(([v, l]) => `<option value="${v}"${String(stu.year || '') === v ? ' selected' : ''}>${l}</option>`).join('')}</select></td>` +
       `<td>${_genLevelSelHtml(i, stu)}</td>` + cols.map(c => `<td>${_grSelHtml(i, c.k, getStuGrade(stu, c.k))}</td>`).join('') + '</tr>';
   });
   t.innerHTML = h + '</tbody>';
@@ -20451,11 +20541,11 @@ function paintGradesPreview() {
   box.innerHTML = `<div class="gr-prev"><div><b>${_grImport.rows.length} rows read.</b> ${nMatch} matched to your students${nNew ? `, ${nNew} will be added as new students` : ''}. Check the matches, then apply.</div>
     <div class="gr-scroll"><table class="gr-table"><thead><tr><th>In the file</th><th>Goes to</th>${cols.map(c => `<th>${escHtml(c.short)}</th>`).join('')}</tr></thead><tbody>` +
     _grImport.rows.map((r, ri) => `<tr><td>${escHtml((r.first + ' ' + r.surname).trim() || 'Row ' + r.line)}${r.roll ? ' · ' + escHtml(r.roll) : ''}${r.year ? ' · ' + (r.year === 'K' ? 'K' : 'Yr ' + r.year) : ''}</td>` +
-      `<td><select aria-label="Goes to" onchange="_grImport.rows[${ri}].target = /^\\d+$/.test(this.value) ? +this.value : this.value; paintGradesPreview()">${opts(r.target)}</select>${r.target === 'new' ? ' <span class="gr-new">New</span>' : ''}</td>` +
+      `<td><select aria-label="Goes to" data-on-change="grSetTarget(${ri}, this.value)">${opts(r.target)}</select>${r.target === 'new' ? ' <span class="gr-new">New</span>' : ''}</td>` +
       cols.map(c => `<td>${r.grades[c.k] ? `<span class="gr-sel g${r.grades[c.k]}" style="display:inline-block">${r.grades[c.k]}</span>` : '–'}</td>`).join('') + '</tr>').join('') +
     `</tbody></table></div>
-    <label class="gr-chk"><input type="checkbox" id="grReplace"${_grImport.replaceAll ? ' checked' : ''} onchange="_grImport.replaceAll = this.checked"> Also replace English and Maths strand grades I have already chosen</label>
-    <div class="gr-bar"><button class="modal-btn primary" onclick="applyGradeImport()">Apply grades</button><button class="modal-btn" onclick="_grImport = null; paintGradesPreview()">Cancel</button></div></div>`;
+    <label class="gr-chk"><input type="checkbox" id="grReplace"${_grImport.replaceAll ? ' checked' : ''} data-on-change="grSetReplaceAll(this.checked)"> Also replace English and Maths strand grades I have already chosen</label>
+    <div class="gr-bar"><button class="modal-btn primary" data-on-click="applyGradeImport()">Apply grades</button><button class="modal-btn" data-on-click="grCancelImport()">Cancel</button></div></div>`;
 }
 function applyGradeImport() {
   if (!_grImport) return;
@@ -20527,7 +20617,7 @@ function generalLevel(stu) {
 }
 function _genLevelSelHtml(i, stu) {
   const own = stu.generalLevel || '';
-  return `<select class="gr-sel" style="width:auto" aria-label="Personality level" onchange="onGenLevel(${i},this.value)" title="Opens the General comments at this level">` +
+  return `<select class="gr-sel" style="width:auto" aria-label="Personality level" data-on-change="onGenLevel(${i},this.value)" title="Opens the General comments at this level">` +
     `<option value=""${!own ? ' selected' : ''}>–</option>` +
     ['strong', 'average', 'developing'].map(t => `<option value="${t}"${own === t ? ' selected' : ''}>${GEN_LEVEL_LABEL[t]}</option>`).join('') + '</select>';
 }
@@ -20629,12 +20719,12 @@ function demoStart() {
   const right = document.querySelector('.hdr-right');
   if (right) right.insertAdjacentHTML('afterbegin',
     '<a class="demo-cta" href="index.html#signup">Get started free</a>' +
-    '<button class="demo-reset" type="button" onclick="demoReset()" title="Clear everything you tried and start again">Start over</button>');
+    '<button class="demo-reset" type="button" data-on-click="demoReset()" title="Clear everything you tried and start again">Start over</button>');
   _rcShownThisLoad = true;   // no "Recent changes" pop-up: the demo has no history
-  const rcBtn = document.querySelector('[onclick="openRecentChanges(true)"]');
+  const rcBtn = document.querySelector('[data-on-click="openRecentChanges(true)"]');
   if (rcBtn) { const row = rcBtn.closest('.settings-row'); if (row) { if (row.previousElementSibling) row.previousElementSibling.style.display = 'none'; row.style.display = 'none'; } }
   const ap = document.querySelector('.sw-pane[data-swpane="appearance"]');
-  if (ap) ap.insertAdjacentHTML('beforeend', '<div class="sw-pane-title">This demo</div><div class="settings-row"><span class="settings-row-label">Start over<span class="sw-help">Clears everything you tried here and brings back the sample class. Nothing in this demo is sent anywhere.</span></span><button class="settings-action-btn" onclick="demoReset()">Start over</button></div>');
+  if (ap) ap.insertAdjacentHTML('beforeend', '<div class="sw-pane-title">This demo</div><div class="settings-row"><span class="settings-row-label">Start over<span class="sw-help">Clears everything you tried here and brings back the sample class. Nothing in this demo is sent anywhere.</span></span><button class="settings-action-btn" data-on-click="demoReset()">Start over</button></div>');
   const lab = document.getElementById('saveLabel'); if (lab) lab.textContent = 'Demo';
 }
 function demoReset() {
@@ -20696,7 +20786,7 @@ loadTheme(); loadScheme();
         <div id="polishTitle" style="font-size:15px;font-weight:600;color:var(--t0)">Polish comment</div>
         <div style="font-size:11px;color:var(--t2);margin-top:2px">AI suggestion — edit before accepting</div>
       </div>
-      <button onclick="closePolishModal()" style="font-family:var(--font);font-size:18px;background:none;border:none;color:var(--t2);cursor:pointer;padding:4px 8px;line-height:1">✕</button>
+      <button data-on-click="closePolishModal()" style="font-family:var(--font);font-size:18px;background:none;border:none;color:var(--t2);cursor:pointer;padding:4px 8px;line-height:1">✕</button>
     </div>
     <div style="padding:16px 20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px">
       <div>
@@ -20710,14 +20800,14 @@ loadTheme(); loadScheme();
       <div id="polishStatus" style="font-size:12px;color:var(--t2);font-style:italic"></div>
     </div>
     <div style="padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0">
-      <button onclick="closePolishModal()" style="font-family:var(--font);font-size:13px;padding:6px 16px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Dismiss</button>
-      <button id="polishAcceptBtn" onclick="acceptPolish()" style="display:none;font-family:var(--font);font-size:13px;padding:6px 16px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;font-weight:500">✓ Accept &amp; replace</button>
+      <button data-on-click="closePolishModal()" style="font-family:var(--font);font-size:13px;padding:6px 16px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">Dismiss</button>
+      <button id="polishAcceptBtn" data-on-click="acceptPolish()" style="display:none;font-family:var(--font);font-size:13px;padding:6px 16px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;font-weight:500">✓ Accept &amp; replace</button>
     </div>
   </div>
 </div>
 
 <!-- v3.19.0 · LAUNCH PREVIEW: choose a pass, and the screen shown when access has ended -->
-<div class="lp-ov" id="lpPlans" role="dialog" aria-modal="true" aria-labelledby="lpPlansTitle" onclick="if(event.target===this)lpClose('lpPlans')"><div class="lp-box" id="lpPlansBox"></div></div>
+<div class="lp-ov" id="lpPlans" role="dialog" aria-modal="true" aria-labelledby="lpPlansTitle" data-on-click="if(event.target===this)lpClose('lpPlans')"><div class="lp-box" id="lpPlansBox"></div></div>
 <div class="lp-ov" id="lpEnded" role="dialog" aria-modal="true" aria-labelledby="lpEndedTitle"><div class="lp-box" id="lpEndedBox"></div></div>
 
 <!-- ADMIN PANEL -->
@@ -20730,7 +20820,7 @@ loadTheme(); loadScheme();
         <div id="adminTitle" style="font-size:15px;font-weight:600;color:var(--t0)">Admin Panel</div>
         <div style="font-size:11px;color:var(--t2);margin-top:2px">Complete Comments — Cloud Accounts</div>
       </div>
-      <button onclick="closeAdminPanel()" style="font-family:var(--font);font-size:18px;background:none;border:none;color:var(--t2);cursor:pointer;padding:4px 8px">✕</button>
+      <button data-on-click="closeAdminPanel()" style="font-family:var(--font);font-size:18px;background:none;border:none;color:var(--t2);cursor:pointer;padding:4px 8px">✕</button>
     </div>
 
     <!-- Login screen -->
@@ -20738,9 +20828,9 @@ loadTheme(); loadScheme();
       <div style="font-size:13px;color:var(--t1);text-align:center;max-width:320px;line-height:1.6">Enter your admin key to access account management.</div>
       <input id="adminKeyInput" aria-label="Admin key" type="password" placeholder="Admin key" autocomplete="off"
         style="font-family:var(--font);font-size:14px;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r-sm);color:var(--t0);padding:8px 12px;outline:none;width:100%;max-width:280px;box-sizing:border-box;text-align:center"
-        onkeydown="if(event.key==='Enter')adminLogin()"/>
+        data-on-keydown="if(event.key==='Enter')adminLogin()"/>
       <div id="adminLoginError" style="font-size:12px;color:var(--red,#f87171);display:none"></div>
-      <button onclick="adminLogin()" style="font-family:var(--font);font-size:13px;padding:8px 24px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;font-weight:500">Sign in</button>
+      <button data-on-click="adminLogin()" style="font-family:var(--font);font-size:13px;padding:8px 24px;border-radius:var(--r-sm);border:none;background:var(--blue);color:#fff;cursor:pointer;font-weight:500">Sign in</button>
     </div>
 
     <!-- Accounts screen (hidden until logged in) -->
@@ -20749,17 +20839,17 @@ loadTheme(); loadScheme();
       <div style="padding:10px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap">
         <span id="adminAccountCount" style="font-size:13px;color:var(--t1);flex:1 1 140px"></span>
         <div class="adm-tabs" role="group" aria-label="Admin sections">
-          <button type="button" class="adm-tab on" data-adm-tab="accounts" aria-pressed="true" onclick="adminRefresh()">Accounts</button>
-          <button type="button" class="adm-tab" data-adm-tab="suggest" aria-pressed="false" onclick="adminShowSuggestions()" id="adminFbBtn">Suggestions</button>
-          <button type="button" class="adm-tab" data-adm-tab="admPay" aria-pressed="false" id="adminPayBtn" hidden onclick="adminShowLp('admPay')">Payments</button>
-          <button type="button" class="adm-tab" data-adm-tab="admErrors" aria-pressed="false" onclick="adminShowLp('admErrors')" id="adminErrBtn">Errors</button>
-          <button type="button" class="adm-tab" data-adm-tab="admNotice" aria-pressed="false" onclick="adminShowLp('admNotice')">Notice</button>
-          <button type="button" class="adm-tab" data-adm-tab="admLog" aria-pressed="false" onclick="adminShowLp('admLog')">Log</button>
-          <button type="button" class="adm-tab" data-adm-tab="lpAdminCodes" aria-pressed="false" onclick="adminShowLp('lpAdminCodes')">Codes</button>
-          <button type="button" class="adm-tab" data-adm-tab="lpAdminTerms" aria-pressed="false" onclick="adminShowLp('lpAdminTerms')">Term dates</button>
+          <button type="button" class="adm-tab on" data-adm-tab="accounts" aria-pressed="true" data-on-click="adminRefresh()">Accounts</button>
+          <button type="button" class="adm-tab" data-adm-tab="suggest" aria-pressed="false" data-on-click="adminShowSuggestions()" id="adminFbBtn">Suggestions</button>
+          <button type="button" class="adm-tab" data-adm-tab="admPay" aria-pressed="false" id="adminPayBtn" hidden data-on-click="adminShowLp('admPay')">Payments</button>
+          <button type="button" class="adm-tab" data-adm-tab="admErrors" aria-pressed="false" data-on-click="adminShowLp('admErrors')" id="adminErrBtn">Errors</button>
+          <button type="button" class="adm-tab" data-adm-tab="admNotice" aria-pressed="false" data-on-click="adminShowLp('admNotice')">Notice</button>
+          <button type="button" class="adm-tab" data-adm-tab="admLog" aria-pressed="false" data-on-click="adminShowLp('admLog')">Log</button>
+          <button type="button" class="adm-tab" data-adm-tab="lpAdminCodes" aria-pressed="false" data-on-click="adminShowLp('lpAdminCodes')">Codes</button>
+          <button type="button" class="adm-tab" data-adm-tab="lpAdminTerms" aria-pressed="false" data-on-click="adminShowLp('lpAdminTerms')">Term dates</button>
         </div>
-        <button onclick="adminRefreshTab()" title="Reload this section" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">↻ Refresh</button>
-        <button onclick="adminLogout()" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer">Sign out</button>
+        <button data-on-click="adminRefreshTab()" title="Reload this section" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t1);cursor:pointer">↻ Refresh</button>
+        <button data-on-click="adminLogout()" style="font-family:var(--font);font-size:12px;padding:5px 12px;border-radius:var(--r-sm);border:1px solid var(--border);background:none;color:var(--t2);cursor:pointer">Sign out</button>
       </div>
       <div id="adminWorkerNote" class="adm-note" hidden></div>
       <div id="adminMsg" class="adm-msg" hidden role="status" aria-live="polite"></div>

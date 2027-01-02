@@ -20,12 +20,12 @@ function demoStart() {
   const right = document.querySelector('.hdr-right');
   if (right) right.insertAdjacentHTML('afterbegin',
     '<a class="demo-cta" href="index.html#signup">Get started free</a>' +
-    '<button class="demo-reset" type="button" onclick="demoReset()" title="Clear everything you tried and start again">Start over</button>');
+    '<button class="demo-reset" type="button" data-on-click="demoReset()" title="Clear everything you tried and start again">Start over</button>');
   _rcShownThisLoad = true;   // no "Recent changes" pop-up: the demo has no history
-  const rcBtn = document.querySelector('[onclick="openRecentChanges(true)"]');
+  const rcBtn = document.querySelector('[data-on-click="openRecentChanges(true)"]');
   if (rcBtn) { const row = rcBtn.closest('.settings-row'); if (row) { if (row.previousElementSibling) row.previousElementSibling.style.display = 'none'; row.style.display = 'none'; } }
   const ap = document.querySelector('.sw-pane[data-swpane="appearance"]');
-  if (ap) ap.insertAdjacentHTML('beforeend', '<div class="sw-pane-title">This demo</div><div class="settings-row"><span class="settings-row-label">Start over<span class="sw-help">Clears everything you tried here and brings back the sample class. Nothing in this demo is sent anywhere.</span></span><button class="settings-action-btn" onclick="demoReset()">Start over</button></div>');
+  if (ap) ap.insertAdjacentHTML('beforeend', '<div class="sw-pane-title">This demo</div><div class="settings-row"><span class="settings-row-label">Start over<span class="sw-help">Clears everything you tried here and brings back the sample class. Nothing in this demo is sent anywhere.</span></span><button class="settings-action-btn" data-on-click="demoReset()">Start over</button></div>');
   const lab = document.getElementById('saveLabel'); if (lab) lab.textContent = 'Demo';
 }
 function demoReset() {

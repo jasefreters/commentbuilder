@@ -19,7 +19,7 @@ test('one h1 on Build, Review and the Class board; small controls are 24 px or m
     await page.evaluate(([s, v]) => { setSubject(s); setView(v); render(); }, [s, v]);
     const n = await page.evaluate(() => document.querySelectorAll('h1').length);
     assert.strictEqual(n, 1, s + ' ' + v + ' has ' + n + ' h1');
-    const small = await page.evaluate(() => [...document.querySelectorAll('.grade-btn, .quick-switch, .year-edit, #progressWrap, button[onclick="openGradeEntry()"]')]
+    const small = await page.evaluate(() => [...document.querySelectorAll('.grade-btn, .quick-switch, .year-edit, #progressWrap, button[data-on-click="openGradeEntry()"]')]
       .filter(e => { const b = e.getBoundingClientRect(); return b.width > 0 && b.height > 0 && !getComputedStyle(e).textDecorationLine.includes('underline') && (b.height < 24 || b.width < 24); })
       .map(e => e.className + ' ' + e.innerText.slice(0, 20) + ' ' + Math.round(e.getBoundingClientRect().height)));
     assert.deepStrictEqual(small, [], s + ' ' + v);
