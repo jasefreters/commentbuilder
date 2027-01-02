@@ -6119,12 +6119,11 @@ function renderWhatIWrite() {
   box.querySelectorAll('[data-wiw-cat]').forEach(i => i.addEventListener('change', () => { if (!setCatOn(i.dataset.wiwSubj, i.dataset.wiwCat, i.checked)) i.checked = true; }));
   box.appendChild(renderCustSettings());
 }
-// v3.22.44: the Custom comment block. Hidden from teachers until the Custom tab arrives (Phase 3).
-function _custPreview() { try { return localStorage.getItem('rcb_custpreview') === '1'; } catch (e) { return false; } }
+// v3.22.44: the Custom comment block (shown to teachers from v3.22.50)
 function renderCustSettings() {
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const c = custSettings(), onlyOne = custOn() && visibleSubjects().length === 0;
-  const wrap = el('div', 'wiw-subj wiw-cust'); wrap.id = 'custSettings'; wrap.hidden = !_custPreview();
+  const wrap = el('div', 'wiw-subj wiw-cust'); wrap.id = 'custSettings';
   const head = el('div', 'wiw-subj-head'); head.appendChild(el('span', 'wiw-subj-name', 'Custom comment'));
   const sw = el('button', 'theme-toggle wiw-sw'); sw.type = 'button'; sw.id = 'custOnSw';
   sw.setAttribute('role', 'switch'); sw.setAttribute('aria-checked', String(c.on)); sw.setAttribute('aria-label', 'Custom comment');
@@ -16524,7 +16523,7 @@ let _lastChangeAt = 0, _lastCloudTry = 0, _lastBannerAt = 0, _lastExportAt = 0;
 let _stateLoaded = false;        // true once the initial load (cloud / IndexedDB / localStorage) has finished
 let _cloudUnverified = false;    // true if startup could not read the cloud copy — verify before overwriting it
 let _loadedSavedAt = null;       // savedAt of the session this device loaded
-const APP_VERSION = 'v3.22.49';
+const APP_VERSION = 'v3.22.50';
 document.addEventListener('DOMContentLoaded', () => { const vb = document.getElementById('versionBadge'); if (vb) vb.textContent = APP_VERSION; });   // v3.16.29: the tag at the bottom corner reads the real version
 // v3.9.0: settings that used to live only in this browser (custom Future Directions lines, length limits) now travel with
 // the session, so cloud sync and the backup file carry them too.
@@ -18628,6 +18627,10 @@ document.addEventListener('DOMContentLoaded', () => { acctLoadConfig(); });
 // wording. Small fixes (a colour, a scrollbar, a bug nobody saw) do not, so a release with nothing to tell gets no entry.
 // The last version a teacher has seen syncs with their account, so reading it on one device clears it on the others.
 const RECENT_CHANGES = [
+  { v: 'v3.22.50', date: '2 January 2027', items: [
+    'New: a Custom comment. In Settings › Comments › What I write, switch on Custom comment, give it a name and tick the topics it covers from General, English and Maths. It gets its own tab, draft, future directions, word limit, Done tick and class board column.',
+    'If Custom is the only comment you write, you can now switch General, English and Maths off.'
+  ]},
   { v: 'v3.22.47', date: '2 January 2027', items: [
     'Search results read as one sentence again. The highlighted word no longer splits a result into columns.'
   ]},

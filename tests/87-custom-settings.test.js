@@ -11,7 +11,7 @@ const setup = () => {
   students = [_normStudent({ name: 'Sam Smith', pronoun: 'he', year: '5' }, 0)]; totalStudents = 1; currentIdx = 0; loadCur();
 };
 
-test('off by default, and hidden from teachers until the Custom tab arrives', async () => {
+test('off by default, and shown to teachers (v3.22.50)', async () => {
   const page = await openApp();
   const r = await page.evaluate((s) => {
     eval(s)();
@@ -22,14 +22,13 @@ test('off by default, and hidden from teachers until the Custom tab arrives', as
   assert.deepStrictEqual(r.c, { on: false, name: 'Custom', topics: [], words: 125 });
   assert.strictEqual(r.on, false);
   assert.strictEqual(r.exists, true);
-  assert.strictEqual(r.hidden, true);
+  assert.strictEqual(r.hidden, false, 'the Custom comment setting is shown');
   assert.strictEqual(r.stored, false, 'older settings stay byte-for-byte the same');
   assert.deepStrictEqual(page.errors, []);
 });
 
 test('ticking, ordering, the name box and the word limit', async () => {
   const page = await openApp();
-  await page.evaluate(() => localStorage.setItem('rcb_custpreview', '1'));
   const r = await page.evaluate((s) => {
     eval(s)();
     toggleSettings('comments');
@@ -90,7 +89,6 @@ test('cleaning bad settings', async () => {
 
 test('at least one comment stays on, and Custom can be that one', async () => {
   const page = await openApp();
-  await page.evaluate(() => localStorage.setItem('rcb_custpreview', '1'));
   const r = await page.evaluate((s) => {
     eval(s)();
     toggleSettings('comments');
@@ -150,7 +148,6 @@ test('the setup goes with the account settings, and the newest wins', async () =
 
 test('a typed name is shown as text', async () => {
   const page = await openApp();
-  await page.evaluate(() => localStorage.setItem('rcb_custpreview', '1'));
   const r = await page.evaluate((s) => {
     eval(s)();
     setCustSettings({ on: true, name: '<b>PD</b>', topics: ['general:Personality'] });
